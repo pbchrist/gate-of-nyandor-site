@@ -19,6 +19,7 @@
     { id: "bookends", label: "Bookends" },
     { id: "maps", label: "Maps & art" },
     { id: "dice", label: "Dice & D&D" },
+    { id: "reading-gear", label: "Reading gear" },
     { id: "merch", label: "Merch" }
   ];
   const RECS = [
@@ -61,7 +62,7 @@
       : "";
     return (
       '<article class="card' + (p.authorFeatured ? " card-featured" : "") + '">' +
-        '<a class="card-media" href="' + amazonUrl(p.asin) + '" rel="sponsored noopener" target="_blank">' +
+        '<a class="card-media" href="' + amazonUrl(p.asin) + '" rel="sponsored nofollow noopener" target="_blank">' +
           '<img src="' + escapeHtml(p.image) + '" alt="' + escapeHtml(p.title) + '" loading="lazy" width="400" height="400">' +
         "</a>" +
         '<div class="card-body">' +
@@ -70,7 +71,7 @@
           "<h3>" + escapeHtml(p.title) + "</h3>" +
           "<p>" + escapeHtml(p.blurb) + "</p>" +
           rating +
-          '<a class="btn" href="' + amazonUrl(p.asin) + '" rel="sponsored noopener" target="_blank">Check price on Amazon</a>' +
+          '<a class="btn" href="' + amazonUrl(p.asin) + '" rel="sponsored nofollow noopener" target="_blank">Check price on Amazon</a>' +
         "</div>" +
       "</article>"
     );

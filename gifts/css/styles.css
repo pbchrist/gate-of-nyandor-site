@@ -405,3 +405,24 @@ footer .logo { display: inline-block; margin-bottom: 10px; color: var(--text); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
 }
+
+/* SEO guide pages: disclosure, breadcrumb, FAQ, related guides */
+.breadcrumb { margin: 0 0 6px; font-size: 0.92rem; color: var(--muted); }
+.breadcrumb a { color: var(--muted); }
+.updated { margin: 0 0 12px; font-size: 0.95rem; color: var(--muted); font-style: italic; }
+.disclosure {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: rgba(229, 189, 92, 0.08);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius);
+}
+.faq .faq-item { margin: 0 0 18px; }
+.faq .faq-item h3 { margin: 0 0 6px; font-size: 1.05rem; line-height: 1.35; }
+.faq .faq-item p { margin: 0; }
+.related-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 8px 22px; list-style: none; margin: 0 0 14px; padding: 0; }
+.related-list a { display: block; padding: 6px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+.related section, section.related { padding-top: 8px; }
