@@ -487,31 +487,23 @@ footer .press{font:italic 17px/1.5 var(--book);margin:0 0 6px}
 @media (max-width:760px){.vp-count{font-size:11.5px;letter-spacing:.26em}.vp h1{max-width:none}}
 /* Dec 7: each timestream runs on into its own sequel. Covers are cropped from Patrick's wraps; nothing drawn. */
 .lanes{overflow-x:clip;padding-block:clamp(56px,8vw,104px) clamp(30px,5vw,64px)}
-.lanes header{text-align:center}
+.lanes{position:relative}
+.lanes .beams{position:absolute;left:0;top:-40px;width:100%;height:calc(100% + 40px);z-index:0;pointer-events:none}
+.lanes .inner{position:relative;z-index:1}
+.lanes header[hidden]{display:none}
+.lanes header:not([hidden])+.lanes-grid{margin-top:clamp(240px,21.5vw,300px)}
+.lanes header{margin-top:clamp(60px,8.5vw,140px);text-align:center;text-shadow:0 0 24px rgba(5,7,18,.95),0 0 7px rgba(5,7,18,.85)}
+.lanes.rise header{opacity:0;transform:translateY(28px);transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.lanes.rise header.in{opacity:1;transform:none}
 .lanes header h2{margin:10px auto 14px;max-width:20ch}
 .lanes .lede{max-width:34ch;margin:0 auto}
-.lanes-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,64px);margin-top:clamp(36px,5vw,60px)}
+.lanes-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,64px);margin-top:clamp(420px,43vw,640px)}
 .lane{position:relative;isolation:isolate;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden;
   border-radius:14px;border:1px solid rgba(229,189,92,.16);background:#050712;box-shadow:0 24px 70px rgba(0,0,0,.5);
   padding:clamp(20px,2.6vw,30px) clamp(20px,2.6vw,34px) clamp(28px,3.4vw,40px)}
 .lane .aura{position:absolute;inset:-14%;z-index:-2;background-position:center;background-size:cover;filter:blur(46px) saturate(1.4);opacity:.7;pointer-events:none}
 .lane::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:radial-gradient(110% 62% at 50% 36%,rgba(5,7,18,0),rgba(5,7,18,.7) 72%),linear-gradient(180deg,rgba(5,7,18,.3),rgba(5,7,18,.55) 40%,rgba(5,7,18,.93) 70%)}
-.lane .from{display:inline-flex;align-items:center;gap:12px;text-decoration:none;color:#f7f1e2;padding:7px 18px 7px 7px;border-radius:999px;
-  background:rgba(3,4,12,.66);border:1px solid rgba(229,189,92,.24);transition:border-color .3s,background .3s}
-.lane .from:hover{border-color:var(--gold);background:rgba(229,189,92,.1)}
-.lane .from img{width:34px;height:auto;border-radius:3px;display:block;box-shadow:0 4px 14px rgba(0,0,0,.6)}
-.lane .from span{text-align:left;font:italic 400 19px/1.15 var(--book)}
-.lane .from b{display:block;font:600 10.5px/1.5 var(--sans);font-style:normal;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
-.lane.l2 .from b{color:var(--copper)}
-.thread{position:relative;width:2px;height:clamp(54px,7vw,80px);margin:8px 0 12px;
-  background:linear-gradient(180deg,rgba(229,189,92,.1),rgba(229,189,92,.75) 50%,rgba(229,189,92,.1))}
-.lane.l2 .thread{background:linear-gradient(180deg,rgba(217,138,95,.1),rgba(217,138,95,.8) 50%,rgba(217,138,95,.1))}
-.thread::after{content:"";position:absolute;left:50%;top:0;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--gold-soft);
-  box-shadow:0 0 12px 4px rgba(243,220,160,.5);animation:threadrun 2.6s cubic-bezier(.55,0,.45,1) infinite}
-.lane.l2 .thread::after{background:#f0b896;box-shadow:0 0 12px 4px rgba(240,184,150,.5);animation-delay:1.3s}
-@keyframes threadrun{0%{top:0;opacity:0}18%{opacity:1}82%{opacity:1}100%{top:100%;opacity:0}}
-.thread small{position:absolute;left:16px;top:50%;transform:translateY(-50%);white-space:nowrap;font:italic 400 16px/1 var(--book);color:var(--muted)}
 .lane .cover{display:block;width:min(250px,64%);margin:0 0 26px;border-radius:5px;overflow:hidden;
   box-shadow:0 30px 70px rgba(0,0,0,.72),0 0 0 1px rgba(229,189,92,.2),0 0 70px var(--halo,rgba(229,189,92,.25));
   transform:perspective(1000px) rotateY(-9deg) rotateX(3deg);transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity 1s ease}
@@ -533,8 +525,8 @@ footer .press{font:italic 17px/1.5 var(--book);margin:0 0 6px}
 .lane.l2 p.close{color:#f0b896}
 .lane .btn{margin-top:auto}
 .lanes .after{text-align:center;font:italic 400 19px/1.4 var(--book);color:var(--muted);margin:clamp(22px,3vw,34px) auto 0;max-width:40ch}
-@media (max-width:760px){.lanes-grid{grid-template-columns:1fr}.lane .cover{width:min(240px,66%)}}
-@media (prefers-reduced-motion:reduce){.thread::after{animation:none;display:none}.lanes.rise .cover{opacity:1}}
+@media (max-width:760px){.lanes header{margin-top:0}.lanes-grid{grid-template-columns:1fr;gap:clamp(120px,32vw,150px);margin-top:clamp(120px,32vw,150px)}.lane .cover{width:min(240px,66%)}}
+@media (prefers-reduced-motion:reduce){.lanes.rise .cover{opacity:1}}
 </style>
 <script>/* Hold the hero headline until the Voyd opens, so it types in with the burst. Desktop only (over 760px). Released by the portal; never later than 3.5s. */
 (function(){if(!(window.matchMedia&&matchMedia('(min-width:761px)').matches))return;var d=document.documentElement,q=[];if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('vp-hold');
@@ -632,9 +624,11 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){wi
 </section>
 
 <!-- COMING NEXT: each timestream keeps going (Dec 7). Sequel hooks are Patrick's back-cover copy, verbatim. No buy buttons: not out yet. -->
-<section class="band lanes" id="next" aria-labelledby="next-h">
+<section class="band lanes" id="next" aria-label="The two sequels">
+  <canvas class="beams" aria-hidden="true"></canvas>
   <div class="inner">
-    <header>
+    <!-- SECTION TEXT IS OFF. To bring it back: delete the word "hidden" on the next line. (Edit the words below first if you like.) -->
+    <header hidden>
       <p class="label">Coming next</p>
       <h2 id="next-h" data-scratch>Neither timestream <em>ends here.</em></h2>
       <p class="lede">Each book has its own sequel. Follow the one you start.</p>
@@ -642,27 +636,23 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){wi
     <div class="lanes-grid">
       <article class="lane l1" style="--halo:rgba(229,189,92,.28)">
         <div class="aura" aria-hidden="true" style="background-image:url(assets/wellspring-incatporated-360.webp)"></div>
-        <a class="from" href="#split" aria-label="Book One, The Furbidden Voyd: out now"><img src="assets/furbidden-voyd-360.webp" width="360" height="576" alt="" loading="lazy" decoding="async" /><span><b>Book One · out now</b>The Furbidden Voyd</span></a>
-        <div class="thread" aria-hidden="true"><small>same timestream</small></div>
-        <figure class="cover" style="margin-left:0;margin-right:0"><img src="assets/wellspring-incatporated-720.webp" srcset="assets/wellspring-incatporated-360.webp 360w, assets/wellspring-incatporated-720.webp 720w" sizes="(max-width:760px) 66vw, 250px" width="720" height="1115" alt="Cover of Book Four, Wellspring Incatporated: a gold coin split by pink lightning" loading="lazy" decoding="async" /></figure>
-        <p class="label">Book Four · coming next</p>
+        <figure class="cover" style="margin-left:0;margin-right:0"><img src="assets/wellspring-incatporated-720.webp" srcset="assets/wellspring-incatporated-360.webp 360w, assets/wellspring-incatporated-720.webp 720w" sizes="(max-width:760px) 66vw, 250px" width="720" height="1115" alt="Cover of Book Three, Wellspring Incatporated: a gold coin split by pink lightning" loading="lazy" decoding="async" /></figure>
+        <p class="label">Book Three · coming next</p>
         <h3 data-scratch>Wellspring Incatporated</h3>
         <p class="hook">In this timestream, <em>magic</em> is a commodity</p>
         <p>Wellspring Incatporated powers Faelspire with Magicells, and the revered Mother Ertree presides over an age of unprecedented prosperity. Few question where that power comes from.</p>
         <p class="close">How many times can she rewrite existence before there is nothing left to save?</p>
-        <a class="btn ghost" href="#signal" data-cta="next-book4-signal">Signal for Book Four</a>
+        <a class="btn ghost" href="#signal" data-cta="next-book3-signal">Signal for Book Three</a>
       </article>
       <article class="lane l2" style="--halo:rgba(150,190,90,.26)">
         <div class="aura" aria-hidden="true" style="background-image:url(assets/jeweled-oculory-360.webp)"></div>
-        <a class="from" href="#split" aria-label="Book Two, The Divergent Path: out now"><img src="assets/divergent-path-360.webp" width="360" height="576" alt="" loading="lazy" decoding="async" /><span><b>Book Two · out now</b>The Divergent Path</span></a>
-        <div class="thread" aria-hidden="true"><small>same timestream</small></div>
-        <figure class="cover" style="margin-left:0;margin-right:0"><img src="assets/jeweled-oculory-720.webp" srcset="assets/jeweled-oculory-360.webp 360w, assets/jeweled-oculory-720.webp 720w" sizes="(max-width:760px) 66vw, 250px" width="720" height="1127" alt="Cover of Book Three, The Jeweled Oculory: a green cat's eye with a jewel for a pupil" loading="lazy" decoding="async" /></figure>
-        <p class="label">Book Three · coming next</p>
+        <figure class="cover" style="margin-left:0;margin-right:0"><img src="assets/jeweled-oculory-720.webp" srcset="assets/jeweled-oculory-360.webp 360w, assets/jeweled-oculory-720.webp 720w" sizes="(max-width:760px) 66vw, 250px" width="720" height="1127" alt="Cover of Book Four, The Jeweled Oculory: a green cat's eye with a jewel for a pupil" loading="lazy" decoding="async" /></figure>
+        <p class="label">Book Four · coming next</p>
         <h3 data-scratch>The Jeweled Oculory</h3>
-        <p class="hook">A world beyond the Gate ruled by <em>the Whim</em></p>
-        <p>Her magic is gone, and her brooch has been stolen. Her only guide is Whiskerthorn, a silver-tongued fox in a waistcoat who swears he’s on her side.</p>
+        <p class="hook">A world beyond the Voyd, ruled by <em>the Whim</em></p>
+        <p>Sory’n falls from the sky into the realm of Ruse. Her only guide is Whiskerthorn, a sharp-tongued fox thief. But with each turn of the Jeweled Oculory, the world changes.</p>
         <p class="close">The prophecy names her as the one who can end the Whim’s rule. What it doesn’t say is how much the Whim already knows about her.</p>
-        <a class="btn ghost" href="#signal" data-cta="next-book3-signal">Signal for Book Three</a>
+        <a class="btn ghost" href="#signal" data-cta="next-book4-signal">Signal for Book Four</a>
       </article>
     </div>
   </div>
@@ -670,7 +660,57 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){wi
 <script>/* The sequel covers rise out of their timestream thread as each lane scrolls in. */
 (function(){var s=document.getElementById('next');if(!s||!('IntersectionObserver' in window)||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
   s.classList.add('rise');var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting||e.boundingClientRect.bottom<0){e.target.classList.add('in');io.unobserve(e.target);}});},{rootMargin:'0px 0px -18% 0px'});
-  [].forEach.call(s.querySelectorAll('.lane'),function(l){io.observe(l);});})();</script>
+  [].forEach.call(s.querySelectorAll('.lane,header'),function(l){io.observe(l);});})();</script>
+
+<script>/* The two timestreams from Book One and Book Two reach down the page as you scroll, cross each other twice, and land on the two sequels. A ribbon of light with a hot ringed head and dust streaming off the trail, like the beam on patrickchristell.com. Each strand ends under the book it follows (an even number of crossings). */
+(function(){var sec=document.getElementById('next');if(!sec)return;var cv=sec.querySelector('canvas.beams');if(!cv||!cv.getContext)return;
+var ctx=cv.getContext('2d'),reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+var UP=40,DS=4,dpr=1,W=0,H=0,beams=[],running=false,last=0,t0=performance.now();
+function sprite(rgb,n,mid){var c=document.createElement('canvas');c.width=c.height=n;var g=c.getContext('2d'),r=n/2,gr=g.createRadialGradient(r,r,0,r,r,r);
+  gr.addColorStop(0,'rgba('+rgb+',1)');gr.addColorStop(mid||.3,'rgba('+rgb+',.45)');gr.addColorStop(1,'rgba('+rgb+',0)');g.fillStyle=gr;g.fillRect(0,0,n,n);return c;}
+var SW=sprite('255,255,255',48),SO=sprite('255,214,150',48),SG=sprite('255,196,110',128,.22);
+var LAY=[[56,'255,160,60',.07],[28,'255,195,105',.15],[12,'255,232,190',.3],[3.6,'255,255,255',.95]];
+function path(fx,y0,y1){var a=[],i,y,L=0;for(y=y0;y<=y1;y+=2)a.push([fx(y),y]);a.push([fx(y1),y1]);
+  var c=[0];for(i=1;i<a.length;i++){L+=Math.hypot(a[i][0]-a[i-1][0],a[i][1]-a[i-1][1]);c.push(L);}
+  var n=Math.max(2,Math.floor(L/DS)+1),P={x:[],y:[],nx:[],ny:[],n:n,L:(n-1)*DS},j=1;
+  for(i=0;i<n;i++){var s=i*DS;while(j<a.length-1&&c[j]<s)j++;var f=(s-c[j-1])/Math.max(1e-6,c[j]-c[j-1]);f=Math.max(0,Math.min(1,f));P.x.push(a[j-1][0]+(a[j][0]-a[j-1][0])*f);P.y.push(a[j-1][1]+(a[j][1]-a[j-1][1])*f);}
+  for(i=0;i<n;i++){var i0=Math.max(0,i-1),i1=Math.min(n-1,i+1),tx=P.x[i1]-P.x[i0],ty=P.y[i1]-P.y[i0],m=Math.hypot(tx,ty)||1;P.nx.push(ty/m);P.ny.push(-tx/m);}
+  return P;}
+function headIndex(P,hy){var lo=0,hi=P.n-1;if(hy<=P.y[0])return 0;if(hy>=P.y[hi])return hi;while(hi-lo>1){var m=(lo+hi)>>1;if(P.y[m]<=hy)lo=m;else hi=m;}return lo;}
+function targetY(){var sr=sec.getBoundingClientRect();return window.innerHeight*.72-sr.top+UP;}
+function measure(){var sr=sec.getBoundingClientRect();if(!sr.width)return;W=sr.width;H=sr.height+UP;dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  var lanes=[].slice.call(sec.querySelectorAll('.lane'));
+  var one=lanes.length>1&&Math.abs(lanes[1].getBoundingClientRect().left-lanes[0].getBoundingClientRect().left)<20;beams=[];
+  var xs=lanes.map(function(l){var r=l.getBoundingClientRect();return r.left+r.width/2-sr.left;}),ys=lanes.map(function(l){return l.getBoundingClientRect().top-sr.top+UP;});
+  lanes.forEach(function(l,i){var P,y1=ys[i];
+    if(one){var y0=i?lanes[i-1].getBoundingClientRect().bottom-sr.top+UP:0,x=xs[i];if(y1-y0<30)return;P=path(function(){return x;},y0,y1);}
+    else{var mid=(xs[0]+xs[1])/2,A=(xs[1]-xs[0])/2,d=i?1:-1,x0=xs[i],lead=44,zy=lead,ze=y1-70,len=ze-zy;
+      P=path(function(y){if(y<=zy)return x0;if(y>=ze)return x0;return mid+d*A*Math.cos(2*Math.PI*(y-zy)/len);},0,y1);}
+    var b={P:P,sh:0,p:[]},N=Math.max(80,Math.min(380,Math.round(P.L*.42)));
+    for(var k=0;k<N;k++)b.p.push({f:Math.random(),o:(Math.random()+Math.random()+Math.random()-1.5)/1.5,v:.04+Math.random()*.1,w:.8+Math.random()*1.6,ph:Math.random()*6.28,z:1.8+Math.random()*3.8,g:Math.random()<.35});
+    b.sh=reduce?P.L:headIndex(P,targetY())*DS;beams.push(b);});
+  draw(reduce?2.4:(performance.now()-t0)/1000,0.016);}
+function draw(t,dt){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';ctx.lineCap='butt';ctx.lineJoin='round';var hy=targetY();
+  beams.forEach(function(b){var P=b.P,L=P.L,tgt=reduce?L:headIndex(P,hy)*DS;b.sh+=(tgt-b.sh)*Math.min(1,dt*10);if(Math.abs(tgt-b.sh)<.4)b.sh=tgt;var sh=b.sh,ih=Math.round(sh/DS);
+    if(ih<2)return;
+    var ST=4,i,l;
+    for(i=0;i<ih;i+=ST){var e=Math.min(ih,i+ST),f=e/ih,g=.24+.76*Math.pow(f,1.3),w=.3+.7*Math.pow(f,.8);
+      ctx.beginPath();ctx.moveTo(P.x[i],P.y[i]);for(var q=i+1;q<=e;q++)ctx.lineTo(P.x[q],P.y[q]);
+      for(l=0;l<4;l++){ctx.strokeStyle='rgb('+LAY[l][1]+')';ctx.lineWidth=LAY[l][0]*w;ctx.globalAlpha=LAY[l][2]*g;ctx.stroke();}}
+    for(var k=0;k<b.p.length;k++){var p=b.p[k];p.f=(p.f+p.v*dt)%1;var fr=p.f,ss=fr*sh,ii=Math.min(P.n-1,Math.max(0,Math.round(ss/DS))),
+        sp=3+44*Math.pow(fr,1.3),lat=p.o*sp+Math.sin(t*p.w+p.ph)*2.2,x=P.x[ii]+P.nx[ii]*lat,y=P.y[ii]+P.ny[ii]*lat,sz=p.z*(.8+fr*.7);
+      ctx.globalAlpha=Math.min(1,.16+.9*Math.pow(fr,.9));ctx.drawImage(p.g?SO:SW,x-sz,y-sz,sz*2,sz*2);}
+    var hx=P.x[ih],hyy=P.y[ih],landed=sh>=L-.5,pu=.88+.12*Math.sin(t*3.2);
+    ctx.globalAlpha=.95*pu;ctx.drawImage(SG,hx-64,hyy-64,128,128);ctx.globalAlpha=1;ctx.drawImage(SW,hx-14,hyy-14,28,28);
+    ctx.lineWidth=1.6;ctx.strokeStyle='rgb(255,236,196)';ctx.globalAlpha=.6*pu;ctx.beginPath();ctx.arc(hx,hyy,19,0,6.2832);ctx.stroke();
+    ctx.lineWidth=1;ctx.globalAlpha=.22*pu;ctx.beginPath();ctx.arc(hx,hyy,30+(landed?4*Math.sin(t*2.4):0),0,6.2832);ctx.stroke();});
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
+function loop(now){if(!running)return;var dt=Math.min(.05,(now-last)/1000);last=now;draw((now-t0)/1000,dt);requestAnimationFrame(loop);}
+function go(){if(running||reduce)return;running=true;last=performance.now();requestAnimationFrame(loop);}
+measure();window.addEventListener('resize',measure);window.addEventListener('load',measure);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);
+if('ResizeObserver' in window)new ResizeObserver(function(){measure();}).observe(sec);
+if('IntersectionObserver' in window&&!reduce){new IntersectionObserver(function(es){if(es[0].isIntersecting)go();else running=false;},{rootMargin:'200px 0px'}).observe(sec);}else if(!reduce)go();})();</script>
 
 <!-- FIRST PAGE -->
 <section class="band first" aria-labelledby="first-h">
