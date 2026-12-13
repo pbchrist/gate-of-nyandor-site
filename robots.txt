@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /preview/
+Disallow: /twolegger/
+Disallow: /privacy/
+
+Sitemap: https://www.thegateofnyandor.com/sitemap.xml
+Sitemap: https://www.thegateofnyandor.com/gifts/sitemap.xml
