@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Aard Voreath Templu, seat of the Magical Guild of Voreath.">
+<title>Aard Voreath Templu</title>
+<meta name="claude:search" content="A test copy of the Aard Voreath Templu desk for The Gate of Nyandor books. A visitor tells the Templu Door Guardian which book they have read, browses records of cats, places and things, and answers watchwords to open sealed margins. Dark amethyst stacks with gold lettering and claw-script.">
+<link rel="stylesheet" href="./styles.css?v=20261213d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel&family=Cinzel+Decorative&family=IM+Fell+English:ital@0;1&display=swap">
+<style>
+.testcopy-ribbon { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: center;
+  padding: .35rem .6rem; font: .85rem/1.3 Cinzel, Palatino, serif; letter-spacing: .04em; color: #1c1208; background: #e7c27a; }
+.testcopy-ribbon button { min-height: 36px; padding: .2rem .7rem; font: inherit; color: #f4ead8; background: #2a1844; border: 1px solid #1c1208; border-radius: 4px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="testcopy-ribbon" role="note">Author’s test copy. Holds sealed text. The keeper runs inside this page, so records stay in this browser. <button type="button" onclick="window.__templuForget && window.__templuForget()">Start over as a first-timer</button></div>
+<a class="skip" href="#stacks">Skip to the reading room</a>
+
+<!-- LANDING: exterior -->
+<section id="landing" class="landing" aria-label="The Templu exterior">
+  <div class="landing-paint" id="landing-paint" aria-hidden="true"></div>
+  <div class="landing-vignette" aria-hidden="true"></div>
+  <h1 class="landing-title">Aard Voreath Templu</h1>
+  <button type="button" id="door" class="door-hotspot" aria-label="Enter through the Templu doorway">
+    <span class="door-glow" aria-hidden="true"></span>
+    <span class="door-hint">Enter</span>
+  </button>
+
+  <!-- The Door Guardian: which tale does the visitor bring? Returning visitors give their claw-marks. -->
+  <div id="clerk" class="clerk" role="dialog" aria-modal="true" aria-labelledby="clerk-ask" hidden>
+    <div class="clerk-card">
+      <p class="kicker"><span class="voice voice-guardian" data-say="guardianTitle">Templu Door Guardian</span></p>
+      <div id="ask-tale">
+        <p id="clerk-ask" class="clerk-ask"><span class="voice voice-guardian" data-say="clerkAsk">State your business with the Magical Guild of Voreath. Which tale do you bring?</span></p>
+        <div class="clerk-choices">
+          <button type="button" data-side="fv"><span class="voice voice-guardian" data-say="sideFv">The Furbidden Voyd</span></button>
+          <button type="button" data-side="dp"><span class="voice voice-guardian" data-say="sideDp">The Divergent Path</span></button>
+          <button type="button" data-side="both"><span class="voice voice-guardian" data-say="sideBoth">Both</span></button>
+          <button type="button" data-side="none"><span class="voice voice-guardian" data-say="sideNone">Neither</span></button>
+        </div>
+        <button type="button" id="returning" class="returning"><span class="voice voice-guardian" data-say="returning">I have been here before</span></button>
+      </div>
+      <div id="ask-marks" hidden>
+        <p class="clerk-ask"><span class="voice voice-guardian" data-say="guardianMarks">Then give me the marks you were cut.</span></p>
+        <ol id="slate" class="slate" aria-label="Marks you have set down"></ol>
+        <div id="keyboard" class="keyboard" role="group" aria-label="Claw marks"></div>
+        <div class="actions">
+          <button type="button" id="offer"><span class="voice voice-guardian" data-say="giveMarks">Give the marks</span></button>
+          <button type="button" id="sweep"><span class="voice voice-guardian" data-say="clearMarks">Start again</span></button>
+          <button type="button" id="marks-back"><span class="voice voice-guardian" data-say="backToTale">Back</span></button>
+        </div>
+        <p id="marks-utter" class="utter" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Transition veil -->
+<div id="veil" class="veil" hidden aria-hidden="true"></div>
+
+<!-- INTERIOR: archives desk -->
+<div id="interior" class="interior" hidden>
+  <div class="atmosphere" aria-hidden="true">
+    <div class="painted-bg interior-paint"></div>
+    <div class="vignette"></div>
+    <div class="flicker"></div>
+  </div>
+
+  <header class="interior-mast">
+    <div class="hero-glass compact">
+      <p class="eyebrow"><span data-say="floorOne">Floor One</span></p>
+      <h2 class="interior-title">Aard Voreath Templu</h2>
+      <p class="kicker speaker"><span class="voice voice-acolyte" data-say="acolyteTitle">A Guild acolyte, by the braziers</span></p>
+      <p class="lede" id="greeting"></p>
+      <p class="cat-welcome" id="cat-welcome"></p>
+      <div class="mast-actions">
+        <button type="button" id="change-side" class="return-door">Bring a different tale</button>
+        <button type="button" id="return-door" class="return-door">Return to the door</button>
+      </div>
+    </div>
+  </header>
+
+  <p class="banner draft-only" role="note">Draft view. Lines with a dotted underline are draft copy for Patrick to rewrite: the Door Guardian's and the acolyte's in gold, the margins' in lilac. Named facts and book quotations come from the books. The floor plan follows the books where they say, and is not a surveyed map.</p>
+
+  <div class="descent">
+  <aside id="rail" class="rail" aria-label="Where you are in the Templu"></aside>
+  <main id="stacks">
+    <section class="panel" id="codex" aria-labelledby="codex-title">
+      <p class="kicker">Floor One: the public reading room</p>
+      <h2 id="codex-title">The Guild’s record</h2>
+      <div class="codex-tabs mode" role="group" aria-label="Ledger"></div>
+      <div class="codex-body">
+        <ul class="codex-list"></ul>
+        <article class="codex-entry" hidden></article>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="seek-title">
+      <p class="kicker">The public reading room</p>
+      <h2 id="seek-title">Search the Guild’s record</h2>
+      <form id="seek-form" class="seek" role="search">
+        <label for="seek-q">A name, a place, a word from the tale</label>
+        <div class="seek-row">
+          <input id="seek-q" name="q" type="search" autocomplete="off" maxlength="80" enterkeyhint="search">
+          <button type="submit">Search</button>
+        </div>
+      </form>
+      <div id="seek-out" class="results" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="floor-title">
+      <p class="kicker">Everything below Floor One is the Archives</p>
+      <h2 id="floor-title">The Templu, floor by floor</h2>
+      <div id="floor" class="floor"></div>
+    </section>
+
+    <article id="leaf" class="leaf" hidden></article>
+  </main>
+  </div>
+
+  <footer class="colophon">
+    <p>Aard Voreath Templu, seat of the Magical Guild of Voreath.</p>
+  </footer>
+</div>
+
+<script src="./keeper-local.js" type="module"></script>
+<script src="./gate.js?v=20261213d" type="module"></script>
+<script src="./app.js?v=20261213d" type="module"></script>
+<script src="./entries.js?v=20261213d" type="module"></script>
+<script src="./rail.js?v=20261213d" type="module"></script>
+</body>
+</html>

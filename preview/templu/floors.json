@@ -1,0 +1,97 @@
+{
+  "note": "The Templu top to bottom, and how deep a reader may go. Everything below Floor One is the Archives (Patrick, 2026-12-13). `depth` 0 is Floor One; B1..B6 are depths 1..6. `standing` is what a reader needs to reach that floor. `worth` is what each kind of deed earns. Rooms open a leaf (`leaf`: an id in private/leaves.json) or are only words (`text`). The build copies this to public/floors.json (for the side diagram) and worker/data/floors.json (which enforces it). Sources: FV pp.160-161 (Doye: the Archives, a vault of every Archmage's diary below the Nekonomicon, guarded fifteen/nine); DP p.362 (ziggurat; ground-floor training hall); p.88 (braziers); p.92 (the spiral stair; the Nekonomicon five floors below); pp.168-169 (Archives, past the Nekonomicon, the Vault); p.370 (stacks around the Nekonomicon). All words here are draft copy for Patrick.",
+  "worth": {
+    "watchword": 5,
+    "part": 10,
+    "tie": 4
+  },
+  "above": {
+    "title": "The peak",
+    "text": "Up the polished amethyst stair, the Council of Magic keeps its balcony. Not for visitors."
+  },
+  "levels": [
+    {
+      "depth": 0,
+      "id": "floor-one",
+      "short": "F1",
+      "title": "Floor One",
+      "text": "The ground floor, for the new Initiates. At the far end of the practice hall, a stone door opens on the spiral stair.",
+      "standing": 0,
+      "rooms": [
+        {
+          "id": "practice-hall",
+          "name": "The practice hall",
+          "text": "Initiates at their drills, under the braziers. The public reading room is kept here. The stairhead is at the far end."
+        },
+        {
+          "id": "refectory",
+          "leaf": "refectory"
+        }
+      ]
+    },
+    {
+      "depth": 1,
+      "id": "b1",
+      "short": "B1",
+      "title": "B1 · the catprentices’ tables",
+      "text": "Archivist K’aelen’s desk, and the catprentices of Arcane Hisstory at their work. They test you on what the open record says, and how it ties together.",
+      "standing": 5,
+      "rooms": []
+    },
+    {
+      "depth": 2,
+      "id": "b2",
+      "short": "B2",
+      "title": "B2 · the rolls",
+      "text": "The Guild’s rolls of CATS: Houses, Initiates, who passed and who failed.",
+      "standing": 15,
+      "rooms": []
+    },
+    {
+      "depth": 3,
+      "id": "b3",
+      "short": "B3",
+      "title": "B3 · the chronicles",
+      "text": "Places, and the years since the Great Severing, as the Guild tells them.",
+      "standing": 30,
+      "rooms": []
+    },
+    {
+      "depth": 4,
+      "id": "b4",
+      "short": "B4",
+      "title": "B4 · the forbidden stacks",
+      "text": "Strays. Magic outside the sanctioned texts. Names the Guild tried to erase.",
+      "standing": 50,
+      "rooms": []
+    },
+    {
+      "depth": 5,
+      "id": "b5",
+      "short": "B5",
+      "title": "B5 · the Nekonomicon",
+      "text": "A round chamber with amethyst walls. Every Initiate is brought down once, to swear before the book.",
+      "standing": 75,
+      "rooms": [
+        {
+          "id": "nekonomicon",
+          "leaf": "neekonomicon"
+        }
+      ]
+    },
+    {
+      "depth": 6,
+      "id": "b6",
+      "short": "B6",
+      "title": "B6 · the Vault",
+      "text": "Past the Nekonomicon and down a narrower stair: the diaries of every Archmage, chronicled and categorized, guarded fifteen/nine by soldiers.",
+      "standing": 110,
+      "rooms": [
+        {
+          "id": "sol-diary",
+          "leaf": "sol-diary"
+        }
+      ]
+    }
+  ]
+}
