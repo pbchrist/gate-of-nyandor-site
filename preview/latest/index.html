@@ -446,12 +446,28 @@ footer .press{font:italic 17px/1.5 var(--book);margin:0 0 6px}
 .book .slot{display:block;width:min(240px,52%);aspect-ratio:697/1114;margin:0 auto 24px;overflow:hidden;border-radius:5px;
   box-shadow:0 22px 60px rgba(0,0,0,.6),0 0 0 1px rgba(229,189,92,.16)}
 .book .slot img{width:100%;height:100%;object-fit:cover;display:block}
+.book .slot{transition:transform 1s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.book.b1 .slot{transform:perspective(1000px) rotateY(-9deg) rotateX(3deg)}
+.book.b2 .slot{transform:perspective(1000px) rotateY(9deg) rotateX(3deg)}
+.split .book:hover .slot{transform:perspective(1000px) rotateY(0) rotateX(0)}
 .vp-fly .book .slot{visibility:hidden}
 .vp-fly .book .slot.on{visibility:visible}
 /* Cat eyes in the dark of the Voyd (painted art, three frames crossfaded into a slow blink). */
-.vp-eyes{position:absolute;left:50%;top:49.6%;width:52%;aspect-ratio:1200/426;transform:translate(-50%,-50%);pointer-events:none;opacity:0;will-change:opacity}
+.vp-eyes{position:absolute;left:50%;top:50%;width:94%;aspect-ratio:3/2;transform:translate(-50%,-50%);pointer-events:none;opacity:0;transition:opacity 1.5s ease}
+.vp-eyes.show{opacity:1}
 .vp-eyes img{position:absolute;inset:0;width:100%;height:100%;opacity:0}
-.vp-eyes img.e-closed{opacity:1}
+.vp-eyes img.e-open{opacity:1}
+.vp-eyes.blink .e-open{animation:cbOpen .95s ease both}
+.vp-eyes.blink .e-half{animation:cbHalf .95s ease both}
+.vp-eyes.blink .e-closed{animation:cbClosed .95s ease both}
+@keyframes cbOpen{0%,10%{opacity:1}30%,70%{opacity:0}90%,100%{opacity:1}}
+@keyframes cbHalf{0%{opacity:0}15%{opacity:1}30%{opacity:0}70%{opacity:0}85%{opacity:1}100%{opacity:0}}
+@keyframes cbClosed{0%,25%{opacity:0}40%,60%{opacity:1}75%,100%{opacity:0}}
+/* THE CAT BEAT: starburst, then the cat fills the hole alone, then a blank hole, then the words and books. */
+html.cat-beat .vp-copy,html.cat-beat .vp-books{opacity:0!important;visibility:hidden!important}
+html.cat-text .vp-copy,html.cat-text .vp-books{animation:catIn 1.6s ease both}
+@keyframes catIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.vp-eyes{display:none}}
 .vp-portal.gl-only .vp-eyes img{display:block}
 @media (max-width:760px){
   .vp-nav .vp-wide{display:none}
@@ -497,6 +513,8 @@ footer .press{font:italic 17px/1.5 var(--book);margin:0 0 6px}
 .lane .aura{position:absolute;inset:-14%;z-index:-2;background-position:center;background-size:cover;filter:blur(46px) saturate(1.4);opacity:.7;pointer-events:none}
 .lane::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:radial-gradient(110% 62% at 50% 36%,rgba(5,7,18,0),rgba(5,7,18,.7) 72%),linear-gradient(180deg,rgba(5,7,18,.3),rgba(5,7,18,.55) 40%,rgba(5,7,18,.93) 70%)}
+.lane .from{font-style:italic;color:var(--gold-soft);font-size:22px;line-height:1.35;margin:0 0 16px}
+.lane.l2 .from{color:#f0b896}
 .lane .cover{display:block;width:min(250px,64%);margin:0 0 26px;border-radius:5px;overflow:hidden;
   box-shadow:0 30px 70px rgba(0,0,0,.72),0 0 0 1px rgba(229,189,92,.2),0 0 70px var(--halo,rgba(229,189,92,.25));
   transform:perspective(1000px) rotateY(-9deg) rotateX(3deg);transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity 1s ease}
@@ -526,6 +544,32 @@ footer .press{font:italic 17px/1.5 var(--book);margin:0 0 6px}
 window.__vpHeld=function(f){if(d.classList.contains('vp-hold'))q.push(f);else f();};
 window.__vpGo=function(){if(!d.classList.contains('vp-hold'))return;q.splice(0).forEach(function(f){f();});d.classList.remove('vp-hold');};
 document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){window.__vpGo();},3000);});})();
+</script>
+<script>/* THE CAT BEAT. The burst opens the Voyd, the cat looks out of it alone (one slow blink), the hole goes
+   blank, then the words and books arrive. Scrolling skips straight to the words. Off for reduced motion. */
+(function(){
+  var d=document.documentElement;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  d.classList.add('cat-beat');
+  var real=window.__vpGo,done=false,started=false;
+  function end(){if(done)return;done=true;var b=document.getElementById('vp-eyes');if(b)b.classList.remove('show','blink');
+    d.classList.remove('cat-beat');d.classList.add('cat-text');if(real)real();}
+  if(real)window.__vpGo=function(){};   // desktop: the headline's typing is held until the beat is over
+  function start(){if(started)return;started=true;
+    var b=document.getElementById('vp-eyes');if(!b){end();return;}
+    setTimeout(function(){if(done)return;b.classList.add('show');},700);
+    setTimeout(function(){if(done)return;b.classList.add('blink');},2900);
+    setTimeout(function(){if(done)return;b.classList.remove('blink');b.classList.add('blink');},5200);
+    setTimeout(function(){if(done)return;b.classList.remove('show');},6800);
+    setTimeout(end,8700);}
+  document.addEventListener('DOMContentLoaded',function(){
+    var h=document.querySelector('.hero.vp');if(!h){end();return;}
+    if(h.classList.contains('on'))start();
+    else{var mo=new MutationObserver(function(){if(h.classList.contains('on')){mo.disconnect();start();}});mo.observe(h,{attributes:true,attributeFilter:['class']});}
+    setTimeout(start,4500);   // if the burst is late, never wait forever
+    addEventListener('scroll',function(){if((window.scrollY||pageYOffset)>2)end();},{passive:true});
+    setTimeout(end,16000);});
+})();
 </script>
 </head>
 <body>
@@ -568,9 +612,7 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){wi
   <div class="vp-run" id="vp-run">
     <div class="vp-stage" id="vp-stage">
       <div class="vp-copy" id="vp-copy">
-        <p class="label vp-kicker">The Gate of Nyandor · a feline saga across the Mewniverse</p>
-        <h1 data-scratch><span class="ln">Four books.</span> <span class="ln">Two timestreams.</span> <em class="ln">One Voyd.</em></h1>
-        <p class="vp-count"><b>Two out now.</b> Two coming.</p>
+        <h1 data-scratch><span class="ln">A transdimensional</span> <em class="ln">feline saga.</em></h1>
         <p class="vp-body">Every choice you made. Every one you didn't. The Voyd keeps them all. What if you could reach in and change fate?</p>
         <p class="vp-cue" id="vp-cue">Scroll down…</p>
       </div>
@@ -589,28 +631,26 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){wi
     <div class="books">
       <article class="book b1">
         <a class="slot" href="https://www.amazon.com/dp/B0G5Z7HNQK" target="_blank" rel="noopener" data-cta="split-cover-book1" aria-label="The Furbidden Voyd on Amazon"><img src="assets/furbidden-voyd-720.webp" srcset="assets/furbidden-voyd-360.webp 360w, assets/furbidden-voyd-720.webp 720w" sizes="240px" width="720" height="1152" alt="Cover of The Furbidden Voyd: a black cat with golden eyes beside a black void" decoding="async" /></a>
-        <p class="label">Book One · 375 pages</p>
+        <p class="label">Book One</p>
         <h3>The Furbidden Voyd</h3>
-        <p class="reality">The reality where she fails.</p>
         <p>In Nyandor, magic is the privilege of the feline elite. Sory'n, the Archmage's golden daughter, fails her Assessment in front of everyone who mattered. Overnight she's a stray with a name that's now a punchline.</p>
         <p>Driven into the Forest Primeval, she finds outcasts guarding three thousand years of knowledge the Guild has killed to bury, and a power no cat was ever meant to wield.</p>
         <div class="btns">
           <a class="btn" href="https://www.amazon.com/dp/B0G5Z7HNQK" target="_blank" rel="noopener" data-cta="split-book1-paperback">Paperback · $15.99</a>
           <a class="btn ghost" href="https://www.amazon.com/dp/B0G8DDNS3Q" target="_blank" rel="noopener" data-cta="split-book1-kindle">Kindle · $9.99</a>
         </div>
-        <p class="fine">Start here, but you don’t have to.</p>
+        <p class="fine">You don’t have to start here.</p>
       </article>
       <article class="book b2">
         <a class="slot" href="https://www.amazon.com/dp/B0GDM8QB5H" target="_blank" rel="noopener" data-cta="split-cover-book2" aria-label="The Divergent Path on Amazon"><img src="assets/divergent-path-720.webp" srcset="assets/divergent-path-360.webp 360w, assets/divergent-path-720.webp 720w" sizes="240px" width="720" height="1152" alt="Cover of The Divergent Path: the same black cat, mirrored, beside the void" decoding="async" /></a>
-        <p class="label">Book Two · 393 pages</p>
+        <p class="label">Book Two</p>
         <h3>The Divergent Path</h3>
-        <p class="reality">The reality where she succeeds.</p>
-        <p>Sory'n got exactly what she wanted. That was the problem.</p>
+        <p>In this telling, Sory'n gets exactly what she wants. That becomes the problem.</p>
         <p>Status, purpose, a place inside the Magical Guild. But the Voyd has already fractured reality, and another timestream is bleeding into hers. Impossible memories. Choices from another life. Success didn't save her. It only put her on a different side of the fracture.</p>
         <div class="btns">
           <a class="btn" href="https://www.amazon.com/dp/B0GDM8QB5H" target="_blank" rel="noopener" data-cta="split-book2-paperback">Paperback · $15.99</a>
         </div>
-        <p class="fine">Reads on its own. Hits harder after Book One.</p>
+        <p class="fine">Hits different after The Furbidden Voyd.</p>
       </article>
     </div>
   </div>
@@ -622,29 +662,31 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){wi
   <div class="inner">
     <!-- SECTION TEXT IS OFF. To bring it back: delete the word "hidden" on the next line. (Edit the words below first if you like.) -->
     <header hidden>
-      <p class="label">Coming next</p>
+      <p class="label">Coming soon</p>
       <h2 id="next-h" data-scratch>Neither timestream <em>ends here.</em></h2>
       <p class="lede">Each book has its own sequel. Follow the one you start.</p>
     </header>
     <div class="lanes-grid">
       <article class="lane l1" style="--halo:rgba(229,189,92,.28)">
         <div class="aura" aria-hidden="true" style="background-image:url(assets/wellspring-incatporated-360.webp)"></div>
+        <p class="from">Conversely, the timestream opened in The Furbidden Voyd leads here.</p>
         <figure class="cover" style="margin-left:0;margin-right:0"><img src="assets/wellspring-incatporated-720.webp" srcset="assets/wellspring-incatporated-360.webp 360w, assets/wellspring-incatporated-720.webp 720w" sizes="(max-width:760px) 66vw, 250px" width="720" height="1115" alt="Cover of Book Three, Wellspring Incatporated: a gold coin split by pink lightning" loading="lazy" decoding="async" /></figure>
-        <p class="label">Book Three · coming next</p>
+        <p class="label">Book Three · coming soon</p>
         <h3 data-scratch>Wellspring Incatporated</h3>
         <p class="hook">In this timestream, <em>magic</em> is a commodity</p>
         <p>Wellspring Incatporated powers Faelspire with Magicells, and the revered Mother Ertree presides over an age of unprecedented prosperity. Few question where that power comes from.</p>
-        <p class="close">How many times can she rewrite existence before there is nothing left to save?</p>
+        <p class="close">How many times can Sory’n rewrite existence before there is nothing left to save?</p>
         <a class="btn ghost" href="#signal" data-cta="next-book3-signal">Signal for Book Three</a>
       </article>
       <article class="lane l2" style="--halo:rgba(150,190,90,.26)">
         <div class="aura" aria-hidden="true" style="background-image:url(assets/jeweled-oculory-360.webp)"></div>
+        <p class="from">The timestream opened in The Divergent Path leads here…</p>
         <figure class="cover" style="margin-left:0;margin-right:0"><img src="assets/jeweled-oculory-720.webp" srcset="assets/jeweled-oculory-360.webp 360w, assets/jeweled-oculory-720.webp 720w" sizes="(max-width:760px) 66vw, 250px" width="720" height="1127" alt="Cover of Book Four, The Jeweled Oculory: a green cat's eye with a jewel for a pupil" loading="lazy" decoding="async" /></figure>
-        <p class="label">Book Four · coming next</p>
+        <p class="label">Book Four · coming soon</p>
         <h3 data-scratch>The Jeweled Oculory</h3>
         <p class="hook">A world beyond the Voyd, ruled by <em>the Whim</em></p>
-        <p>Sory’n falls from the sky into the realm of Ruse. Her only guide is Whiskerthorn, a sharp-tongued fox thief. But with each turn of the Jeweled Oculory, the world changes.</p>
-        <p class="close">The prophecy names her as the one who can end the Whim’s rule. What it doesn’t say is how much the Whim already knows about her.</p>
+        <p>Sory’n’s hole in the world leads to the realm of Ruse. Her only guide is Whiskerthorn, a sharp-tongued fox thief. But with each turn of the Jeweled Oculory, the world changes.</p>
+        <p class="close">The prophecy names Sory’n as the one who can end the Whim’s rule. What it doesn’t say is what the Whim actually is.</p>
         <a class="btn ghost" href="#signal" data-cta="next-book4-signal">Signal for Book Four</a>
       </article>
     </div>
@@ -821,6 +863,47 @@ if('IntersectionObserver' in window&&!reduce){new IntersectionObserver(function(
   </div>
 </section>
 
+<!-- THE WORLD -->
+<section class="band world" aria-labelledby="map-h">
+  <div class="inner">
+    <header>
+      <p class="label">From the endpapers of Book One</p>
+      <h2 id="map-h" data-scratch>The Royal City of Faelspire</h2>
+    </header>
+    <p class="mapcap atlas-phonehint">Tap a place. The ink gives up its record.</p>
+    <div class="atlas" id="atlas">
+    <div class="mapframe">
+      <div class="atlas-stage" id="atlas-stage">
+      <img id="atlas-img" src="assets/faelspire-map-900.webp" srcset="assets/faelspire-map-900.webp 900w, assets/faelspire-map-1600.webp 1600w" sizes="(max-width:1072px) 100vw, 1040px" width="1600" height="1200" alt="Illustrated map of the Royal City of Faelspire: Aard Templu Voreath and Mount Sylvest to the north, the Royal Palace and districts like Eastclaw and Felixiata at the centre, and the Forest Primeval wrapping the southern walls" loading="lazy" />
+      <svg id="atlas-svg" class="atlas-svg" viewBox="0 0 1600 1200" preserveAspectRatio="none" role="group" aria-label="Map of Faelspire. Tab from place to place, or move the lens."></svg>
+      <div class="lens" id="atlas-lens" hidden></div>
+      </div>
+    </div>
+    <aside class="atlas-read" id="atlas-read" aria-live="polite">
+      <p class="rec-wait">Rest the lens upon the city.</p>
+      <div class="rec" hidden>
+        <p class="rec-class"></p>
+        <h3></h3>
+        <p class="rec-body"></p>
+      </div>
+    </aside>
+    </div>
+    <p class="mapcap lenshint">Move across the city, or tap a place. The ink gives up its record.</p>
+    <p class="mapcap">Map by Chartru'el Duskyfur, cartographer, silver-gray tom, and “inclined to pretension.”</p>
+
+    <div class="cast">
+      <p class="label" style="text-align:center">Dramatis Fursonae</p>
+      <h3 data-scratch>Who you'll spend 768 pages with</h3>
+      <div class="castgrid">
+        <div><h4>Sory'n of Tol</h4><p>“A young feline of keen mind and restless spirit. Her need to prove herself is the spark that most often sets her troubles alight.”</p></div>
+        <div><h4>Archmage Orachys</h4><p>Her father and head of the Magical Guild, chasing the mastery of spacetime “with an obsession that outshadows his obsidian coat.”</p></div>
+        <div><h4>Mother Ertree</h4><p>“Charismatic spiritual leader of the so-called Strays. Selfless and wise, her trusting nature sometimes endangers her clowder.”</p></div>
+        <div><h4>Alaric R'ast</h4><p>“The cunning and ambitious head of the Royal Kiton (secret police). An adept hunter and deductive mastermind.”</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- THE DICE -->
 <section class="band dice" id="dice" aria-labelledby="dice-h">
   <div class="inner">
@@ -866,49 +949,18 @@ if('IntersectionObserver' in window&&!reduce){new IntersectionObserver(function(
         <blockquote>“The ending leaves you craving to know what is next for this cat setting up everything for Book Two. Can't wait!”</blockquote>
         <span class="who">Gregory Stevens · Amazon review</span>
       </article>
+      <article>
+        <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+        <blockquote>“Finishing the book was fantastic. … It was wonderful telling with a very exciting and suspenseful plot. Very satisfied.”</blockquote>
+        <span class="who">Amazon Customer · verified purchase · paperback · The Divergent Path</span>
+      </article>
+      <article>
+        <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+        <blockquote>“If you are looking for a rollicking adventure in a cat-fantasy world, this book your catnip. … the world she lives in is like nothing I've ever read before!”</blockquote>
+        <span class="who">Amazon Customer · Amazon review · The Divergent Path</span>
+      </article>
     </div>
-    <p class="src-note">From reviews of <i>The Furbidden Voyd</i> on Amazon.com, quoted as written. <a href="https://www.amazon.com/dp/B0G5Z7HNQK#customerReviews" target="_blank" rel="noopener">Read every review</a></p>
-  </div>
-</section>
-
-<!-- THE WORLD -->
-<section class="band world" aria-labelledby="map-h">
-  <div class="inner">
-    <header>
-      <p class="label">From the endpapers of Book One</p>
-      <h2 id="map-h" data-scratch>The Royal City of Faelspire</h2>
-    </header>
-    <p class="mapcap atlas-phonehint">Tap a place. The ink gives up its record.</p>
-    <div class="atlas" id="atlas">
-    <div class="mapframe">
-      <div class="atlas-stage" id="atlas-stage">
-      <img id="atlas-img" src="assets/faelspire-map-900.webp" srcset="assets/faelspire-map-900.webp 900w, assets/faelspire-map-1600.webp 1600w" sizes="(max-width:1072px) 100vw, 1040px" width="1600" height="1200" alt="Illustrated map of the Royal City of Faelspire: Aard Templu Voreath and Mount Sylvest to the north, the Royal Palace and districts like Eastclaw and Felixiata at the centre, and the Forest Primeval wrapping the southern walls" loading="lazy" />
-      <svg id="atlas-svg" class="atlas-svg" viewBox="0 0 1600 1200" preserveAspectRatio="none" role="group" aria-label="Map of Faelspire. Tab from place to place, or move the lens."></svg>
-      <div class="lens" id="atlas-lens" hidden></div>
-      </div>
-    </div>
-    <aside class="atlas-read" id="atlas-read" aria-live="polite">
-      <p class="rec-wait">Rest the lens upon the city.</p>
-      <div class="rec" hidden>
-        <p class="rec-class"></p>
-        <h3></h3>
-        <p class="rec-body"></p>
-      </div>
-    </aside>
-    </div>
-    <p class="mapcap lenshint">Move across the city, or tap a place. The ink gives up its record.</p>
-    <p class="mapcap">Map by Chartru'el Duskyfur, cartographer, silver-gray tom, and “inclined to pretension.”</p>
-
-    <div class="cast">
-      <p class="label" style="text-align:center">Dramatis Fursonae</p>
-      <h3 data-scratch>Who you'll spend 768 pages with</h3>
-      <div class="castgrid">
-        <div><h4>Sory'n of Tol</h4><p>“A young feline of keen mind and restless spirit. Her need to prove herself is the spark that most often sets her troubles alight.”</p></div>
-        <div><h4>Archmage Orachys</h4><p>Her father and head of the Magical Guild, chasing the mastery of spacetime “with an obsession that outshadows his obsidian coat.”</p></div>
-        <div><h4>Mother Ertree</h4><p>“Charismatic spiritual leader of the so-called Strays. Selfless and wise, her trusting nature sometimes endangers her clowder.”</p></div>
-        <div><h4>Alaric R'ast</h4><p>“The cunning and ambitious head of the Royal Kiton (secret police). An adept hunter and deductive mastermind.”</p></div>
-      </div>
-    </div>
+    <p class="src-note">From reviews of <i>The Furbidden Voyd</i> and <i>The Divergent Path</i> on Amazon.com, quoted as written. <a href="https://www.amazon.com/dp/B0G5Z7HNQK#customerReviews" target="_blank" rel="noopener">Read every review</a></p>
   </div>
 </section>
 
@@ -2338,98 +2390,6 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
     addEventListener('scroll',function(){if(held&&(window.scrollY||pageYOffset)>2)go();},{passive:true});
     frame(performance.now(),16.67);
     (window.__vpTick||function(f){(function r(n){f(n,16.67);requestAnimationFrame(r);})(performance.now());})(frame,1);}
-})();
-}
-</script>
-<script>
-if(!(window.matchMedia&&matchMedia('(min-width:761px)').matches)){
-/* CAT EYES in the Voyd. Now and then a pair of painted eyes (three frames of the same painting:
-   closed, half, open) opens slowly in the dark of the hole, blinks once, and closes again.
-   Openness crossfades the frames; nothing is drawn in code. Off for reduced motion. */
-(function(){
-  var box=document.getElementById('vp-eyes');if(!box)return;
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){box.remove();return;}
-  var C=box.querySelector('.e-closed'),Hf=box.querySelector('.e-half'),O=box.querySelector('.e-open'),n=0,bad=false;
-  [C,Hf,O].forEach(function(im){function ok(){if(++n===3&&!bad){ready=true;setTimeout(cycle,2600);}}
-    if(im.complete&&im.naturalWidth)ok();else{im.addEventListener('load',ok);im.addEventListener('error',function(){bad=true;box.remove();});}});
-  // [seconds, presence, openness]
-  var K=[[0,0,0],[.9,1,0],[2.2,1,.5],[3.1,1,1],[4.7,1,1],[4.85,1,0],[5.1,1,1],[6.6,1,1],[7.2,1,.5],[7.8,1,0],[8.6,0,0]];
-  function at(t,j){for(var i=1;i<K.length;i++)if(t<=K[i][0]){var a=K[i-1],b=K[i],k=(t-a[0])/(b[0]-a[0]),e=k*k*(3-2*k);return a[j]+(b[j]-a[j])*e;}return K[K.length-1][j];}
-  var copy=document.getElementById('vp-copy'),h1=document.querySelector('.hero.vp h1'),t0=0,z=0,busy=false,ready=false,lastEnd=-1e9;
-  // WHERE they look out. On a phone the hole sits above the words, so they stay dead centre. Where the
-  // headline sits inside the hole (desktop), they move up into the hole's dark band above the kicker, sized to it.
-  var portal=document.getElementById('vp-portal'),kick=document.querySelector('.hero.vp .vp-kicker'),spot='';
-  function place(){if(!portal)return;
-    var s=parseFloat(getComputedStyle(portal).getPropertyValue('--s'))||1,W=portal.offsetWidth*s;if(!W)return;
-    var pr=portal.getBoundingClientRect(),cy=pr.top+pr.height/2,R=.222*W,top=49.6,wid=52;
-    var kt=(kick||h1)?(kick||h1).getBoundingClientRect().top:1e9;
-    if(cy+.52*W*426/1200/2+6>kt){   // the default spot would sit on the words
-      var g0=cy-R*.9,g1=kt-10,gh=g1-g0,mid=(g0+g1)/2,dy=cy-mid,ch=2*Math.sqrt(Math.max(0,R*R-dy*dy));
-      var w=Math.min(gh*.92*1200/426,ch*1.15,.6*W);
-      if(w>W*.15){wid=w/W*100;top=50+(mid-cy)/W*100;}}
-    var k=top.toFixed(2)+'/'+wid.toFixed(2);if(k!==spot){spot=k;box.style.top=top.toFixed(2)+'%';box.style.width=wid.toFixed(2)+'%';}}
-  place();addEventListener('resize',place);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(place);
-  function clear(){   // a place they may appear: in view, not behind the headline, the hero still on stage
-    if(window.__vpBg||document.hidden)return false;
-    if((window.__vpBooksVis||0)>.01)return false;   // the books are out: the eyes step back, never behind a cover
-    var b=box.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight||!b.width)return false;
-    if(copy&&+getComputedStyle(copy).opacity<.3)return true;
-    var r=h1&&h1.getBoundingClientRect();return !r||r.top>b.bottom-b.height*.15||r.bottom<b.top+b.height*.15;}
-  function tick(now){if(!t0)t0=now;place();var t=(now-t0)/1000,o=at(t,2),cl=clear();z+=((cl?1:0)-z)*(cl?.12:.35);
-    box.style.opacity=(at(t,1)*z*.88).toFixed(3);(function(hh,oo){C.style.opacity=(1-hh).toFixed(3);Hf.style.opacity=(hh*(1-oo)).toFixed(3);O.style.opacity=oo.toFixed(3);})(Math.min(1,o*2),Math.max(0,o*2-1));
-    if(t<K[K.length-1][0])requestAnimationFrame(tick);else{box.style.opacity='0';busy=false;lastEnd=performance.now();setTimeout(cycle,9000+Math.random()*9000);}}
-  function cycle(){if(busy)return;if(!clear()){setTimeout(cycle,1500);return;}busy=true;z=1;t0=0;requestAnimationFrame(tick);}
-  // scrolling into a clear spot soon after the last look brings them back sooner
-  addEventListener('scroll',function(){if(ready&&!busy&&performance.now()-lastEnd>4000&&clear()){busy=true;setTimeout(function(){busy=false;cycle();},500);}},{passive:true});
-})();
-}
-</script>
-<script>
-if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
-/* CAT EYES in the Voyd. Now and then a pair of painted eyes (three frames of the same painting:
-   closed, half, open) opens slowly in the dark of the hole, blinks once, and closes again.
-   Openness crossfades the frames; nothing is drawn in code. Off for reduced motion. */
-(function(){
-  var box=document.getElementById('vp-eyes');if(!box)return;
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){box.remove();return;}
-  var C=box.querySelector('.e-closed'),Hf=box.querySelector('.e-half'),O=box.querySelector('.e-open'),n=0,bad=false;
-  [C,Hf,O].forEach(function(im){function ok(){if(++n===3&&!bad){ready=true;setTimeout(cycle,2600);}}
-    if(im.complete&&im.naturalWidth)ok();else{im.addEventListener('load',ok);im.addEventListener('error',function(){bad=true;box.remove();});}});
-  // [seconds, presence, openness]
-  var K=[[0,0,0],[.9,1,0],[2.2,1,.5],[3.1,1,1],[4.7,1,1],[4.85,1,0],[5.1,1,1],[6.6,1,1],[7.2,1,.5],[7.8,1,0],[8.6,0,0]];
-  function at(t,j){for(var i=1;i<K.length;i++)if(t<=K[i][0]){var a=K[i-1],b=K[i],k=(t-a[0])/(b[0]-a[0]),e=k*k*(3-2*k);return a[j]+(b[j]-a[j])*e;}return K[K.length-1][j];}
-  var copy=document.getElementById('vp-copy'),h1=document.querySelector('.hero.vp h1'),t0=0,z=0,busy=false,ready=false,lastEnd=-1e9;
-  // WHERE they look out. On a phone the hole sits above the words, so they stay dead centre. Where the
-  // headline sits inside the hole (desktop), they move up into the hole's dark band above the kicker, sized to it.
-  var portal=document.getElementById('vp-portal'),kick=document.querySelector('.hero.vp .vp-kicker'),spot='',pW=0;
-  function readW(){if(portal)pW=portal.offsetWidth*(parseFloat(getComputedStyle(portal).getPropertyValue('--s'))||1);}
-  function rd(){return {pr:portal.getBoundingClientRect(),kt:(kick||h1)?(kick||h1).getBoundingClientRect().top:1e9};}
-  function place(m){if(!portal)return;if(!m){readW();m=rd();}
-    var W=pW;if(!W)return;
-    var pr=m.pr,cy=pr.top+pr.height/2,R=.222*W,top=49.6,wid=52;
-    var kt=m.kt;
-    if(cy+.52*W*426/1200/2+6>kt){   // the default spot would sit on the words
-      var g0=cy-R*.9,g1=kt-10,gh=g1-g0,mid=(g0+g1)/2,dy=cy-mid,ch=2*Math.sqrt(Math.max(0,R*R-dy*dy));
-      var w=Math.min(gh*.92*1200/426,ch*1.15,.6*W);
-      if(w>W*.15){wid=w/W*100;top=50+(mid-cy)/W*100;}}
-    var k=top.toFixed(2)+'/'+wid.toFixed(2);if(k!==spot){spot=k;box.style.top=top.toFixed(2)+'%';box.style.width=wid.toFixed(2)+'%';}}
-  place();addEventListener('resize',function(){place();});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){place();});
-  function clear(){   // a place they may appear: in view, not behind the headline, the hero still on stage
-    if(window.__vpBg||document.hidden)return false;
-    if((window.__vpBooksVis||0)>.01)return false;   // the books are out: the eyes step back, never behind a cover
-    var b=box.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight||!b.width)return false;
-    if(copy&&+(copy.style.opacity||1)<.3)return true;   // the portal script writes this inline
-    var r=h1&&h1.getBoundingClientRect();return !r||r.top>b.bottom-b.height*.15||r.bottom<b.top+b.height*.15;}
-  var on=false;
-  // Runs first on the shared clock, before anything writes styles, so all its reads are free; then it writes.
-  function tick(now){if(!on)return;if(!t0)t0=now;
-    var m=rd(),cl=clear();place(m);var t=(now-t0)/1000,o=at(t,2);z+=((cl?1:0)-z)*(cl?.12:.35);
-    box.style.opacity=(at(t,1)*z*.88).toFixed(3);(function(hh,oo){C.style.opacity=(1-hh).toFixed(3);Hf.style.opacity=(hh*(1-oo)).toFixed(3);O.style.opacity=oo.toFixed(3);})(Math.min(1,o*2),Math.max(0,o*2-1));
-    if(t>=K[K.length-1][0]){on=false;box.style.opacity='0';busy=false;lastEnd=performance.now();setTimeout(cycle,9000+Math.random()*9000);}}
-  if(window.__vpTick)window.__vpTick(tick,0);
-  function cycle(){if(busy)return;if(!clear()){setTimeout(cycle,1500);return;}busy=true;z=1;t0=0;on=true;}
-  // scrolling into a clear spot soon after the last look brings them back sooner
-  addEventListener('scroll',function(){if(ready&&!busy&&performance.now()-lastEnd>4000&&clear()){busy=true;setTimeout(function(){busy=false;cycle();},500);}},{passive:true});
 })();
 }
 </script>
