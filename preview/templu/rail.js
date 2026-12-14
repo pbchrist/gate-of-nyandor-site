@@ -4,7 +4,7 @@
  * and "Prove yourself": a watchword about the tale they brought, or (from B1 down) a catprentice's test of ties.
  * On a phone the diagram folds into a bar at the top of the page that opens on a tap.
  */
-import { desk, depth, esc, floorAt, getSide, line, marksPayload, noteState, post, ready, remember, sideBooks, standing, walked } from "./desk.js?v=20261213d";
+import { desk, depth, esc, floorAt, getSide, line, marksPayload, noteState, post, ready, remember, sideBooks, standing, taught, walked } from "./desk.js?v=20261213f";
 
 const rail = document.getElementById("rail");
 const state = { open: false, ask: null, utter: "", skip: [], lastDepth: null };
@@ -68,8 +68,7 @@ function render() {
       <ol class="rail-levels">${levels.map((l) => levelHtml(l, here)).join("")}</ol>
       <p class="rail-standing"><strong>${esc(line("standingLabel"))}</strong> ${standing()}</p>
       <p class="rail-next">${next ? esc(line("nextFloor", { need, floor: next.short })) : esc(line("deepestReached"))}</p>
-      <p class="kicker">${esc(line("proveYourself"))}</p>
-      ${askHtml()}
+      ${taught() ? `<p class="kicker">${esc(line("proveYourself"))}</p>${askHtml()}` : ""}
     </div>`;
 }
 
@@ -85,7 +84,12 @@ async function prove(kind) {
   } else {
     const { data, away, status } = await post("api/deed", { skip: state.skip, ...marksPayload() });
     if (away) state.utter = line("away");
-    else if (data.prompt) { state.skip.push(data.id); state.ask = { kind, id: data.id, prompt: data.prompt }; }
+    else if (data.prompt) {
+      state.skip.push(data.id);
+      state.ask = { kind, id: data.id, prompt: data.prompt };
+      if (data.show) document.dispatchEvent(new CustomEvent("codex:show", { detail: data.show, }));
+      if (data.show) document.dispatchEvent(new CustomEvent("ties:glow", { detail: data.show }));
+    }
     else { state.ask = null; state.utter = status === 429 ? line("kiton") : data.utterance || line("unheard"); }
   }
   render();
@@ -98,12 +102,13 @@ async function answer(typed) {
   const { data, away, status } = await post("api/answer", { id: a.id, answer: typed, ...marksPayload() });
   if (away) { state.utter = line("away"); return render(); }
   if (!data.right) {
-    state.utter = status === 429 ? line("kiton") : data.utterance || line("unanswered");
+    state.utter = status === 429 ? line("kiton") : depth() < 2 ? line("notQuite") : data.utterance || line("unanswered");
     render();
     return rail.querySelector("#rail-word")?.focus();
   }
   state.ask = null;
   state.utter = data.utterance || "";
+  document.dispatchEvent(new CustomEvent("ties:glow", { detail: null }));
   if (data.issued) document.dispatchEvent(new CustomEvent("desk:issued"));
   if (data.glyphs && data.state) remember(data.version, data.glyphs, data.state);
   else noteState(data.state);

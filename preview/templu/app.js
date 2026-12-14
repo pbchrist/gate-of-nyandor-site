@@ -2,7 +2,7 @@
  * The rest of Floor One: search of the Guild's record, the Templu floor by floor, its leaves, and the vault.
  * Shared state (marks, reach, words, glyphs) lives in desk.js. The claw-marks are given at the door (gate.js).
  */
-import { asset, clawScript, depth, esc, line, marksPayload, noteState, post, ready, standing } from "./desk.js?v=20261213d";
+import { asset, clawScript, depth, esc, line, marksPayload, noteState, post, ready, standing } from "./desk.js?v=20261213f";
 
 const $ = (id) => document.getElementById(id);
 

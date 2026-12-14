@@ -7,7 +7,7 @@
 <meta name="description" content="The Aard Voreath Templu, seat of the Magical Guild of Voreath.">
 <title>Aard Voreath Templu</title>
 <meta name="claude:search" content="A test copy of the Aard Voreath Templu desk for The Gate of Nyandor books. A visitor tells the Templu Door Guardian which book they have read, browses records of cats, places and things, and answers watchwords to open sealed margins. Dark amethyst stacks with gold lettering and claw-script.">
-<link rel="stylesheet" href="./styles.css?v=20261213d">
+<link rel="stylesheet" href="./styles.css?v=20261213f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel&family=Cinzel+Decorative&family=IM+Fell+English:ital@0;1&display=swap">
 <style>
@@ -74,9 +74,12 @@
     <div class="hero-glass compact">
       <p class="eyebrow"><span data-say="floorOne">Floor One</span></p>
       <h2 class="interior-title">Aard Voreath Templu</h2>
-      <p class="kicker speaker"><span class="voice voice-acolyte" data-say="acolyteTitle">A Guild acolyte, by the braziers</span></p>
       <p class="lede" id="greeting"></p>
-      <p class="cat-welcome" id="cat-welcome"></p>
+      <div class="acolyte-says">
+        <p class="kicker speaker"><span class="voice voice-acolyte" data-say="acolyteTitle">A Guild acolyte, by the braziers</span></p>
+        <p id="acolyte-says"></p>
+      </div>
+      <aside class="ptaxx-note" id="ptaxx-note" aria-label="A note tucked in at the side"></aside>
       <div class="mast-actions">
         <button type="button" id="change-side" class="return-door">Bring a different tale</button>
         <button type="button" id="return-door" class="return-door">Return to the door</button>
@@ -84,7 +87,7 @@
     </div>
   </header>
 
-  <p class="banner draft-only" role="note">Draft view. Lines with a dotted underline are draft copy for Patrick to rewrite: the Door Guardian's and the acolyte's in gold, the margins' in lilac. Named facts and book quotations come from the books. The floor plan follows the books where they say, and is not a surveyed map.</p>
+  <p class="banner draft-only" role="note">Draft view. Lines with a dotted underline are draft copy for Patrick to rewrite: the narrator's in white, the Door Guardian's and the acolyte's in gold, P'taxx's in lilac. Named facts and book quotations come from the books. The floor plan follows the books where they say, and is not a surveyed map.</p>
 
   <div class="descent">
   <aside id="rail" class="rail" aria-label="Where you are in the Templu"></aside>
@@ -128,9 +131,9 @@
 </div>
 
 <script src="./keeper-local.js" type="module"></script>
-<script src="./gate.js?v=20261213d" type="module"></script>
-<script src="./app.js?v=20261213d" type="module"></script>
-<script src="./entries.js?v=20261213d" type="module"></script>
-<script src="./rail.js?v=20261213d" type="module"></script>
+<script src="./gate.js?v=20261213f" type="module"></script>
+<script src="./app.js?v=20261213f" type="module"></script>
+<script src="./entries.js?v=20261213f" type="module"></script>
+<script src="./rail.js?v=20261213f" type="module"></script>
 </body>
 </html>

@@ -192,7 +192,7 @@
     "id": "soryn",
     "title": "Sory’n of Tol",
     "text": [
-      "Eldest daughter of the House of Tol and an Initiate of the Acatdemy. Keen-minded, restless, and starved for her father’s approval, she has staked everything on passing the Assessment and joining the Guild of Voreath.",
+      "Eldest daughter of the House of ⟦r:soryn-house⟧ and an Initiate of the Acatdemy. Keen-minded, restless, and starved for her father’s approval, she has staked everything on passing the Assessment and joining the Guild of Voreath.",
       "Brown fur with mocha swirls, a white muzzle, and white-tipped forelegs.",
       "At the Proving Ground her father’s angry face breaks into her construct. She collapses, retches up a hairball before the Witnesses, and fails.",
       "The Furbidden Voyd opens in the dark with her counting and naming herself: I am Sory’n of Tol, and I am a cat. Perhaps this is death. Perhaps not.",
@@ -4109,7 +4109,7 @@
     "id": "ertree",
     "title": "Mother Ertree",
     "text": [
-      "Spiritual leader of the Strays of the Forest Primeval. Selfless and wise, with mismatched eyes, one viridian and one blue, and a trusting heart that sometimes puts her clowder in danger."
+      "Spiritual leader of the Strays of the ⟦r:ertree-forest⟧. Selfless and wise, with mismatched eyes, one viridian and one blue, and a trusting heart that sometimes puts her clowder in danger."
     ],
     "tags": {
       "stream": "Both tellings",
@@ -10026,7 +10026,7 @@
     "id": "strays",
     "title": "The Strays",
     "text": [
-      "The Guild’s word for the forest clowder led by Mother Ertree.",
+      "The Guild’s word for the forest clowder led by ⟦r:strays-leader⟧.",
       "In The Divergent Path, P’taxx lives under an assumed name in the Lower City and quietly helps them."
     ],
     "tags": {

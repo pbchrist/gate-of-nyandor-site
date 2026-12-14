@@ -3,7 +3,7 @@
  * A returning visitor gives the Guardian their six claw-marks (or a printed scratching of four or five)
  * instead of answering again; that is the only place the marks are asked for.
  */
-import { desk, esc, getSide, glyphSvg, line, marksPayload, post, ready, remember, setSide, voice } from "./desk.js?v=20261213d";
+import { desk, esc, getSide, glyphSvg, line, marksPayload, post, ready, remember, setSide, voice } from "./desk.js?v=20261213f";
 
 const STORE = "templu-archives-entered-v1";
 const session = {
@@ -168,8 +168,9 @@ async function enterArchives({ withSound = true } = {}) {
 function greet() {
   const side = getSide() || "none";
   const key = { none: "greetNone", fv: "greetFv", dp: "greetDp", both: "greetBoth" }[side];
-  $("greeting").innerHTML = voice(key, "acolyte");
-  $("cat-welcome").innerHTML = voice("acolyteWelcome", "acolyte");
+  $("greeting").innerHTML = voice(key, "narrator");
+  $("acolyte-says").innerHTML = voice("acolyteSays", "acolyte");
+  $("ptaxx-note").innerHTML = `<p>${voice("ptaxxWelcome", "margin")}</p><p class="ptaxx-sign">${voice("ptaxxSign", "margin")}</p>`;
   document.body.dataset.side = side;
 }
 

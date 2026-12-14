@@ -5,9 +5,9 @@
  * right there at the margin) AND has gone down to its floor (standing, shown on the side diagram).
  */
 import {
-  BEAD_ENDS, BOOK_TITLE, asset, clawScript, desk, esc, floorAt, getSide, glyphSvg, line, marginEarned, marksPayload,
+  BEAD_ENDS, BOOK_TITLE, asset, clawScript, cleared, depth, desk, esc, floorAt, taught, getSide, glyphSvg, line, marginEarned, marksPayload,
   noteState, post, ready, remember, sideBooks, voice, walked,
-} from "./desk.js?v=20261213d";
+} from "./desk.js?v=20261213f";
 
 const root = document.getElementById("codex");
 let cats = [];
@@ -18,6 +18,8 @@ const leafCache = new Map();
 const proof = new Map(); // margin id -> { id, prompt, skip, utter }
 let wrongInARow = 0;
 let keyCard = false;
+let struckOpen = null;          // { id, utter } while the reader is naming a struck word
+let firstRedaction = "soryn-house";
 
 function pages(book, bead) {
   const ends = BEAD_ENDS[book];
@@ -115,11 +117,16 @@ function marginHtml(entry, section) {
   const why = mine
     ? voice("marginUntil", "margin", { end: ends, book: BOOK_TITLE[section.book] })
     : voice("otherTelling", "margin", { book: BOOK_TITLE[section.book] });
+  if (!taught()) {
+    return `<div class="margin is-sealed" data-margin="${esc(section.id)}">${head}${clawScript(section.id, 18)}</div>`;
+  }
+  const ptaxx = getSide() === "none" ? voice("ptaxxNoTale", "margin") : voice("ptaxxAsk", "margin");
   return `<div class="margin is-sealed" data-margin="${esc(section.id)}">
     ${head}
     ${clawScript(section.id, 18)}
+    <p class="margin-ptaxx">${ptaxx}</p>
     <p class="margin-why">${why}</p>
-    ${askHtml(section)}
+    ${getSide() === "none" ? "" : askHtml(section)}
   </div>`;
 }
 
@@ -137,9 +144,32 @@ function marginsHtml(entry) {
   </div>`;
 }
 
+/** A paragraph of the Guild's record: struck words are black bars until the reader names them. */
+function struckHtml(text) {
+  return esc(text).replace(/⟦r:([a-z0-9-]+)⟧/g, (_, id) => {
+    const phrase = cleared()[id];
+    if (phrase) return `<span class="struck-cleared" data-cleared="${esc(id)}">${esc(phrase)}</span>`;
+    const first = !taught() && id === firstRedaction ? " is-first" : "";
+    return `<button type="button" class="struck${first}" data-struck="${esc(id)}" aria-label="${esc(line("struckLabel"))}"><span aria-hidden="true">▇▇▇▇</span></button>`;
+  });
+}
+
+function struckFormHtml() {
+  if (!struckOpen) return "";
+  const st = struckOpen;
+  return `<form class="seek struck-form" data-struck-form="${esc(st.id)}">
+    <label for="struck-word" class="margin-prompt">${esc(line("struckAsk"))}</label>
+    <div class="seek-row">
+      <input id="struck-word" type="text" autocomplete="off" maxlength="80" enterkeyhint="send">
+      <button type="submit">${esc(line("answerButton") || "Answer")}</button>
+    </div>
+    <p class="utter" aria-live="polite">${esc(st.utter || "")}</p>
+  </form>`;
+}
+
 function entryHtml(e) {
   const record = e.text.length
-    ? e.text.map((t) => `<p>${esc(t)}</p>`).join("")
+    ? e.text.map((t) => `<p>${struckHtml(t)}</p>${struckOpen && t.includes(`⟦r:${struckOpen.id}⟧`) ? struckFormHtml() : ""}`).join("")
     : `<p class="codex-shut">${voice("sealedByGuild", "acolyte")}</p>`;
   return `<p class="kicker">${esc(e.cat)}</p>
     <h3>${esc(e.title)}</h3>
@@ -184,16 +214,18 @@ async function show(id, { scroll = true } = {}) {
   art.hidden = false;
   art.innerHTML = entryHtml(e);
   render();
+  markGlow();
   if (scroll) art.scrollIntoView({ behavior: "smooth", block: "start" });
   if (!leafCache.has(e.leaf?.id)) {
     await fetchLeaf(e);
-    if (shown === id) art.innerHTML = entryHtml(e);
+    if (shown === id) { art.innerHTML = entryHtml(e); markGlow(); }
   }
 }
 
 function redraw() {
   const e = entries.find((x) => x.id === shown);
   if (e) root.querySelector(".codex-entry").innerHTML = entryHtml(e);
+  markGlow();
 }
 
 function focusAnswer(sectionId) {
@@ -230,7 +262,8 @@ async function answer(sectionId, typed) {
   }
   if (!data.right) {
     wrongInARow += 1;
-    const said = status === 429 ? line("kiton") : wrongInARow >= 3 ? `${data.utterance || ""} ${line("kitonNear")}` : data.utterance || line("unanswered");
+    const early = depth() < 2;
+    const said = status === 429 ? line("kiton") : early ? line("notQuite") : wrongInARow >= 3 ? `${data.utterance || ""} ${line("kitonNear")}` : data.utterance || line("unanswered");
     proof.set(sectionId, { ...p, utter: said.trim() });
     redraw();
     focusAnswer(sectionId);
@@ -256,6 +289,29 @@ async function answer(sectionId, typed) {
   focusAnswer(sectionId);
 }
 
+/** Name a struck word. Right: the ink lifts, the word stays for this reader, and standing rises. */
+async function clearStruck(id, typed) {
+  if (!typed.trim()) return;
+  const { data, away, status } = await post("api/answer", { id, answer: typed, ...marksPayload() });
+  if (away) { struckOpen = { id, utter: line("away") }; redraw(); return; }
+  if (!data.right) {
+    wrongInARow += 1;
+    const said = status === 429 ? line("kiton") : depth() < 2 ? line("notQuite") : data.utterance || line("inkHolds");
+    struckOpen = { id, utter: said };
+    redraw();
+    root.querySelector("#struck-word")?.focus();
+    return;
+  }
+  wrongInARow = 0;
+  struckOpen = null;
+  if (data.issued) keyCard = true;
+  if (data.glyphs && data.state) remember(data.version, data.glyphs, data.state);
+  else if (data.state) noteState(data.state);
+  redraw();
+  const word = root.querySelector(`[data-cleared="${CSS.escape(id)}"]`);
+  word?.classList.add("just-cleared");
+}
+
 root.addEventListener("click", (ev) => {
   const b = ev.target.closest("button");
   if (!b) return;
@@ -265,12 +321,19 @@ root.addEventListener("click", (ev) => {
     if (e && e.cat !== cur) { cur = e.cat; render(); }
     show(b.dataset.id);
   }
+  if (b.dataset.struck) { struckOpen = { id: b.dataset.struck, utter: "" }; redraw(); root.querySelector("#struck-word")?.focus(); }
   if (b.dataset.ask) ask(b.dataset.ask);
   if (b.dataset.prove !== undefined) document.dispatchEvent(new CustomEvent("rail:prove"));
   if (b.dataset.other) ask(b.dataset.other);
 });
 
 root.addEventListener("submit", (ev) => {
+  const struck = ev.target.closest("[data-struck-form]");
+  if (struck) {
+    ev.preventDefault();
+    clearStruck(struck.dataset.struckForm, struck.querySelector("input")?.value || "");
+    return;
+  }
   const form = ev.target.closest("[data-answer]");
   if (!form) return;
   ev.preventDefault();
@@ -286,6 +349,11 @@ document.addEventListener("codex:show", (ev) => {
 
 document.addEventListener("desk:side", () => { proof.clear(); redraw(); });
 document.addEventListener("desk:issued", () => { keyCard = true; redraw(); });
+let glowFor = null;
+document.addEventListener("ties:glow", (ev) => { glowFor = ev.detail; markGlow(); });
+function markGlow() {
+  root.querySelector(".codex-ties")?.classList.toggle("is-lit", !!glowFor && glowFor === shown);
+}
 
 /** When the reader's reach changes (marks offered on another panel, say), open what they have earned. */
 let fetching = false;

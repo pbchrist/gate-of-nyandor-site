@@ -487,7 +487,7 @@
         "blocks": [
           {
             "kind": "fact",
-            "text": "Eldest daughter of the House of Tol and an Initiate of the Acatdemy. Keen-minded, restless, and starved for her father’s approval, she has staked everything on passing the Assessment and joining the Guild of Voreath."
+            "text": "Eldest daughter of the House of ⟦r:soryn-house⟧ and an Initiate of the Acatdemy. Keen-minded, restless, and starved for her father’s approval, she has staked everything on passing the Assessment and joining the Guild of Voreath."
           },
           {
             "kind": "fact",
@@ -2565,7 +2565,7 @@
         "blocks": [
           {
             "kind": "fact",
-            "text": "Spiritual leader of the Strays of the Forest Primeval. Selfless and wise, with mismatched eyes, one viridian and one blue, and a trusting heart that sometimes puts her clowder in danger."
+            "text": "Spiritual leader of the Strays of the ⟦r:ertree-forest⟧. Selfless and wise, with mismatched eyes, one viridian and one blue, and a trusting heart that sometimes puts her clowder in danger."
           },
           {
             "kind": "tie",
@@ -5975,7 +5975,7 @@
         "blocks": [
           {
             "kind": "fact",
-            "text": "The Guild’s word for the forest clowder led by Mother Ertree."
+            "text": "The Guild’s word for the forest clowder led by ⟦r:strays-leader⟧."
           },
           {
             "kind": "fact",

@@ -712,19 +712,32 @@ button[aria-pressed="true"] {
 .clerk-choices button[data-side="none"] { background: transparent; }
 
 /* ===== The mast ===== */
-.cat-welcome { max-width: 34rem; margin: .7rem auto 0; font-size: 1.02rem; color: #e8dcc6; }
+.acolyte-says { max-width: 34rem; margin: .9rem auto 0; padding-top: .6rem; border-top: 1px solid rgba(201, 168, 106, .25); }
+.acolyte-says p:last-child { margin: .2rem 0 0; color: #efe2c8; }
+.ptaxx-note { max-width: 24rem; margin: 1rem auto 0; padding: .7rem .95rem .6rem; text-align: left;
+  background: #e9dcc2; color: #3a2614; transform: rotate(-1.6deg); box-shadow: 0 4px 14px rgba(0, 0, 0, .45);
+  font-style: italic; font-size: 1rem; line-height: 1.45; }
+.ptaxx-note p { margin: 0; }
+.ptaxx-note .ptaxx-sign { margin-top: .3rem; text-align: right; }
+.ptaxx-note .voice-margin { color: inherit; }
+@media (min-width: 1180px) {
+  .interior-mast { position: relative; }
+  .ptaxx-note { position: absolute; right: -15rem; top: 2.2rem; width: 14rem; margin: 0; transform: rotate(2.2deg); }
+}
 .mast-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .9rem; }
 .mast-actions .return-door { margin: 0; }
 
 /* ===== Voices. The Door Guardian and the acolyte speak plain and formal; the margins are written in italic. ===== */
 .voice-guardian, .voice-acolyte { font-style: normal; }
-.voice-margin, .cat-welcome .voice { font-style: italic; }
+.voice-margin { font-style: italic; }
+.voice-narrator { font-style: normal; }
 .ph, .draft-only { display: none; }
 .is-draft .ph { display: inline-block; }
 .is-draft .draft-only { display: block; }
 .is-draft .voice { text-decoration: underline dotted; text-underline-offset: .22em; }
 .is-draft .voice-guardian, .is-draft .voice-acolyte { text-decoration-color: var(--gold); }
 .is-draft .voice-margin { text-decoration-color: #b9a2dc; }
+.is-draft .voice-narrator { text-decoration-color: #efe2c8; }
 .speaker { margin: .5rem 0 0; }
 
 /* ===== The door: a returning visitor gives their marks ===== */
@@ -876,3 +889,17 @@ button[aria-pressed="true"] {
   .rail-body { display: block; border-top: 1px solid rgba(176, 146, 214, .35); max-height: calc(100vh - 2rem); }
 }
 @media (prefers-reduced-motion: reduce) { .rail.just-deeper .rail-level.is-here .rail-dot { animation: none; } }
+
+/* ===== Struck out by the Guild ===== */
+.struck { display: inline-block; padding: 0 .15em; margin: 0 .05em; border: 0; border-radius: 1px; background: #050208; color: #050208;
+  font: inherit; line-height: 1.1; cursor: pointer; vertical-align: baseline; box-shadow: 0 0 0 1px rgba(201, 168, 106, .25); }
+.struck:hover, .struck:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
+.struck.is-first { animation: struck-call 2.2s ease-in-out infinite; }
+@keyframes struck-call { 0%, 100% { box-shadow: 0 0 0 1px rgba(201, 168, 106, .25); } 50% { box-shadow: 0 0 0 3px rgba(201, 168, 106, .85); } }
+.struck-cleared { color: var(--gold); }
+.struck-cleared.just-cleared { animation: ink-lifts 1.6s ease-out; }
+@keyframes ink-lifts { 0% { background: #050208; color: #050208; } 60% { background: rgba(201, 168, 106, .25); } 100% { background: transparent; } }
+.struck-form { margin: -.2rem 0 1rem; }
+.margin-ptaxx { margin: .5rem 0 .2rem; font-style: italic; color: #e7d6f6; }
+.codex-ties.is-lit { box-shadow: 0 0 0 2px var(--gold); animation: struck-call 2.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .struck.is-first, .codex-ties.is-lit, .struck-cleared.just-cleared { animation: none; } }

@@ -95,6 +95,14 @@ export function depth() {
 export function floorAt(n) {
   return (desk.floors?.levels || []).find((l) => l.depth === n) || null;
 }
+/** Redactions this reader has cleared: { id: phrase }. */
+export function cleared() {
+  return desk.state?.cleared || {};
+}
+/** Has the reader done their first deed? Until then the page teaches one thing only: the first redaction. */
+export function taught() {
+  return standing() > 0 || Object.keys(cleared()).length > 0;
+}
 /** A margin is earned when the reader has read that far AND gone down to the floor it is shelved on. */
 export function marginEarned(section) {
   return walked(section.book) >= section.bead && depth() >= (section.floor || 0);
