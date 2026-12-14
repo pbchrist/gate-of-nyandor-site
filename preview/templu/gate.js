@@ -3,7 +3,7 @@
  * A returning visitor gives the Guardian their six claw-marks (or a printed scratching of four or five)
  * instead of answering again; that is the only place the marks are asked for.
  */
-import { desk, esc, getSide, glyphSvg, line, marksPayload, post, ready, remember, setSide, voice } from "./desk.js?v=20261213f";
+import { desk, esc, getSide, glyphSvg, line, marksPayload, post, ready, remember, setSide, voice } from "./desk.js?v=20261213h";
 
 const STORE = "templu-archives-entered-v1";
 const session = {
@@ -170,7 +170,8 @@ function greet() {
   const key = { none: "greetNone", fv: "greetFv", dp: "greetDp", both: "greetBoth" }[side];
   $("greeting").innerHTML = voice(key, "narrator");
   $("acolyte-says").innerHTML = voice("acolyteSays", "acolyte");
-  $("ptaxx-note").innerHTML = `<p>${voice("ptaxxWelcome", "margin")}</p><p class="ptaxx-sign">${voice("ptaxxSign", "margin")}</p>`;
+  const scratch = (desk.floors?.scratches?.ptaxx || []).map((g) => glyphSvg(g)).join("");
+  $("ptaxx-note").innerHTML = `<p>${voice("ptaxxWelcome", "margin")}</p><p class="ptaxx-sign">${voice("ptaxxSign", "margin")}</p>${scratch ? `<p class="scratch scratch-note" aria-hidden="true">${scratch}</p>` : ""}`;
   document.body.dataset.side = side;
 }
 
@@ -239,6 +240,11 @@ async function giveMarks() {
     reply = away ? line("away") : data.utterance;
     if (!away && data.glyphs && data.state) {
       remember(data.version, data.glyphs, data.state);
+      if (data.secret) {
+        utter.textContent = data.utterance;
+        setTimeout(known, 3200);
+        return;
+      }
       return known();
     }
   } else {

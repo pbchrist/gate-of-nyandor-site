@@ -88,8 +88,12 @@ export function standing() {
   return desk.state?.standing || 0;
 }
 export function depth() {
+  const parts = walked("fv") + walked("dp");
   let d = 0;
-  for (const level of desk.floors?.levels || []) if (standing() >= level.standing) d = Math.max(d, level.depth);
+  for (const level of desk.floors?.levels || []) {
+    if (standing() < level.standing || parts < (level.parts || 0)) break;
+    d = level.depth;
+  }
   return d;
 }
 export function floorAt(n) {

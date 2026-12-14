@@ -1,3 +1,44 @@
+@font-face {
+  font-family: "Homemade Apple";   /* P'taxx's hand. Apache 2.0, fonts/LICENSE-homemade-apple.txt */
+  src: url("fonts/homemade-apple-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nyandor First Era";   /* the First Era cipher, public on thegateofnyandor.com since 2026-10-19 */
+  src: url("fonts/first-era.woff2") format("woff2");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "Cinzel Decorative";
+  src: url("fonts/cinzel-decorative-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cinzel";
+  src: url("fonts/cinzel-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IM Fell English";
+  src: url("fonts/im-fell-english-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IM Fell English";
+  src: url("fonts/im-fell-english-latin-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
 :root {
   --ink: #1a1024;
   --vellum: #f3e2c4;
@@ -893,7 +934,8 @@ button[aria-pressed="true"] {
 /* ===== Struck out by the Guild ===== */
 .struck { display: inline-block; padding: 0 .15em; margin: 0 .05em; border: 0; border-radius: 1px; background: #050208; color: #050208;
   font: inherit; line-height: 1.1; cursor: pointer; vertical-align: baseline; box-shadow: 0 0 0 1px rgba(201, 168, 106, .25); }
-.struck:hover, .struck:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
+.struck:hover:not([disabled]), .struck:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
+.struck[disabled] { cursor: default; opacity: 1; }
 .struck.is-first { animation: struck-call 2.2s ease-in-out infinite; }
 @keyframes struck-call { 0%, 100% { box-shadow: 0 0 0 1px rgba(201, 168, 106, .25); } 50% { box-shadow: 0 0 0 3px rgba(201, 168, 106, .85); } }
 .struck-cleared { color: var(--gold); }
@@ -903,3 +945,30 @@ button[aria-pressed="true"] {
 .margin-ptaxx { margin: .5rem 0 .2rem; font-style: italic; color: #e7d6f6; }
 .codex-ties.is-lit { box-shadow: 0 0 0 2px var(--gold); animation: struck-call 2.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .struck.is-first, .codex-ties.is-lit, .struck-cleared.just-cleared { animation: none; } }
+
+/* ===== P'taxx's hand: earned margins, written as you watch, down the side of the entry ===== */
+.margin.is-earned .margin-written { margin: .4rem 0 0 auto; width: min(100%, 34rem); padding: .9rem 1.1rem 1rem 1.3rem;
+  background: #e9dcc2; color: #2f1d0e; border-left: 3px double rgba(120, 30, 30, .55); transform: rotate(.6deg);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .45); font-family: "Homemade Apple", "IM Fell English", cursive; font-size: .98rem; line-height: 2; }
+.margin-written p, .margin-written blockquote { margin: 0 0 .5rem; }
+.margin-written blockquote { padding-left: .8rem; border-left: 1px solid rgba(47, 29, 14, .35); }
+.margin-written .margin-pages { font-size: .82rem; opacity: .8; }
+.margin-written .w { display: inline-block; clip-path: inset(-20% 100% -20% 0); }
+.margin-written.is-writing .w { animation: quill var(--d, .4s) linear forwards; animation-delay: var(--t, 0s); }
+.margin-written:not(.is-writing) .w { clip-path: none; }
+@keyframes quill { to { clip-path: inset(-20% -5% -20% 0); } }
+@media (prefers-reduced-motion: reduce) { .margin-written .w { clip-path: none !important; animation: none !important; } }
+
+/* ===== Seals in First Era script ===== */
+.seal-first-era svg { display: block; width: auto; max-width: 100%; height: 2.4rem; fill: #d9c6ef; opacity: .85; }
+.room-record { display: block; width: 100%; text-align: left; padding: .55rem .8rem; font: inherit; color: inherit; cursor: pointer;
+  border: 1px solid rgba(176, 146, 214, .35); background: rgba(5, 3, 10, .3); }
+.room-record strong { font-family: Cinzel, Palatino, serif; font-weight: 400; letter-spacing: .03em; }
+.room-record small { color: #d9c6ef; font-size: .9rem; }
+
+/* ===== Scratches in plain sight (secrets) ===== */
+.scratch { display: flex; gap: .15rem; margin: .3rem 0 0; opacity: .32; }
+.scratch svg { width: 1.05rem; height: 1.05rem; }
+.scratch-note { justify-content: flex-end; opacity: .28; color: #3a2614; }
+.scratch-peak { justify-content: center; opacity: .22; margin: .1rem 0 .2rem; }
+.vault-chamber .scratch { justify-content: center; opacity: .3; }

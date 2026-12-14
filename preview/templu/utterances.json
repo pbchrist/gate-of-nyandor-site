@@ -99,5 +99,17 @@
   "notQuite": "Not quite.",
   "ptaxxWelcome": "I keep a better record than the Guild does. Mine is in the margins. Read as far as you have walked in the tale, and not one page further: I will not spoil what you have not reached.",
   "acolyteSays": "The Guild keeps its record here for any cat to read. What the Guild has sealed stays sealed.",
-  "ptaxxSign": "P’t."
+  "ptaxxSign": "P’t.",
+  "struck_name": "a name",
+  "struck_place": "a place",
+  "struck_thing": "a thing",
+  "struckAsk_name": "What name did the Guild strike out here?",
+  "struckAsk_place": "What place did the Guild strike out here?",
+  "struckAsk_thing": "What did the Guild strike out here?",
+  "askTask": "This floor’s task",
+  "noTask": "Nothing more is asked of you on this floor. Go deeper.",
+  "taskDone": "Done. The floor knows you now.",
+  "openRecord": "Read it in the Guild’s record",
+  "nextFloorRead": "{floor} also needs more of the tale read: prove another Part with a watchword.",
+  "secretAgain": "“You have shown me those already,” the Guardian says."
 }

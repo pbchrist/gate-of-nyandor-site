@@ -2,7 +2,13 @@
  * The rest of Floor One: search of the Guild's record, the Templu floor by floor, its leaves, and the vault.
  * Shared state (marks, reach, words, glyphs) lives in desk.js. The claw-marks are given at the door (gate.js).
  */
-import { asset, clawScript, depth, esc, line, marksPayload, noteState, post, ready, standing } from "./desk.js?v=20261213f";
+import { asset, clawScript, cleared, depth, desk, esc, glyphSvg, line, marksPayload, noteState, post, ready, standing } from "./desk.js?v=20261213h";
+
+/** A few claw-marks scratched faintly into something, in plain sight (private/secrets.json). */
+function scratch(where) {
+  const marks = desk.floors?.scratches?.[where];
+  return marks ? `<p class="scratch" aria-hidden="true">${marks.map((g) => glyphSvg(g)).join("")}</p>` : "";
+}
 
 const $ = (id) => document.getElementById(id);
 
@@ -12,7 +18,9 @@ const local = {
   vaultTries: 0,
 };
 
+let ledgerIndex = null;
 async function load() {
+  fetch(asset("entries.json")).then((res) => res.json()).then((e) => { ledgerIndex = e; renderFloor(); }).catch(() => {});
   const [leaves, floors] = await Promise.all([
     fetch(asset("leaves/index.json")).then((res) => res.json()),
     fetch(asset("floors.json")).then((res) => res.json()),
@@ -37,6 +45,10 @@ function renderFloor() {
   const room = (r) => {
     const leaf = r.leaf && local.leaves.find((l) => l.id === r.leaf);
     if (leaf) return doorHtml(leaf);
+    if (r.record) {
+      const e = (ledgerIndex || []).find((x) => x.id === r.record);
+      return `<button type="button" class="room-record" data-record="${esc(r.record)}"><strong>${esc(e?.title || r.record)}</strong><br><small>${esc(line("openRecord"))}</small></button>`;
+    }
     return `<div class="room-still"><strong>${esc(r.name || "")}</strong>${r.text ? `<br><small>${esc(r.text)}</small>` : ""}</div>`;
   };
   const above = local.floors.above;
@@ -91,6 +103,7 @@ function vaultHtml(leaf) {
       <p class="kicker">${esc(line("vaultTitle"))}</p>
       <div class="vault-face" aria-hidden="true"></div>
       <h2>${esc(leaf.title)}</h2>
+      ${scratch("vault")}
       <p class="place">${esc(leaf.place || "")}</p>
       <p>${esc(line("vault"))}</p>
       <form class="seek vault-lock" data-vault>
@@ -192,10 +205,12 @@ async function seekLedgers(query) {
   } catch {
     return [];
   }
+  // struck words read as bars in search too (unless this reader has cleared them)
+  const shown = (entry) => entry.text.join(" ").replace(/⟦r:([a-z0-9-]+):[a-z]+⟧/g, (_, id) => cleared()[id] || "▇▇▇");
   return ledgerCache
-    .filter((entry) => ws.every((w) => `${entry.title} ${entry.text.join(" ")}`.toLowerCase().includes(w)))
+    .filter((entry) => ws.every((w) => `${entry.title} ${shown(entry)}`.toLowerCase().includes(w)))
     .slice(0, 8)
-    .map((entry) => ({ id: entry.id, title: entry.title, snippet: clip(entry.text.join(" ") || entry.cat, ws[0]) }));
+    .map((entry) => ({ id: entry.id, title: entry.title, snippet: clip(shown(entry) || entry.cat, ws[0]) }));
 }
 
 async function search(event) {
@@ -218,6 +233,8 @@ function bind() {
   $("floor").addEventListener("click", (event) => {
     const door = event.target.closest("[data-leaf]");
     if (door) openLeaf(door.dataset.leaf, door);
+    const rec = event.target.closest("[data-record]");
+    if (rec) document.dispatchEvent(new CustomEvent("codex:show", { detail: rec.dataset.record }));
   });
   $("seek-form").addEventListener("submit", search);
   $("seek-out").addEventListener("click", (event) => {

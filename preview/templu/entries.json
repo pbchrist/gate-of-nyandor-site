@@ -8,7 +8,7 @@
       "He calls Sory’n’s failure at the Proving Ground one of the constants: a point in the tale that never shifts.",
       "He has many names, Erchidnae and Teshsu’val among them, and calls them all unimportant. He has travelled further than any cat: the Contemplations, the Zyhrrion Road, all seven of Diggeridata’s Tesserae.",
       "He tells the reader that the Mewniverse once lived in Leoran’s mind, was undone into the Voyd, and now survives only inside this tale, and inside whoever is reading it.",
-      "In The Divergent Path he admits he has watched this tale many times, and that every path so far has spiraled toward the same end: the Voyd and a Second Great Severing.",
+      "In The Divergent Path he admits he has watched this tale many times, and that every path so far has spiraled toward the same end: the Voyd and a Second ⟦r:cat--great-severing:thing⟧.",
       "He tells the reader a tale is not a pleasant string of words but a vessel: a living, transdimensional portal. An exceptional one reaches beyond all the worlds and twitches Leoran’s ears.",
       "He appears with a struck match in a strangely dexterous paw, lights a carved meerschaum pipe, and builds his cave out of smoke: stool, table, a goblet of wine. He wears frayed grey robes and a stained traveller’s hat pierced for his ragged ears.",
       "He hopes the tale he is about to tell pleases Leoran enough to restore the Mewniverse to existence.",
@@ -192,7 +192,7 @@
     "id": "soryn",
     "title": "Sory’n of Tol",
     "text": [
-      "Eldest daughter of the House of ⟦r:soryn-house⟧ and an Initiate of the Acatdemy. Keen-minded, restless, and starved for her father’s approval, she has staked everything on passing the Assessment and joining the Guild of Voreath.",
+      "Eldest daughter of the House of ⟦r:soryn-house:name⟧ and an Initiate of the Acatdemy. Keen-minded, restless, and starved for her father’s approval, she has staked everything on passing the Assessment and joining the Guild of Voreath.",
       "Brown fur with mocha swirls, a white muzzle, and white-tipped forelegs.",
       "At the Proving Ground her father’s angry face breaks into her construct. She collapses, retches up a hairball before the Witnesses, and fails.",
       "The Furbidden Voyd opens in the dark with her counting and naming herself: I am Sory’n of Tol, and I am a cat. Perhaps this is death. Perhaps not.",
@@ -498,12 +498,12 @@
     "id": "orachys",
     "title": "Esteemed Archmage Orachys of Tol",
     "text": [
-      "Sory’n’s father: Archmage, head of the Magical Guild, Architect of Magical Defense for the Realm, and Lifetime High Council Chair. Cantankerous and cold, he wants a legacy and chases the mastery of spacetime itself.",
+      "⟦r:orachys--soryn:name⟧’s father: Archmage, head of the ⟦r:orachys--guild:thing⟧, Architect of Magical Defense for the Realm, and Lifetime High Council Chair. Cantankerous and cold, he wants a legacy and chases the mastery of spacetime itself.",
       "Night after night he logs his attempts in his laboratory. C.A.T. finds him at number 693,991.",
       "At his daughter’s Assessment the other Witnesses defer to him. He shakes his head once.",
       "In The Furbidden Voyd, C.A.T. shows him in his laboratory by candlelight: matted ruff, sleepless, writing 693,991, drawing two jagged lines, raising a pinprick of black that snaps out, crossing it out, writing 693,992.",
       "From his laboratory he yells at the twins to quiet down, the flea-bitten demons.",
-      "At dinner the night before her Assessment he tells Sory’n no Initiate is prepared, recalls the overconfident ones who failed, and tells her to be ready for any outcome.",
+      "At dinner the night before her Assessment he tells ⟦r:orachys--soryn:name⟧ no Initiate is prepared, recalls the overconfident ones who failed, and tells her to be ready for any outcome.",
       "He wants her paired with Doye. When she says she has no such feelings, he asks since when that matters: there is one path for a female cat of high station.",
       "When she mocks him for never catching his own meals, he leaps over the table onto her plate and stalks her into the foyer: Leoran gave him no sons, and he will not let his line end because his daughter refuses to be paired.",
       "Chasing her to the half-landing, he stops before the family portrait, its oil-painted perfection a lie mocking his rage, and roars up the stairs: you will be paired.",
@@ -755,10 +755,10 @@
     "id": "phalyn",
     "title": "P’halyn Tol",
     "text": [
-      "Sory’n’s mother, born in hardscrabble Eastclaw, who traded her way into Ebon Heights through a strategic pairing with Orachys. Pragmatic, staunch and wary of anything arcane, she runs Tol Manor like a campaign.",
+      "⟦r:phalyn--soryn:name⟧’s mother, born in hardscrabble Eastclaw, who traded her way into Ebon Heights through a strategic pairing with ⟦r:phalyn--orachys:name⟧. Pragmatic, staunch and wary of anything arcane, she runs ⟦r:phalyn--tol-manor:place⟧ like a campaign.",
       "At the dinner table she keeps the twins in line and the order of service exact.",
       "At the tense dinner she changes the subject to the coming royal dinner, and charades like the ones at the lake. The dinner will be a prime chance to discuss bachelors.",
-      "She tells Sory’n that pairing would give her access to important social levers."
+      "She tells ⟦r:phalyn--soryn:name⟧ that pairing would give her access to important social levers."
     ],
     "tags": {
       "stream": "Both tellings",
@@ -947,7 +947,7 @@
     "id": "ysaris",
     "title": "Y’saris Tol",
     "text": [
-      "One of Sory’n’s kitten-aged twin sisters, velvety grey and rebellious. Of the two, she is the one who takes after Sory’n.",
+      "One of ⟦r:ysaris--soryn:name⟧’s kitten-aged twin sisters, velvety grey and rebellious. Of the two, she is the one who takes after ⟦r:ysaris--soryn:name⟧.",
       "She would rather shred the furniture than use her scratching post.",
       "In The Furbidden Voyd she ignores the sisal scratching post in their room: boring. At dinner she leaps onto the table for the salmon.",
       "Of the King: he’s a fatto catto who needs to run around more. Her mother begs her not to tell him."
@@ -1083,9 +1083,9 @@
     "id": "myrrha",
     "title": "Myrrha Tol",
     "text": [
-      "Y’saris’ twin, and her opposite. Myrrha wants to be perfect in every way, and takes after their mother.",
+      "⟦r:myrrha--ysaris:name⟧’ twin, and her opposite. Myrrha wants to be perfect in every way, and takes after their mother.",
       "She swoons over the royal heir while her twin calls him a fatto catto.",
-      "She freezes when caught, and asks Sory’n to play TailTales. At dinner she is smug in her superior impulse control.",
+      "She freezes when caught, and asks ⟦r:myrrha--soryn:name⟧ to play TailTales. At dinner she is smug in her superior impulse control.",
       "Of the King, she swoons: he’s handsome. Then she swats her sister."
     ],
     "tags": {
@@ -1211,7 +1211,7 @@
     "id": "ptaxx",
     "title": "P’taxx of Tol",
     "text": [
-      "Orachys’ younger brother, a fluffy grey longhair with a kind face. Once a member of the High Council, he was Declaimed for teaching the heresy of the common spark: that every cat has magic in it. The family does not speak his name.",
+      "⟦r:ptaxx--orachys:name⟧’ younger brother, a fluffy grey longhair with a kind face. Once a member of the High Council, he was Declaimed for teaching the heresy of the common spark: that every cat has magic in it. The family does not speak his name.",
       "Professor Axmar calls him a mind of singular brilliance, thrown away on an ignorant fantasy."
     ],
     "tags": {
@@ -1357,13 +1357,13 @@
     "id": "leba",
     "title": "Leba Whitebelly",
     "text": [
-      "Sory’n’s closest friend: a black-and-white shorthair with lime-green eyes and a white splotch on her face. Authoritative, pragmatic and serious, she is the model Guild aspirant.",
-      "She goes just before Sory’n at the Proving Ground, fights through her weakest element, and lights all four lingams.",
+      "⟦r:leba--soryn:name⟧’s closest friend: a black-and-white shorthair with lime-green eyes and a white splotch on her face. Authoritative, pragmatic and serious, she is the model Guild aspirant.",
+      "She goes just before ⟦r:leba--soryn:name⟧ at the Proving Ground, fights through her weakest element, and lights all four lingams.",
       "In class she gives Axmar the answer he wants: bearing the burden of power for those who cannot is not selfish. It is duty.",
       "The first smell she remembers is fish guts, her father home from the Headwaters with cracked, bleeding pads, too tired to stay awake. It was the smell of powerlessness.",
       "She refuses to imagine failing: why lend mental energy to an outcome she doesn’t want?",
       "At the Assessment she reaches the Null State fastest and is the best Nyandimancer of the four. Her weakest element is air, and Aquamancy nearly breaks her, but all four lingams glow and she earns her sash.",
-      "She steadies Sory’n with a paw on her shoulder when the Archmage appears at the Witness table: he is just here to support her."
+      "She steadies ⟦r:leba--soryn:name⟧ with a paw on her shoulder when the Archmage appears at the Witness table: he is just here to support her."
     ],
     "tags": {
       "stream": "Both tellings",
@@ -1516,7 +1516,7 @@
     "title": "Chartru’el Duskyfur",
     "text": [
       "A philosophical silver-gray tom with a white bib, of noble lineage and fond of a pretension. Part of Sory’n’s inner circle, and the cat who drew the map of Faelspire.",
-      "He climbs the Golden Stairway to the Assessment alongside Sory’n, Leba and Doye.",
+      "He climbs the Golden Stairway to the Assessment alongside Sory’n, ⟦r:chartruel--leba:name⟧ and Doye.",
       "Rotund, white-bibbed, dusky, golden-eyed. If he failed, he says, he would become a fisher-cat like his great-grandfather. His family built an empire on the smell of fish."
     ],
     "tags": {
@@ -1637,8 +1637,8 @@
       "A sharp-witted, freethinking tabby tom, quietly fond of Sory’n. His father sits second only to Orachys on the Guild’s council.",
       "His friends are sure he will follow his father and become Guardian of Arcane Secrets.",
       "Lean and powerful, gold with ink-dark rosettes, he hangs upside down from trees. If he failed, he jokes, he would join the Tavern Mages and raise twenty kittens in a house bigger than Sory’n’s.",
-      "He calls Sory’n milk-lapper as they part. Leba points out that he drinks milk too.",
-      "He thinks the wind lingam’s script says something like: on the breath of wind ride the whispers of ancient mysteries. Chartru’el swears he will eat his tail if Doye doesn’t become Guardian of Arcane Secrets."
+      "He calls Sory’n milk-lapper as they part. ⟦r:doye--leba:name⟧ points out that he drinks milk too.",
+      "He thinks the wind lingam’s script says something like: on the breath of wind ride the whispers of ancient mysteries. ⟦r:doye--chartruel:name⟧ swears he will eat his tail if Doye doesn’t become Guardian of Arcane Secrets."
     ],
     "tags": {
       "stream": "Both tellings",
@@ -1767,7 +1767,7 @@
     "id": "mokto",
     "title": "M’okto Spottedlegs",
     "text": [
-      "The Guild’s Guardian of Arcane Secrets and Doye’s father. A rigid doctrinaire and Orachys’ fiercest rival, he treats any break with tradition as a threat to the Realm."
+      "The ⟦r:mokto--council:name⟧’s Guardian of Arcane Secrets and ⟦r:mokto--doye:name⟧’s father. A rigid doctrinaire and ⟦r:mokto--orachys:name⟧’ fiercest rival, he treats any break with tradition as a threat to the Realm."
     ],
     "tags": {
       "stream": "The Divergent Path",
@@ -1911,7 +1911,7 @@
     "id": "greytails",
     "title": "King Catophilus and Queen M’areta Greytail",
     "text": [
-      "Nyandor’s rulers. The King is corpulent and bombastic, given to half-baked decrees and Antidivinian wine. The Queen, regal and strategic, understands politics better than anyone at court, and P’halyn worships her."
+      "Nyandor’s rulers. The King is corpulent and bombastic, given to half-baked decrees and Antidivinian wine. The Queen, regal and strategic, understands politics better than anyone at court, and ⟦r:greytails--phalyn:name⟧ worships her."
     ],
     "tags": {
       "stream": "Both tellings",
@@ -2060,7 +2060,7 @@
     "id": "alaric",
     "title": "Alaric R’ast",
     "text": [
-      "Head of the Royal Kiton, the King’s secret police. Cunning, ambitious, an adept hunter and a deductive mastermind, in golden armor bearing the Greytail crest."
+      "Head of the ⟦r:alaric--kiton:thing⟧, the King’s secret police. Cunning, ambitious, an adept hunter and a deductive mastermind, in golden armor bearing the Greytail crest."
     ],
     "tags": {
       "stream": "Both tellings",
@@ -2193,8 +2193,8 @@
     "id": "hort",
     "title": "Hort",
     "text": [
-      "Longtime housecat and caretaker of Tol Manor, honey-coated and greying. His loyalty more than makes up for fading eyesight and slowing paws.",
-      "He serves the family their salmon in proper order: Orachys, P’halyn, Sory’n, then the twins.",
+      "Longtime housecat and caretaker of ⟦r:hort--tol-manor:place⟧, honey-coated and greying. His loyalty more than makes up for fading eyesight and slowing paws.",
+      "He serves the family their salmon in proper order: ⟦r:hort--orachys:name⟧, P’halyn, Sory’n, then the twins.",
       "In The Furbidden Voyd he is the Tols’ longtime housecat: a honey coat dulled to tawny, pads cracked from a lifetime of service. He still catches the family’s salmon himself, his skill outlasting his eyesight."
     ],
     "tags": {
@@ -2283,7 +2283,7 @@
     "id": "kolso",
     "title": "Kolso",
     "text": [
-      "Longtime housecat of Tol Manor in The Divergent Path: elderly, round, cheerful, with flour forever on his whiskers and an Irlandian brogue."
+      "Longtime housecat of ⟦r:kolso--tol-manor:place⟧ in The Divergent Path: elderly, round, cheerful, with flour forever on his whiskers and an Irlandian brogue."
     ],
     "tags": {
       "stream": "The Divergent Path",
@@ -3317,9 +3317,9 @@
     "id": "axmar",
     "title": "Professor Axmar",
     "text": [
-      "Sory’n’s professor at the Acatdemy, who lectures the Initiates in the Amethyst Atrium and leads them up the Golden Stairway on Assessment day.",
-      "He warns Sory’n that her uncle’s path risks another Severing, and that P’taxx’s declamation was a mercy.",
-      "When Sory’n asks how hoarding the spark can be selfless, he tells her it is no choice: Leoran did not reassign the gift after the Great Severing; he constricted the vessel. That is doctrine and biological truth.",
+      "⟦r:axmar--soryn:name⟧’s professor at the Acatdemy, who lectures the Initiates in the Amethyst Atrium and leads them up the Golden Stairway on Assessment day.",
+      "He warns ⟦r:axmar--soryn:name⟧ that her uncle’s path risks another Severing, and that ⟦r:axmar--ptaxx:name⟧’s declamation was a mercy.",
+      "When ⟦r:axmar--soryn:name⟧ asks how hoarding the spark can be selfless, he tells her it is no choice: Leoran did not reassign the gift after the ⟦r:axmar--great-severing:thing⟧; he constricted the vessel. That is doctrine and biological truth.",
       "He punishes her with cleaning the lecture hall on the morning of her Assessment.",
       "He sees in her her father’s ambition and her uncle’s curiosity, and warns her. Then, more gently: with her lineage she may be the most fortunate of them all.",
       "At the Proving Ground he reveals the part kept from the Initiates: all four lingams must glow at once, if only for a moment."
@@ -3842,7 +3842,7 @@
     "id": "cattinson",
     "title": "Art Cattinson",
     "text": [
-      "Beat reporter for The Faelspiran Hornblower, all long limbs and a torn ear. His curiosity is newsroom legend: there is a bell beside the door that rings whenever he catches a scent."
+      "Beat reporter for ⟦r:cattinson--hornblower:thing⟧, all long limbs and a torn ear. His curiosity is newsroom legend: there is a bell beside the door that rings whenever he catches a scent."
     ],
     "tags": {
       "stream": "The Divergent Path",
@@ -4109,7 +4109,7 @@
     "id": "ertree",
     "title": "Mother Ertree",
     "text": [
-      "Spiritual leader of the Strays of the ⟦r:ertree-forest⟧. Selfless and wise, with mismatched eyes, one viridian and one blue, and a trusting heart that sometimes puts her clowder in danger."
+      "Spiritual leader of the Strays of the ⟦r:ertree-forest:place⟧. Selfless and wise, with mismatched eyes, one viridian and one blue, and a trusting heart that sometimes puts her clowder in danger."
     ],
     "tags": {
       "stream": "Both tellings",
@@ -4254,7 +4254,7 @@
     "id": "iatris",
     "title": "Iatris",
     "text": [
-      "A hairless Sphynx, Mother Ertree’s longtime advisor and perhaps more. A fierce, cunning strategist whose cool counsel balances Ertree’s flights of faith."
+      "A hairless Sphynx, ⟦r:iatris--ertree:name⟧’s longtime advisor and perhaps more. A fierce, cunning strategist whose cool counsel balances Ertree’s flights of faith."
     ],
     "tags": {
       "stream": "Both tellings",
@@ -4565,7 +4565,7 @@
     "id": "feareater",
     "title": "Fear-Eater",
     "text": [
-      "Leader of the Ferals, the wild warriors of the forest. He loves camaraderie and killing in equal measure, prefers claws to magic, and would die for any of his comrades."
+      "Leader of the ⟦r:feareater--ferals:thing⟧, the wild warriors of the forest. He loves camaraderie and killing in equal measure, prefers claws to magic, and would die for any of his comrades."
     ],
     "tags": {
       "stream": "The Furbidden Voyd",
@@ -4622,7 +4622,7 @@
     "id": "lyra",
     "title": "Lyra",
     "text": [
-      "A smoky-coated trickster and wrangler of supplies, quick-witted and quick-pawed, but no fighter. Titi’s father."
+      "A smoky-coated trickster and wrangler of supplies, quick-witted and quick-pawed, but no fighter. ⟦r:lyra--titi:name⟧’s father."
     ],
     "tags": {
       "stream": "The Furbidden Voyd",
@@ -5328,7 +5328,7 @@
     "id": "morand",
     "title": "M’orand",
     "text": [
-      "Author of M’orand’s Fables."
+      "Author of ⟦r:morand--morands-fables:thing⟧."
     ],
     "tags": {
       "stream": "The Furbidden Voyd",
@@ -5445,7 +5445,7 @@
     "id": "odarthu",
     "title": "Ebon O’darthu Tol",
     "text": [
-      "Sory’n’s grandfather, the Archmage Ebon Heights is named for. He was the first to see that the title opened doors to power, and Tol Manor is his ambition built in stone."
+      "⟦r:odarthu--soryn:name⟧’s grandfather, the Archmage Ebon Heights is named for. He was the first to see that the title opened doors to power, and ⟦r:odarthu--tol-manor:place⟧ is his ambition built in stone."
     ],
     "tags": {
       "stream": "The Furbidden Voyd",
@@ -5630,7 +5630,7 @@
     "id": "aard-voreath-templu",
     "title": "Aard Voreath Templu",
     "text": [
-      "The great amethyst ziggurat at the foot of Mount Sylvest and the seat of the Guild of Voreath. Licensed Magicians study the four disciplines inside its translucent walls, and entry to its libraries and inner chambers is strictly controlled. Records pertaining to ████████████ remain under Guild seal.",
+      "The great amethyst ziggurat at the foot of ⟦r:aard-voreath-templu--mount-sylvest:place⟧ and the seat of the Guild of Voreath. Licensed Magicians study the four disciplines inside its translucent walls, and entry to its libraries and inner chambers is strictly controlled. Records pertaining to ████████████ remain under Guild seal.",
       "Sory’n flees past its northeast corner after the Assessment and tears off her muddy robe on Templu grounds."
     ],
     "tags": {
@@ -5839,7 +5839,7 @@
     "id": "amethyst-atrium",
     "title": "The Amethyst Atrium",
     "text": [
-      "The Acatdemy’s central hall, where violet-tinted windows break the light of three suns into a daily reminder of who belongs to the Guild and who does not.",
+      "⟦r:amethyst-atrium--acatdemy:place⟧’s central hall, where violet-tinted windows break the light of three suns into a daily reminder of who belongs to the Guild and who does not.",
       "A sunlit chamber of polished hardwood, where Professor Axmar quizzes his Initiates on the Vulgate.",
       "It holds thirty-five Initiates on cushions under gilded arches without losing its grandeur."
     ],
@@ -5880,7 +5880,7 @@
     "id": "proving-ground",
     "title": "The Proving Ground",
     "text": [
-      "A windswept shelf of stone on Mount Sylvest’s southern slope, where Initiates face the four-part Assessment that decides whether they join the Guild. Proceedings are confidential. Requests for ████████████ will not be entertained.",
+      "A windswept shelf of stone on ⟦r:proving-ground--mount-sylvest:place⟧’s southern slope, where Initiates face the four-part Assessment that decides whether they join the Guild. Proceedings are confidential. Requests for ████████████ will not be entertained.",
       "Four megalithic amethyst lingams stand there, carved with circles of First Era script, beside a stone table for the Witnesses.",
       "It smells of ozone and fear: three and a half thousand years of Assessments.",
       "In The Furbidden Voyd, Sory’n fails here.",
@@ -5977,7 +5977,7 @@
     "id": "mount-sylvest",
     "title": "Mount Sylvest",
     "text": [
-      "The mountain north of the city, crowned by the icy K’otan summit. The Proving Ground sits on its southern slope and the Templu at its foot. At sunset Nartai’s light passes through the ziggurat and lays a violet ribbon across the rooftops.",
+      "The mountain north of the city, crowned by the icy K’otan summit. ⟦r:mount-sylvest--proving-ground:place⟧ sits on its southern slope and the Templu at its foot. At sunset Nartai’s light passes through the ziggurat and lays a violet ribbon across the rooftops.",
       "The Golden Stairway climbs its south face in seven thousand steps, the risers carved with First Era script.",
       "Dawn breaks over it with the rise of Sauriat, gilding every crag in molten honey.",
       "The Golden Stairway is a jagged ribbon of seven thousand steps up its south face. The Initiates climb it single file, a bell struck every ninth step."
@@ -6039,7 +6039,7 @@
     "id": "royal-palace",
     "title": "The Royal Palace",
     "text": [
-      "Home of King Catophilus and Queen M’areta Greytail: marble balconies, monumental columns, and friezes of ancestors proclaiming how long the Greytails have ruled. It hosts the ThreeSun Ball, where nobles, envoys and new Magicians glitter together."
+      "Home of ⟦r:royal-palace--greytails:name⟧: marble balconies, monumental columns, and friezes of ancestors proclaiming how long the Greytails have ruled. It hosts the ThreeSun Ball, where nobles, envoys and new Magicians glitter together."
     ],
     "tags": {
       "record": "PUBLIC RECORD",
@@ -6242,7 +6242,7 @@
     "id": "tol-manor",
     "title": "Tol Manor",
     "text": [
-      "The Tol family’s house in Ebon Heights, among the finest estates in the capital, built on generations of influence in the Guild and at court. Esteemed Archmage Orachys of Tol and P’halyn head the household.",
+      "The Tol family’s house in ⟦r:tol-manor--odarthu:name⟧ Heights, among the finest estates in the capital, built on generations of influence in the Guild and at court. ⟦r:tol-manor--orachys:name⟧ and P’halyn head the household.",
       "Dinners there are always tense affairs."
     ],
     "tags": {
@@ -6517,7 +6517,7 @@
     "id": "eastclaw",
     "title": "Eastclaw",
     "text": [
-      "An old eastern neighborhood of shopkeepers and tradescats, where textile shops sit under the family catpartment. Hammerstrike Street runs through it."
+      "An old eastern neighborhood of shopkeepers and tradescats, where textile shops sit under the family catpartment. ⟦r:eastclaw--hammerstrike-street:place⟧ runs through it."
     ],
     "tags": {
       "record": "PUBLIC RECORD",
@@ -6654,7 +6654,7 @@
     "id": "upper-commerce",
     "title": "Upper Commerce",
     "text": [
-      "The polished northern half of the Commerce District, from High Street down to Tradewinds: glossy boutiques, fine furnishings, scratching posts, luxurious textiles. Across Tradewinds, the velvet ends."
+      "The polished northern half of the ⟦r:upper-commerce--commerce-district:place⟧, from High Street down to Tradewinds: glossy boutiques, fine furnishings, scratching posts, luxurious textiles. Across Tradewinds, the velvet ends."
     ],
     "tags": {
       "record": "PUBLIC RECORD",
@@ -6996,7 +6996,7 @@
     "id": "barter-crossing",
     "title": "Barter Crossing",
     "text": [
-      "The main north–south artery of Lower Commerce: shops of practical necessities under rented catpartments, washing lines between old tenements. The signpost at Low Street vanished long ago."
+      "The main north–south artery of ⟦r:barter-crossing--lower-commerce:place⟧: shops of practical necessities under rented catpartments, washing lines between old tenements. The signpost at Low Street vanished long ago."
     ],
     "tags": {
       "record": "PUBLIC RECORD",
@@ -7108,7 +7108,7 @@
     "id": "felixia-street",
     "title": "Felixia Street",
     "text": [
-      "The main artery of Felixiata: hawkers, taverns, carts, rickshaws and tuk-tuks, and an enthusiastic flexibility about the finer points of regulation.",
+      "The main artery of ⟦r:felixia-street--felixiata:place⟧: hawkers, taverns, carts, rickshaws and tuk-tuks, and an enthusiastic flexibility about the finer points of regulation.",
       "Its Tavern Mages pretend to levitate yarn to swindle tourists. Doye jokes that if he fails, he will join them."
     ],
     "tags": {
@@ -7443,7 +7443,7 @@
     "id": "hammerstrike-street",
     "title": "Hammerstrike Street",
     "text": [
-      "An Eastclaw street of tradescats and family businesses, where textile shops and homes share the same buildings."
+      "An ⟦r:hammerstrike-street--eastclaw:place⟧ street of tradescats and family businesses, where textile shops and homes share the same buildings."
     ],
     "tags": {
       "record": "PUBLIC RECORD",
@@ -7701,7 +7701,7 @@
     "id": "ebonwood",
     "title": "Ebonwood",
     "text": [
-      "The woods on the western approaches, crossed by old paths between the Forest Primeval and the Southwest Gate. It is named for the Ebontrees, trunks wider than market stalls, whose canopy lets almost no light reach the ground."
+      "The woods on the western approaches, crossed by old paths between the Forest Primeval and the Southwest Gate. It is named for the ⟦r:ebonwood--ebontrees:place⟧, trunks wider than market stalls, whose canopy lets almost no light reach the ground."
     ],
     "tags": {
       "record": "PUBLIC RECORD",
@@ -7761,7 +7761,7 @@
     "id": "forest-primeval",
     "title": "The Forest Primeval",
     "text": [
-      "Ancient woodland beyond the southern and western walls, thick with wildlife and with communities out of the Crown’s easy reach. Among them are the Strays, a clowder whose customs ████████████."
+      "Ancient woodland beyond the southern and western walls, thick with wildlife and with communities out of the Crown’s easy reach. Among them are the ⟦r:forest-primeval--strays:thing⟧, a clowder whose customs ████████████."
     ],
     "tags": {
       "record": "PUBLIC RECORD",
@@ -7920,7 +7920,7 @@
     "id": "warped-ashai",
     "title": "The Warped Ashai",
     "text": [
-      "A strangely twisted Ashai tree on a rock outcropping deep in the Forest Primeval. Its spiral growth interests scholars of ancient hisstory, and a wellspring of magic is believed to lie beneath it. Historical references to this site have been ████████████."
+      "A strangely twisted Ashai tree on a rock outcropping deep in the ⟦r:warped-ashai--forest-primeval:place⟧. Its spiral growth interests scholars of ancient hisstory, and a wellspring of magic is believed to lie beneath it. Historical references to this site have been ████████████."
     ],
     "tags": {
       "record": "ARCHIVAL RECORD — RESTRICTED",
@@ -8079,7 +8079,7 @@
     "title": "Voreath",
     "text": [
       "The ordinary magic of Nyandor, and the only kind the Guild teaches. Voreath borrows from nature: a caster sets an intention, takes the sacred pawsitions, reaches the Null State, and draws on the flow of the Mewniverse. Bent toward self-gain, the Vulgate teaches, the channel narrows and the spell weakens.",
-      "By Guild doctrine only the Felix Magistrae carry the spark. Everyone else was cut off from magic after the Great Severing, and the gift cannot be picked up by any cat who wants it."
+      "By Guild doctrine only the Felix Magistrae carry the spark. Everyone else was cut off from magic after the ⟦r:voreath--great-severing:thing⟧, and the gift cannot be picked up by any cat who wants it."
     ],
     "tags": {
       "stream": "The Furbidden Voyd",
@@ -8901,7 +8901,7 @@
     "id": "sanctity-oath",
     "title": "The Sanctity Oath",
     "text": [
-      "The oath every Initiate swears. It binds them for life, whether or not they ever join the Guild. P’taxx broke it, and that is why he was declaimed."
+      "The oath every Initiate swears. It binds them for life, whether or not they ever join the Guild. ⟦r:sanctity-oath--ptaxx:name⟧ broke it, and that is why he was declaimed."
     ],
     "tags": {
       "stream": "The Furbidden Voyd",
@@ -8946,7 +8946,7 @@
     "id": "edict-of-concealment",
     "title": "The Edict of Concealment",
     "text": [
-      "C.A.T. tells the reader that after the Great Severing, the High Council of Faelspire kept what remained of magic under tight claw with this edict, so it stayed with the powerful."
+      "C.A.T. tells the reader that after the ⟦r:edict-of-concealment--great-severing:thing⟧, the High Council of Faelspire kept what remained of magic under tight claw with this edict, so it stayed with the powerful."
     ],
     "tags": {
       "stream": "The Furbidden Voyd",
@@ -9290,7 +9290,7 @@
     "id": "hornblower",
     "title": "The Faelspiran Hornblower",
     "text": [
-      "The city’s paper, at 41 Ink Street in Lower Commerce, and the house that prints both books. Its imprint line changes between the tellings: in The Furbidden Voyd it belongs to Hornblower Publishing.",
+      "The city’s paper, at 41 Ink Street in ⟦r:hornblower--lower-commerce:place⟧, and the house that prints both books. Its imprint line changes between the tellings: in The Furbidden Voyd it belongs to Hornblower Publishing.",
       "In The Divergent Path the same imprint is a subsidiary of the Royal House of Greytail."
     ],
     "tags": {
@@ -9722,8 +9722,8 @@
     "id": "guild",
     "title": "The Magical Guild of Voreath",
     "text": [
-      "The order of licensed Magicians, seated in the Templu and led by Esteemed Archmage Orachys of Tol. It controls who may practise magic, what may be taught, and what may be remembered.",
-      "Its High Council has kept magic among the powerful since the Great Severing."
+      "The order of licensed Magicians, seated in the Templu and led by ⟦r:guild--orachys:name⟧. It controls who may practise magic, what may be taught, and what may be remembered.",
+      "Its High Council has kept magic among the powerful since the ⟦r:guild--great-severing:thing⟧."
     ],
     "tags": {
       "stream": "The Furbidden Voyd",
@@ -9866,7 +9866,7 @@
     "id": "felix-magistrae",
     "title": "The Felix Magistrae",
     "text": [
-      "Cats born with the spark: by Guild reckoning, the only ones left since the Great Severing."
+      "Cats born with the spark: by Guild reckoning, the only ones left since the ⟦r:felix-magistrae--great-severing:thing⟧."
     ],
     "tags": {
       "stream": "The Furbidden Voyd",
@@ -9927,7 +9927,7 @@
     "id": "kiton",
     "title": "The Royal Kiton",
     "text": [
-      "The King’s secret police, led by Alaric R’ast."
+      "The King’s secret police, led by ⟦r:kiton--alaric:name⟧."
     ],
     "tags": {
       "stream": "The Furbidden Voyd",
@@ -10026,8 +10026,8 @@
     "id": "strays",
     "title": "The Strays",
     "text": [
-      "The Guild’s word for the forest clowder led by ⟦r:strays-leader⟧.",
-      "In The Divergent Path, P’taxx lives under an assumed name in the Lower City and quietly helps them."
+      "The Guild’s word for the forest clowder led by ⟦r:strays-leader:name⟧.",
+      "In The Divergent Path, ⟦r:strays--ptaxx:name⟧ lives under an assumed name in the Lower City and quietly helps them."
     ],
     "tags": {
       "stream": "Both tellings",
@@ -10221,7 +10221,7 @@
     "id": "ferals",
     "title": "The Ferals",
     "text": [
-      "The forest’s wild warriors, led by Fear-Eater. Pelts, bone trinkets, and claws before magic."
+      "The forest’s wild warriors, led by ⟦r:ferals--feareater:name⟧. Pelts, bone trinkets, and claws before magic."
     ],
     "tags": {
       "stream": "The Furbidden Voyd",
@@ -10487,7 +10487,7 @@
     "id": "ponderings",
     "title": "Ponderings of the Purr",
     "text": [
-      "A weighty book of philosophy by Velutio, shelved in Sory’n’s room beside Paws and Effect and The Intention Lattice."
+      "A weighty book of philosophy by ⟦r:ponderings--velutio:name⟧, shelved in Sory’n’s room beside Paws and Effect and The Intention Lattice."
     ],
     "tags": {
       "stream": "The Furbidden Voyd",

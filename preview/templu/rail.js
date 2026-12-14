@@ -4,7 +4,7 @@
  * and "Prove yourself": a watchword about the tale they brought, or (from B1 down) a catprentice's test of ties.
  * On a phone the diagram folds into a bar at the top of the page that opens on a tap.
  */
-import { desk, depth, esc, floorAt, getSide, line, marksPayload, noteState, post, ready, remember, sideBooks, standing, taught, walked } from "./desk.js?v=20261213f";
+import { desk, depth, esc, glyphSvg, floorAt, getSide, line, marksPayload, noteState, post, ready, remember, sideBooks, standing, taught, walked } from "./desk.js?v=20261213h";
 
 const rail = document.getElementById("rail");
 const state = { open: false, ask: null, utter: "", skip: [], lastDepth: null };
@@ -35,6 +35,7 @@ function askHtml() {
     return `<div class="rail-prove">
       ${tale ? `<button type="button" data-prove="tale">${esc(line("askTale"))}</button>` : ""}
       ${ties ? `<button type="button" data-prove="ties">${esc(line("askTies"))}</button>` : ""}
+      ${ties ? `<button type="button" data-prove="task">${esc(line("askTask"))}</button>` : ""}
       ${utter}
     </div>`;
   }
@@ -64,10 +65,13 @@ function render() {
     <div class="rail-body${state.open ? " is-open" : ""}">
       <p class="rail-above">${esc(desk.floors.above?.title || "")}</p>
       <div class="rail-ziggurat" aria-hidden="true"><span></span><span></span><span></span></div>
+      ${(desk.floors.scratches?.peak || []).length ? `<p class="scratch scratch-peak" aria-hidden="true">${desk.floors.scratches.peak.map((g) => glyphSvg(g)).join("")}</p>` : ""}
       <p class="rail-ground" aria-hidden="true"></p>
       <ol class="rail-levels">${levels.map((l) => levelHtml(l, here)).join("")}</ol>
       <p class="rail-standing"><strong>${esc(line("standingLabel"))}</strong> ${standing()}</p>
-      <p class="rail-next">${next ? esc(line("nextFloor", { need, floor: next.short })) : esc(line("deepestReached"))}</p>
+      <p class="rail-next">${!next ? esc(line("deepestReached"))
+        : need > 0 ? esc(line("nextFloor", { need, floor: next.short }))
+        : esc(line("nextFloorRead", { floor: next.short }))}</p>
       ${taught() ? `<p class="kicker">${esc(line("proveYourself"))}</p>${askHtml()}` : ""}
     </div>`;
 }
@@ -82,7 +86,7 @@ async function prove(kind) {
     else if (data.prompt) { state.skip.push(data.id); state.ask = { kind, id: data.id, prompt: data.prompt }; }
     else state.utter = status === 429 ? line("kiton") : data.utterance || line("unheard");
   } else {
-    const { data, away, status } = await post("api/deed", { skip: state.skip, ...marksPayload() });
+    const { data, away, status } = await post("api/deed", { kind: kind === "task" ? "task" : "tie", skip: state.skip, ...marksPayload() });
     if (away) state.utter = line("away");
     else if (data.prompt) {
       state.skip.push(data.id);

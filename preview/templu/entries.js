@@ -7,7 +7,7 @@
 import {
   BEAD_ENDS, BOOK_TITLE, asset, clawScript, cleared, depth, desk, esc, floorAt, taught, getSide, glyphSvg, line, marginEarned, marksPayload,
   noteState, post, ready, remember, sideBooks, voice, walked,
-} from "./desk.js?v=20261213f";
+} from "./desk.js?v=20261213h";
 
 const root = document.getElementById("codex");
 let cats = [];
@@ -18,8 +18,42 @@ const leafCache = new Map();
 const proof = new Map(); // margin id -> { id, prompt, skip, utter }
 let wrongInARow = 0;
 let keyCard = false;
-let struckOpen = null;          // { id, utter } while the reader is naming a struck word
-let firstRedaction = "soryn-house";
+let struckOpen = null;          // { id, kind, utter } while the reader is naming a struck word
+const firstRedaction = "soryn-house";   // the teaching bar a new visitor meets first (private/redactions.json, first: true)
+const writeNow = new Set();     // margins that have just opened: P'taxx writes them as the reader watches
+
+/** Wrap each word of already-escaped HTML text so it can be drawn left to right, one after another,
+ *  the whole note taking at most eight seconds however long it is. */
+function quill(html) {
+  const words = [];
+  html.replace(/>([^<]+)</g, (_, text) => { text.replace(/\S+/g, (w) => { words.push(w); return w; }); return ""; });
+  const base = words.map((w) => Math.min(0.9, 0.05 * w.length + 0.08));
+  const total = base.reduce((a, b) => a + b * 0.85, 0) || 1;
+  const k = Math.min(1, 8 / total);
+  let i = 0;
+  let t = 0;
+  return html.replace(/>([^<]+)</g, (_, text) => ">" + text.replace(/\S+/g, (word) => {
+    const d = base[i++] * k;
+    const span = `<span class="w" style="--t:${t.toFixed(2)}s;--d:${d.toFixed(2)}s">${word}</span>`;
+    t += d * 0.85;
+    return span;
+  }) + "<");
+}
+
+/** P'taxx writes a margin out the first time this reader ever sees it open (remembered in this browser). */
+const WRITTEN_KEY = "templu-archives-written-v1";
+function written() {
+  try { return new Set(JSON.parse(localStorage.getItem(WRITTEN_KEY) || "[]")); } catch { return new Set(); }
+}
+function firstSight(key) {
+  const seen = written();
+  if (seen.has(key)) return false;
+  seen.add(key);
+  try { localStorage.setItem(WRITTEN_KEY, JSON.stringify([...seen].slice(-500))); } catch { /* private mode: write every time */ }
+  writeNow.add(key);
+  setTimeout(() => writeNow.delete(key), 9000);
+  return true;
+}
 
 function pages(book, bead) {
   const ends = BEAD_ENDS[book];
@@ -93,7 +127,7 @@ function marginHtml(entry, section) {
   if (walked(section.book) >= section.bead && !marginEarned(section)) {
     return `<div class="margin is-sealed" data-margin="${esc(section.id)}">
       ${head}
-      ${clawScript(section.id, 18)}
+      ${seal(entry.id, section.id)}
       ${shelfLine}
       <div class="margin-ask"><button type="button" class="margin-start" data-prove>${esc(line("proveYourself"))}</button></div>
     </div>`;
@@ -104,12 +138,17 @@ function marginHtml(entry, section) {
     const p = proof.get(section.id);
     const opened = p?.utter ? `<p class="utter">${esc(p.utter)}</p>` : "";
     if (!open) return `<div class="margin is-earned" data-margin="${esc(section.id)}">${head}<p class="utter">…</p></div>`;
+    const key = `${entry.id}/${section.id}`;
+    if (!writeNow.has(key)) firstSight(key);
+    const writing = writeNow.has(key);
     return `<div class="margin is-earned" data-margin="${esc(section.id)}">
       ${head}
       <p class="margin-hand">${voice("inTheMargin", "margin")}</p>
       ${opened}
-      ${open.tags?.pages ? `<p class="margin-pages">${esc(open.tags.pages)}</p>` : ""}
-      ${blocksHtml(open.blocks)}
+      <div class="margin-written${writing ? " is-writing" : ""}">
+        ${writing ? quill(blocksHtml(open.blocks)) : blocksHtml(open.blocks)}
+        ${open.tags?.pages ? `<p class="margin-pages">${esc(open.tags.pages)}</p>` : ""}
+      </div>
     </div>`;
   }
   const ends = BEAD_ENDS[section.book][section.bead - 1];
@@ -118,12 +157,12 @@ function marginHtml(entry, section) {
     ? voice("marginUntil", "margin", { end: ends, book: BOOK_TITLE[section.book] })
     : voice("otherTelling", "margin", { book: BOOK_TITLE[section.book] });
   if (!taught()) {
-    return `<div class="margin is-sealed" data-margin="${esc(section.id)}">${head}${clawScript(section.id, 18)}</div>`;
+    return `<div class="margin is-sealed" data-margin="${esc(section.id)}">${head}${seal(entry.id, section.id)}</div>`;
   }
   const ptaxx = getSide() === "none" ? voice("ptaxxNoTale", "margin") : voice("ptaxxAsk", "margin");
   return `<div class="margin is-sealed" data-margin="${esc(section.id)}">
     ${head}
-    ${clawScript(section.id, 18)}
+    ${seal(entry.id, section.id)}
     <p class="margin-ptaxx">${ptaxx}</p>
     <p class="margin-why">${why}</p>
     ${getSide() === "none" ? "" : askHtml(section)}
@@ -146,11 +185,14 @@ function marginsHtml(entry) {
 
 /** A paragraph of the Guild's record: struck words are black bars until the reader names them. */
 function struckHtml(text) {
-  return esc(text).replace(/⟦r:([a-z0-9-]+)⟧/g, (_, id) => {
+  return esc(text).replace(/⟦r:([a-z0-9-]+):([a-z]+)⟧/g, (_, id, kind) => {
     const phrase = cleared()[id];
     if (phrase) return `<span class="struck-cleared" data-cleared="${esc(id)}">${esc(phrase)}</span>`;
-    const first = !taught() && id === firstRedaction ? " is-first" : "";
-    return `<button type="button" class="struck${first}" data-struck="${esc(id)}" aria-label="${esc(line("struckLabel"))}"><span aria-hidden="true">▇▇▇▇</span></button>`;
+    // until the first lesson is learned, only the teaching bar can be pressed
+    const first = !taught() && id === firstRedaction;
+    const idle = !taught() && !first;
+    const label = line("struckLabel") + (line(`struck_${kind}`) ? `: ${line(`struck_${kind}`)}` : "");
+    return `<button type="button" class="struck${first ? " is-first" : ""}" data-struck="${esc(id)}" data-kind="${esc(kind)}" aria-label="${esc(label)}" title="${esc(label)}"${idle ? " disabled" : ""}><span aria-hidden="true">▇▇▇▇</span></button>`;
   });
 }
 
@@ -158,7 +200,7 @@ function struckFormHtml() {
   if (!struckOpen) return "";
   const st = struckOpen;
   return `<form class="seek struck-form" data-struck-form="${esc(st.id)}">
-    <label for="struck-word" class="margin-prompt">${esc(line("struckAsk"))}</label>
+    <label for="struck-word" class="margin-prompt">${esc(line(`struckAsk_${st.kind}`) || line("struckAsk"))}</label>
     <div class="seek-row">
       <input id="struck-word" type="text" autocomplete="off" maxlength="80" enterkeyhint="send">
       <button type="submit">${esc(line("answerButton") || "Answer")}</button>
@@ -169,7 +211,7 @@ function struckFormHtml() {
 
 function entryHtml(e) {
   const record = e.text.length
-    ? e.text.map((t) => `<p>${struckHtml(t)}</p>${struckOpen && t.includes(`⟦r:${struckOpen.id}⟧`) ? struckFormHtml() : ""}`).join("")
+    ? e.text.map((t) => `<p>${struckHtml(t)}</p>${struckOpen && t.includes(`⟦r:${struckOpen.id}:`) ? struckFormHtml() : ""}`).join("")
     : `<p class="codex-shut">${voice("sealedByGuild", "acolyte")}</p>`;
   return `<p class="kicker">${esc(e.cat)}</p>
     <h3>${esc(e.title)}</h3>
@@ -293,11 +335,12 @@ async function answer(sectionId, typed) {
 async function clearStruck(id, typed) {
   if (!typed.trim()) return;
   const { data, away, status } = await post("api/answer", { id, answer: typed, ...marksPayload() });
-  if (away) { struckOpen = { id, utter: line("away") }; redraw(); return; }
+  const kind = struckOpen?.kind;
+  if (away) { struckOpen = { id, kind, utter: line("away") }; redraw(); return; }
   if (!data.right) {
     wrongInARow += 1;
     const said = status === 429 ? line("kiton") : depth() < 2 ? line("notQuite") : data.utterance || line("inkHolds");
-    struckOpen = { id, utter: said };
+    struckOpen = { id, kind, utter: said };
     redraw();
     root.querySelector("#struck-word")?.focus();
     return;
@@ -321,7 +364,7 @@ root.addEventListener("click", (ev) => {
     if (e && e.cat !== cur) { cur = e.cat; render(); }
     show(b.dataset.id);
   }
-  if (b.dataset.struck) { struckOpen = { id: b.dataset.struck, utter: "" }; redraw(); root.querySelector("#struck-word")?.focus(); }
+  if (b.dataset.struck) { struckOpen = { id: b.dataset.struck, kind: b.dataset.kind, utter: "" }; redraw(); root.querySelector("#struck-word")?.focus(); }
   if (b.dataset.ask) ask(b.dataset.ask);
   if (b.dataset.prove !== undefined) document.dispatchEvent(new CustomEvent("rail:prove"));
   if (b.dataset.other) ask(b.dataset.other);
@@ -372,6 +415,24 @@ document.addEventListener("desk:changed", async () => {
 });
 
 const loaded = fetch(asset("entries.json")).then((r) => r.json());
+let sealBook = null;
+fetch(asset("seals.json")).then((r) => r.json()).then((d) => { sealBook = d; redraw(); }).catch(() => {});
+
+/** The seal over a sealed margin: a clue in First Era script, drawn from glyph shapes (public/seals.json, scripts/seals.py). */
+function seal(entryId, sectionId) {
+  const list = sealBook?.seals?.[`${entryId}/${sectionId}`];
+  if (!list) return clawScript(sectionId, 18);
+  let x = 0;
+  const parts = list.map((g) => {
+    if (typeof g === "number") { x += g; return ""; }
+    const shape = sealBook.shapes[g];
+    const out = `<path transform="translate(${x} 0)" d="${shape.d}"/>`;
+    x += shape.w;
+    return out;
+  }).join("");
+  const em = sealBook.em || 1024;
+  return `<div class="sealed seal-first-era" role="img" aria-label="A line of First Era script."><svg viewBox="0 ${-Math.round(em * 0.05)} ${x} ${Math.round(em * 1.15)}" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${parts}</svg></div>`;
+}
 Promise.all([loaded, ready]).then(([d]) => {
   entries = d;
   cats = [...new Set(d.map((e) => e.cat))];

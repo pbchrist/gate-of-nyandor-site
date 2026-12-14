@@ -1,10 +1,11 @@
 {
-  "note": "The Templu top to bottom, and how deep a reader may go. Everything below Floor One is the Archives (Patrick, 2026-12-13). `depth` 0 is Floor One; B1..B6 are depths 1..6. `standing` is what a reader needs to reach that floor. `worth` is what each kind of deed earns. Rooms open a leaf (`leaf`: an id in private/leaves.json) or are only words (`text`). The build copies this to public/floors.json (for the side diagram) and worker/data/floors.json (which enforces it). Sources: FV pp.160-161 (Doye: the Archives, a vault of every Archmage's diary below the Nekonomicon, guarded fifteen/nine); DP p.362 (ziggurat; ground-floor training hall); p.88 (braziers); p.92 (the spiral stair; the Nekonomicon five floors below); pp.168-169 (Archives, past the Nekonomicon, the Vault); p.370 (stacks around the Nekonomicon). All words here are draft copy for Patrick.",
+  "note": "The Templu top to bottom, and how deep a reader may go. Everything below Floor One is the Archives (Patrick, 2026-12-13). `depth` 0 is Floor One; B1..B6 are depths 1..6. `standing` is what a reader needs to reach that floor. `worth` is what each kind of deed earns. Rooms open a leaf (`leaf`: an id in private/leaves.json) or are only words (`text`). The build copies this to public/floors.json (for the side diagram) and worker/data/floors.json (which enforces it). Sources: FV pp.160-161 (Doye: the Archives, a vault of every Archmage's diary below the Nekonomicon, guarded fifteen/nine); DP p.362 (ziggurat; ground-floor training hall); p.88 (braziers); p.92 (the spiral stair; the Nekonomicon five floors below); pp.168-169 (Archives, past the Nekonomicon, the Vault); p.370 (stacks around the Nekonomicon). All words here are draft copy for Patrick. Tuned 2026-12-13: a watchword 6, a Part walked 12, a struck word 3 (the teaching one 5), a tie test 2, a floor's task 8. Floors need standing 5, 20, 45, 80, 120, 170, and the deep floors also need Parts of the books walked (`parts`, both books counted together): B4 one, B5 two, B6 three. So no one reaches the forbidden stacks without reading, and the Vault takes a whole book's worth.",
   "worth": {
-    "watchword": 5,
-    "part": 10,
-    "tie": 4,
-    "redaction": 5
+    "watchword": 6,
+    "part": 12,
+    "tie": 2,
+    "redaction": 3,
+    "task": 8
   },
   "above": {
     "title": "The peak",
@@ -28,7 +29,8 @@
           "id": "refectory",
           "leaf": "refectory"
         }
-      ]
+      ],
+      "parts": 0
     },
     {
       "depth": 1,
@@ -37,7 +39,14 @@
       "title": "B1 · the catprentices’ tables",
       "text": "Archivist K’aelen’s desk, and the catprentices of Arcane Hisstory at their work. They test you on what the open record says, and how it ties together.",
       "standing": 5,
-      "rooms": []
+      "rooms": [
+        {
+          "id": "kaelen-desk",
+          "name": "Archivist K’aelen’s desk",
+          "text": "Stacked with scrolls and requisition slips. The catprentices bring their questions here."
+        }
+      ],
+      "parts": 0
     },
     {
       "depth": 2,
@@ -45,8 +54,18 @@
       "short": "B2",
       "title": "B2 · the rolls",
       "text": "The Guild’s rolls of CATS: Houses, Initiates, who passed and who failed.",
-      "standing": 15,
-      "rooms": []
+      "standing": 20,
+      "rooms": [
+        {
+          "id": "rolls-council",
+          "record": "council"
+        },
+        {
+          "id": "rolls-assessment",
+          "record": "the-assessment"
+        }
+      ],
+      "parts": 0
     },
     {
       "depth": 3,
@@ -54,8 +73,18 @@
       "short": "B3",
       "title": "B3 · the chronicles",
       "text": "Places, and the years since the Great Severing, as the Guild tells them.",
-      "standing": 30,
-      "rooms": []
+      "standing": 45,
+      "rooms": [
+        {
+          "id": "chron-severing",
+          "record": "great-severing"
+        },
+        {
+          "id": "chron-faelspire",
+          "record": "royal-city-of-faelspire"
+        }
+      ],
+      "parts": 0
     },
     {
       "depth": 4,
@@ -63,8 +92,22 @@
       "short": "B4",
       "title": "B4 · the forbidden stacks",
       "text": "Strays. Magic outside the sanctioned texts. Names the Guild tried to erase.",
-      "standing": 50,
-      "rooms": []
+      "standing": 80,
+      "rooms": [
+        {
+          "id": "forbidden-strays",
+          "record": "strays"
+        },
+        {
+          "id": "forbidden-ferals",
+          "record": "ferals"
+        },
+        {
+          "id": "forbidden-edict",
+          "record": "edict-of-concealment"
+        }
+      ],
+      "parts": 1
     },
     {
       "depth": 5,
@@ -72,13 +115,18 @@
       "short": "B5",
       "title": "B5 · the Nekonomicon",
       "text": "A round chamber with amethyst walls. Every Initiate is brought down once, to swear before the book.",
-      "standing": 75,
+      "standing": 120,
       "rooms": [
         {
           "id": "nekonomicon",
           "leaf": "neekonomicon"
+        },
+        {
+          "id": "oath",
+          "record": "sanctity-oath"
         }
-      ]
+      ],
+      "parts": 2
     },
     {
       "depth": 6,
@@ -86,13 +134,44 @@
       "short": "B6",
       "title": "B6 · the Vault",
       "text": "Past the Nekonomicon and down a narrower stair: the diaries of every Archmage, chronicled and categorized, guarded fifteen/nine by soldiers.",
-      "standing": 110,
+      "standing": 170,
       "rooms": [
+        {
+          "id": "archmages",
+          "name": "The diaries of the Archmages",
+          "text": "Every Archmage’s diary, chronicled and categorized, on shelves that go back to the First Era."
+        },
+        {
+          "id": "sol-record",
+          "record": "denidrata-sol"
+        },
         {
           "id": "sol-diary",
           "leaf": "sol-diary"
         }
-      ]
+      ],
+      "parts": 3
     }
-  ]
+  ],
+  "scratches": {
+    "ptaxx": [
+      "claw-17",
+      "claw-03",
+      "claw-12",
+      "claw-09"
+    ],
+    "peak": [
+      "claw-04",
+      "claw-10",
+      "claw-14",
+      "claw-02",
+      "claw-13"
+    ],
+    "vault": [
+      "claw-01",
+      "claw-05",
+      "claw-08",
+      "claw-16"
+    ]
+  }
 }
