@@ -417,18 +417,31 @@ footer .press{font:italic 17px/1.5 var(--book);margin:0 0 6px}
   .vp-kicker::before{content:"";position:absolute;inset:-12px -6%;z-index:-1;border-radius:40px;
     background:radial-gradient(closest-side,rgba(3,4,12,.9),rgba(3,4,12,.7) 55%,rgba(3,4,12,0));pointer-events:none}}
 .vp h1.vp-series{
-  font:400 clamp(2.45rem,6.5vw,5.4rem)/1.06 "NyandorGold",var(--book);
+  font:400 clamp(3rem,8.0vw,7.4rem)/1.06 "NyandorGold",var(--book);
   font-synthesis:none;
   letter-spacing:0;
   color:#f5d58c;
   max-width:none;
   margin:0 auto;
-  filter:drop-shadow(0 6px 24px rgba(0,0,0,.95)) drop-shadow(0 0 30px rgba(229,189,92,.28));
+  perspective:950px;
+  transform-style:preserve-3d;
+  filter:drop-shadow(0 8px 26px rgba(0,0,0,.95)) drop-shadow(0 0 34px rgba(229,189,92,.30));
   opacity:0;
-  transform:translateY(12px) scale(.985);
-  transition:opacity 1.15s ease .15s,transform 1.25s cubic-bezier(.2,.8,.2,1) .15s;
+  transition:opacity .35s ease;
 }
-.vp.on h1.vp-series{opacity:1;transform:none}
+.vp.on h1.vp-series{opacity:1}
+.vp h1.vp-series .ng-w{display:inline-block;white-space:nowrap}
+.vp h1.vp-series .ng-sp{display:inline-block;width:.26em}
+.vp h1.vp-series .ng-ch{
+  display:inline-block;
+  transform-origin:50% 62%;
+  will-change:transform,opacity,filter;
+}
+/* Reduced motion: clean immediate forged-gold title with zero wave */
+@media (prefers-reduced-motion:reduce){
+  .vp h1.vp-series{opacity:1!important}
+  .vp h1.vp-series .ng-ch{opacity:1!important;transform:none!important;filter:none!important}
+}
 .vp-tagline{
   font:400 clamp(1.45rem,3.1vw,2.45rem)/1.18 var(--book);
   letter-spacing:.02em;
@@ -507,7 +520,7 @@ html.cat-text .vp-copy,html.cat-text .vp-books{animation:catIn 1.6s ease both}
   .vp-nav a{padding:10px 10px;letter-spacing:.14em;font-size:10.5px}
   .vp-nav .vp-brand{font-size:15px;padding:8px 10px 9px}
   .vp-portal{width:128vw;top:35%}
-  .vp h1.vp-series{font-size:clamp(1.85rem,8.4vw,2.85rem);max-width:none}
+  .vp h1.vp-series{font-size:clamp(1.95rem,8.6vw,2.95rem);max-width:none}
   .vp-tagline{font-size:clamp(1.25rem,5.2vw,1.7rem)}
   .vp-body{font-size:18px;max-width:30ch}
   .vp-copy{bottom:clamp(30px,6svh,60px)}
@@ -848,9 +861,11 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){wi
     if(b){b.classList.remove('show','blink','blink-out');b.classList.add('gone');}
     firePulse(!!skipped);
     d.classList.remove('cat-beat');d.classList.add('cat-text');
+    fireTitle();
     if(real)real();
   }
   if(real)window.__vpGo=function(){};
+  function fireTitle(){if(window.__ngTitleStart)window.__ngTitleStart();else window.__ngTitlePending=true;}
   function start(){if(started)return;started=true;
     var b=document.getElementById('vp-eyes');if(!b){end(false);return;}
     setTimeout(function(){if(done)return;b.classList.add('show');},650);
@@ -924,7 +939,7 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){wi
   <div class="vp-run" id="vp-run">
     <div class="vp-stage" id="vp-stage">
       <div class="vp-copy" id="vp-copy">
-        <h1 class="vp-series" aria-label="The Gate of Nyandor">The Gate of Nyand@r</h1>
+        <h1 class="vp-series" id="vp-series" aria-label="The Gate of Nyandor">The Gate of Nyand@r</h1>
         <p class="vp-tagline" data-scratch><span class="ln">A transdimensional</span> <em class="ln">feline saga.</em></p>
         <p class="vp-body">Every choice you made. Every one you didn't. The Voyd keeps them all. What if you could reach in and change fate?</p>
         <p class="vp-cue" id="vp-cue">Scroll down…</p>
@@ -3220,6 +3235,125 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
       navMo.observe(vpHeroEl, { attributes: true, attributeFilter: ['class'] });
     }
   }
+
+  // FORGED-GOLD HERO TITLE: Ceremonial molten-gold depth settle + continuous gentle air-across-a-flag cloth wave
+  (function() {
+    var h1 = document.getElementById('vp-series');
+    if (!h1) return;
+    var rawText = h1.textContent;
+    h1.textContent = '';
+    var chars = [];
+    var words = rawText.split(' ');
+    words.forEach(function(word, wi) {
+      var wSpan = document.createElement('span');
+      wSpan.className = 'ng-w';
+      wSpan.setAttribute('aria-hidden', 'true');
+      for (var ci = 0; ci < word.length; ci++) {
+        var ch = document.createElement('span');
+        ch.className = 'ng-ch';
+        ch.textContent = word.charAt(ci);
+        if (!reduce) {
+          ch.style.opacity = '0';
+          ch.style.transform = 'translate3d(0,16px,-95px) rotateX(20deg) scale(1.07)';
+          ch.style.filter = 'brightness(2.1) blur(5px)';
+        }
+        wSpan.appendChild(ch);
+        chars.push(ch);
+      }
+      h1.appendChild(wSpan);
+      if (wi < words.length - 1) {
+        var sp = document.createElement('span');
+        sp.className = 'ng-sp';
+        sp.setAttribute('aria-hidden', 'true');
+        sp.innerHTML = '&nbsp;';
+        h1.appendChild(sp);
+      }
+    });
+    if (reduce) return;
+
+    var startAt = null;
+    var breezeBoost = 0;
+    var lastMX = null;
+
+    // Passing your cursor near the title gently stirs the breeze across the forged-gold banner
+    addEventListener('pointermove', function(e) {
+      if (e.pointerType === 'touch') return;
+      if ((window.scrollY || pageYOffset) > window.innerHeight * 0.65) return;
+      if (lastMX !== null) {
+        var dx = Math.abs(e.clientX - lastMX);
+        breezeBoost = Math.min(0.65, breezeBoost + dx * 0.0028);
+      }
+      lastMX = e.clientX;
+    }, { passive: true });
+
+    window.__ngTitleStart = function() {
+      if (startAt === null) startAt = performance.now();
+    };
+    if (window.__ngTitlePending || !document.documentElement.classList.contains('cat-beat')) {
+      startAt = performance.now();
+    }
+    // Safety fallback so title always settles even if cat-beat was skipped
+    setTimeout(function() { if (startAt === null) startAt = performance.now(); }, 6500);
+
+    var N = Math.max(1, chars.length - 1);
+    function tickTitle(now) {
+      if (startAt !== null && !document.hidden) {
+        var sy = window.scrollY || pageYOffset;
+        // Skip offscreen work once scrolled past the hero splash
+        if (sy < window.innerHeight * 1.15) {
+          var el = (now - startAt) / 1000;
+          breezeBoost *= 0.96;
+          // Organic breathing breeze envelope (slow gust swells & calms like real air across a banner)
+          var gust = 0.72 + 0.28 * Math.sin(el * 0.62) + 0.14 * Math.sin(el * 1.37 + 1.1) + breezeBoost;
+          // Ceremonial molten-gold sheen sweep once right as the letters finish settling (~1.15s..2.25s)
+          var sheenPos = (el - 1.05) / 1.05;
+
+          for (var i = 0; i < chars.length; i++) {
+            var frac = i / N;
+            // Weighty left-to-right emergence out of Voyd depth (ZERO bounce, ZERO spin)
+            var delay = frac * 0.68;
+            var u = Math.max(0, Math.min(1, (el - delay) / 0.92));
+            // Quintic ease-out: glides decisively into forged stillness, then hands seamlessly to the flag breeze
+            var settle = 1 - Math.pow(1 - u, 4);
+            var rem = 1 - settle;
+
+            // Gentle traveling cloth wave: anchored subtly near left mast 'T' and rippling gracefully across 'Nyand@r'
+            var clothAmp = smoothstep(0.35, 1.0, u) * (0.34 + 0.66 * Math.pow(frac, 0.85)) * gust;
+            var phase = frac * 6.8 - el * 2.35;
+            var phase2 = frac * 11.4 - el * 3.7 + 1.4;
+
+            var waveY = (Math.sin(phase) * 3.8 + Math.sin(phase2) * 1.1) * clothAmp;
+            var waveZ = Math.sin(phase - 0.5) * 14 * clothAmp;
+            var waveRY = Math.cos(phase) * 6.2 * clothAmp;
+            var waveRX = Math.sin(phase + 0.9) * 3.4 * clothAmp;
+            var waveRZ = Math.cos(phase + 0.4) * 0.85 * clothAmp;
+
+            var y = rem * 18 + waveY;
+            var z = rem * -95 + waveZ;
+            var rx = rem * 22 + waveRX;
+            var sc = 1 + rem * 0.08;
+
+            // Specular highlight rides the cloth crests + one ceremonial cooling-metal glint as it settles
+            var crestLight = Math.cos(phase) * 0.13 * clothAmp;
+            var sheenGlow = (sheenPos > -0.25 && sheenPos < 1.25)
+              ? Math.exp(-Math.pow((frac - sheenPos) / 0.16, 2)) * 0.42
+              : 0;
+            var bright = 1 + rem * 1.15 + crestLight + sheenGlow;
+            var blurPx = rem * 5.2;
+
+            var st = chars[i].style;
+            st.opacity = Math.min(1, u * 1.65).toFixed(3);
+            st.transform = 'translate3d(0,' + y.toFixed(2) + 'px,' + z.toFixed(1) + 'px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + waveRY.toFixed(2) + 'deg) rotateZ(' + waveRZ.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
+            st.filter = blurPx > 0.15
+              ? 'brightness(' + bright.toFixed(3) + ') blur(' + blurPx.toFixed(2) + 'px)'
+              : 'brightness(' + bright.toFixed(3) + ')';
+          }
+        }
+      }
+      requestAnimationFrame(tickTitle);
+    }
+    requestAnimationFrame(tickTitle);
+  })();
 
   // Public trigger fired on the exact instant the cat finishes its final blink-out!
   window.__riftTriggerPulse = function(fast) {
