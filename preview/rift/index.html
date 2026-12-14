@@ -25,11 +25,11 @@
 <link rel="preload" href="assets/first-era.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 <link rel="preload" href="assets/fonts/ebgaramond.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="assets/fonts/metamorphous.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/fonts/NyandorGold-Regular.woff2" as="font" type="font/woff2" crossorigin />
 <style>
 @font-face{font-family:"EB Garamond";src:url(assets/fonts/ebgaramond.woff2) format("woff2");font-weight:400 800;font-display:swap}
 @font-face{font-family:"EB Garamond";src:url(assets/fonts/ebgaramond-italic.woff2) format("woff2");font-weight:400 800;font-style:italic;font-display:swap}
-@font-face{font-family:"Metamorphous";src:url(assets/fonts/metamorphous.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"NyandorGold";src:url(assets/fonts/NyandorGold-Regular.woff2) format("woff2"),url(assets/fonts/NyandorGold-Regular.ttf) format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Nyandor First Era";src:url(assets/first-era.woff2) format("woff2");font-display:block}
 /* Layout: one deep-blue night sky that never ends. Every section sits in it; the stars always drain toward the nearest Voyd on screen. */
 :root{
@@ -417,16 +417,13 @@ footer .press{font:italic 17px/1.5 var(--book);margin:0 0 6px}
   .vp-kicker::before{content:"";position:absolute;inset:-12px -6%;z-index:-1;border-radius:40px;
     background:radial-gradient(closest-side,rgba(3,4,12,.9),rgba(3,4,12,.7) 55%,rgba(3,4,12,0));pointer-events:none}}
 .vp h1.vp-series{
-  font:400 clamp(2.55rem,6.9vw,5.9rem)/1.02 "Metamorphous",var(--book);
-  letter-spacing:.045em;
-  color:#fbf4df;
-  max-width:20ch;
+  font:400 clamp(2.45rem,6.5vw,5.4rem)/1.06 "NyandorGold",var(--book);
+  font-synthesis:none;
+  letter-spacing:0;
+  color:#f5d58c;
+  max-width:none;
   margin:0 auto;
-  text-shadow:
-    0 2px 0 rgba(36,22,8,.92),
-    0 6px 26px rgba(0,0,0,.96),
-    0 0 42px rgba(229,189,92,.36),
-    0 0 84px rgba(124,168,255,.18);
+  filter:drop-shadow(0 6px 24px rgba(0,0,0,.95)) drop-shadow(0 0 30px rgba(229,189,92,.28));
   opacity:0;
   transform:translateY(12px) scale(.985);
   transition:opacity 1.15s ease .15s,transform 1.25s cubic-bezier(.2,.8,.2,1) .15s;
@@ -510,7 +507,7 @@ html.cat-text .vp-copy,html.cat-text .vp-books{animation:catIn 1.6s ease both}
   .vp-nav a{padding:10px 10px;letter-spacing:.14em;font-size:10.5px}
   .vp-nav .vp-brand{font-size:15px;padding:8px 10px 9px}
   .vp-portal{width:128vw;top:35%}
-  .vp h1.vp-series{font-size:clamp(2.1rem,9.2vw,3.1rem);max-width:14ch}
+  .vp h1.vp-series{font-size:clamp(1.85rem,8.4vw,2.85rem);max-width:none}
   .vp-tagline{font-size:clamp(1.25rem,5.2vw,1.7rem)}
   .vp-body{font-size:18px;max-width:30ch}
   .vp-copy{bottom:clamp(30px,6svh,60px)}
@@ -927,7 +924,7 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){wi
   <div class="vp-run" id="vp-run">
     <div class="vp-stage" id="vp-stage">
       <div class="vp-copy" id="vp-copy">
-        <h1 class="vp-series">The Gate of Nyandor</h1>
+        <h1 class="vp-series" aria-label="The Gate of Nyandor">The Gate of Nyand@r</h1>
         <p class="vp-tagline" data-scratch><span class="ln">A transdimensional</span> <em class="ln">feline saga.</em></p>
         <p class="vp-body">Every choice you made. Every one you didn't. The Voyd keeps them all. What if you could reach in and change fate?</p>
         <p class="vp-cue" id="vp-cue">Scroll down…</p>
