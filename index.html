@@ -393,8 +393,10 @@ footer .press{font:italic 17px/1.5 var(--book);margin:0 0 6px}
 .vp-portal.gl .vp-gl{opacity:1}
 .vp-portal.gl .vp-ring,.vp-portal.gl .vp-back,.vp-portal.gl .vp-core,.vp-portal.gl .voyd{opacity:0;transition:opacity 1.2s ease}
 .vp-portal.gl-only img,.vp-portal.gl-only .vp-core,.vp-portal.gl-only .voyd{display:none}
-/* The books: two separate links that come out of the Voyd, loop round each other, join, and part. */
-.vp-books{position:absolute;inset:0;z-index:3;pointer-events:none}
+/* The books: two separate links that come out of the Voyd, loop round each other, collide, and merge under the live Voyd Rift. */
+.vp-books{position:absolute;left:0;right:0;top:0;height:185svh;z-index:3;pointer-events:none}
+.vp-book-layer{position:absolute;inset:0;pointer-events:none}
+.vp-books:not(.is-rift-active) > .vp-book-layer{clip-path:none!important}
 .vp-book{position:absolute;left:0;top:0;display:block;overflow:hidden;border-radius:5px;visibility:hidden;opacity:0;transform-origin:50% 50%;will-change:transform,opacity;
   box-shadow:0 22px 60px rgba(0,0,0,.6),0 0 0 1px rgba(229,189,92,.16)}
 .vp-book img{width:100%;height:100%;object-fit:cover;display:block}
@@ -530,7 +532,7 @@ footer .press{font:italic 17px/1.5 var(--book);margin:0 0 6px}
 @keyframes vpcue{50%{opacity:.72;translate:0 4px}}
 @keyframes vptri{0%,100%{opacity:.32;transform:translateY(-2px)}50%{opacity:1;transform:translateY(4px)}}
 
-/* TEMPLU-STYLE BLACK VOYD RETICLE DOT ON THE RIFT + 3-STEP GRADATED COBALT / COPPER ARROWS */
+/* ORGANIC MINI VOYD PORTAL FUSED INTO THE RIFT BOLT + 3-STEP GRADATED COBALT / COPPER ARROWS */
 .rift-reticle{
   position:fixed;
   left:50%;
@@ -548,14 +550,41 @@ footer .press{font:italic 17px/1.5 var(--book);margin:0 0 6px}
 .rift-reticle.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .rift-reticle.hide-map{opacity:0!important;transition:opacity .12s ease!important}
 .rift-orb{
+  position:relative;
   width:24px;
   height:24px;
   border-radius:50%;
-  background:radial-gradient(circle,#010104 48%,#161229 80%,#f6e0aa 100%);
-  border:1.6px solid rgba(243,220,160,.92);
-  box-shadow:0 0 18px 2px rgba(229,189,92,.58),0 0 32px 6px rgba(0,0,0,.95),inset 0 0 6px #000;
+  border:0;
+  background:radial-gradient(circle,#000 0%,#000 46%,rgba(3,5,14,.96) 62%,rgba(148,196,255,.32) 77%,rgba(255,255,255,.12) 86%,rgba(0,0,0,0) 100%);
+  box-shadow:
+    -4px 0 13px 1px rgba(84,158,255,.48),
+    4px 0 13px 1px rgba(242,132,86,.44),
+    0 -5px 11px -1px rgba(226,238,255,.46),
+    0 5px 11px -1px rgba(226,238,255,.46),
+    0 0 24px 5px rgba(0,0,0,.92),
+    inset 0 0 8px 3px #000;
   flex:none;
 }
+.rift-orb::before{
+  content:"";
+  position:absolute;
+  inset:-5px;
+  border-radius:50%;
+  background:conic-gradient(from 0deg,
+    transparent 0deg,
+    rgba(124,188,255,.42) 52deg,
+    rgba(242,248,255,.46) 88deg,
+    transparent 136deg,
+    transparent 180deg,
+    rgba(242,134,86,.40) 232deg,
+    rgba(246,240,255,.42) 268deg,
+    transparent 316deg);
+  -webkit-mask:radial-gradient(circle,transparent 42%,#000 58%,transparent 82%);
+  mask:radial-gradient(circle,transparent 42%,#000 58%,transparent 82%);
+  filter:blur(1.2px);
+  animation:riftPortalSpin 5.5s linear infinite;
+}
+@keyframes riftPortalSpin{to{transform:rotate(360deg)}}
 .rift-arrows{
   display:flex;
   align-items:center;
@@ -1116,10 +1145,14 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){wi
           <p class="vp-cue vp-cue-fe rs-b" id="vp-cue-fe" aria-hidden="true"><span class="tri tri-l">▾</span><span class="fe-word">Scroll down…</span><span class="tri tri-r">▾</span></p>
         </div>
       </div>
-      <div class="vp-books" id="vp-books">
+      <div class="vp-books" id="vp-books" data-rift-split>
         <div class="glow" aria-hidden="true"></div>
-        <a class="vp-book b1" href="https://www.amazon.com/dp/B0G5Z7HNQK" target="_blank" rel="noopener" data-cta="hero-cover-book1" aria-label="The Furbidden Voyd on Amazon"><img src="assets/furbidden-voyd-720.webp" srcset="assets/furbidden-voyd-360.webp 360w, assets/furbidden-voyd-720.webp 720w" sizes="(max-width:760px) 42vw, 320px" width="720" height="1152" alt="" decoding="async" /></a>
-        <a class="vp-book b2" href="https://www.amazon.com/dp/B0GDM8QB5H" target="_blank" rel="noopener" data-cta="hero-cover-book2" aria-label="The Divergent Path on Amazon"><img src="assets/divergent-path-720.webp" srcset="assets/divergent-path-360.webp 360w, assets/divergent-path-720.webp 720w" sizes="(max-width:760px) 42vw, 320px" width="720" height="1152" alt="" decoding="async" /></a>
+        <div class="vp-book-layer rs-a">
+          <a class="vp-book b1" href="https://www.amazon.com/dp/B0G5Z7HNQK" target="_blank" rel="noopener" data-cta="hero-cover-book1" aria-label="The Furbidden Voyd on Amazon"><img src="assets/furbidden-voyd-720.webp" srcset="assets/furbidden-voyd-360.webp 360w, assets/furbidden-voyd-720.webp 720w" sizes="(max-width:760px) 42vw, 320px" width="720" height="1152" alt="" decoding="async" /></a>
+        </div>
+        <div class="vp-book-layer rs-b">
+          <a class="vp-book b2" href="https://www.amazon.com/dp/B0GDM8QB5H" target="_blank" rel="noopener" data-cta="hero-cover-book2" aria-label="The Divergent Path on Amazon"><img src="assets/divergent-path-720.webp" srcset="assets/divergent-path-360.webp 360w, assets/divergent-path-720.webp 720w" sizes="(max-width:760px) 42vw, 320px" width="720" height="1152" alt="" decoding="async" /></a>
+        </div>
       </div>
     </div>
   </div>
@@ -2676,12 +2709,14 @@ if(!(window.matchMedia&&matchMedia('(min-width:761px)').matches)){
       cv=$('vp-vortex'),books=$('vp-books');
   if(!hero||!cv||!books||!vl||!portal)return;
   var A=books.querySelector('.b1'),B=books.querySelector('.b2'),glow=books.querySelector('.glow');
+  var LA=A&&A.parentElement,LB=B&&B.parentElement;
   var S1=document.querySelector('.split .book.b1 .slot'),S2=document.querySelector('.split .book.b2 .slot');
   var K1=S1&&S1.closest('.book'),K2=S2&&S2.closest('.book');
   if(S1&&S2)document.documentElement.classList.add('vp-fly');
   var g=cv.getContext('2d'),dpr=1,W=0,H=0,parts=[],t0=0,last=0,phone=false;
   var Q=window.__vpQ={lvl:0}; // adaptive quality level: 0 full, 1 lighter, 2 lightest
-  var M={vcy:0,vs:1}; // measured geometry
+  var M={vcy:0,vs:1,pw:0}; // measured geometry
+  var hole=window.__vpHole={x:0,y:0,r:0};
   function ease(x){x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,4);}
   function sstep(a,b,x){x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);}
   function count(){return Math.round((phone?620:1150)*[1,.6,.35][Q.lvl]);}
@@ -2695,7 +2730,7 @@ if(!(window.matchMedia&&matchMedia('(min-width:761px)').matches)){
     phone=innerWidth<761;
     dpr=Math.min(window.devicePixelRatio||1,phone?1:1.25)*[1,.8,.65][Q.lvl];
     W=vl.clientWidth;H=vl.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
-    var cs=getComputedStyle(portal),pw=portal.offsetWidth,sh=stage.clientHeight;
+    var cs=getComputedStyle(portal),pw=portal.offsetWidth,sh=stage.clientHeight;M.pw=pw;
     M.cx=W/2;M.cy0=parseFloat(cs.top)+pw*(.496-.5);M.cy1=sh*.5;M.core=pw*.455/2;
     // Inside the Voyd: the hole opens to about 40% (desktop) / 50% (phone) of the screen width.
     M.bgS=Math.max(1.25,(phone?.5:.4)*W/(.222*pw));
@@ -2737,9 +2772,11 @@ if(!(window.matchMedia&&matchMedia('(min-width:761px)').matches)){
     if(fpsEl){fpsN++;fpsT+=dms;fpsWorst=Math.max(fpsWorst,dms);if(fpsT>=1000){fpsEl.textContent=Math.round(fpsN*1000/fpsT)+' fps\nworst '+Math.round(fpsWorst)+' ms\nq'+Q.lvl+(window.__vpGL?' gl'+window.__vpGL.lvl:'')+(window.__vpBg?' bg':'');fpsN=0;fpsT=0;fpsWorst=0;}}
     if(!still&&T>1.5&&Q.lvl<2&&!document.hidden){aN++;aSum+=dms;if(aN>=60){if(aSum/aN>20){Q.lvl++;measure();if(window.__vpGL)window.__vpGL.down();}aN=0;aSum=0;}}
     var sy=window.scrollY||pageYOffset,p=Math.max(0,Math.min(1,(sy-M.runTop)/M.span)),q=Math.max(0,(sy-M.runEnd)/innerHeight);
+    window.__vpP=p;
     // The Voyd: grows out of a point on arrival, then scrolling opens it around you and centres it.
     var grow=still?1:.05+.95*ease((T-.12)/2.3),rot=still?0:(-70*(1-ease((T-.12)/2.6)));
     var e0=still?0:sstep(0,.34,p),sc=grow*(1+(M.bgS-1)*e0),cy=M.cy0+(M.cy1-M.cy0)*e0;M.vcy=cy;M.vs=sc;
+    hole.x=M.cx;hole.y=cy;hole.r=M.pw*.22*sc;
     set(portal,'transform','translate(-50%,-50%) translate3d(0,'+(cy-M.cy0).toFixed(1)+'px,0) scale('+sc.toFixed(4)+') rotate('+rot.toFixed(2)+'deg)');
     // Hero header text spirals clockwise inward along the same gravitational arc as the draining stars until swallowed by the Voyd!
     var su=still?sstep(.15,.4,p):sstep(0,.24,p);
@@ -2765,8 +2802,8 @@ if(!(window.matchMedia&&matchMedia('(min-width:761px)').matches)){
     var pb=Math.max(p,tz);
     var vis=still?sstep(.2,.5,p):sstep(.06,.12,pb),bw=M.bw,bh=M.bh,C=M.cx,Y=still?M.cy1:cy;
     var x1,y1,x2,y2,s1,s2,r1,r2,front=1,gl=0;
-    if(still||p>=.62){var sp=still?1:sstep(.68,.95,p),off=bw/2+M.gap/2*sp;
-      x1=C-off;x2=C+off;y1=y2=Y;s1=s2=1;r1=-2.5*sp;r2=2.5*sp;gl=still?0:.9*(1-sstep(.62,.82,p));}
+    if(still||p>=.62){var merge=still?1:sstep(.66,.86,p),off=(bw/2)*(1-merge);
+      x1=C-off;x2=C+off;y1=y2=Y;s1=s2=1;r1=0;r2=0;gl=still?0:.9*(1-sstep(.62,.82,p));}
     else{
       var em=sstep(.06,.20,pb),k=tz>p?Math.max(0,(tz-.06)/.48)*.35:Math.max(0,Math.min(1,(p-.06)/.54)),kk=k*k*(3-2*k);
       var th=Math.PI-.52*6.2832*(1-kk),amp=Math.sin(Math.PI*k);
@@ -2791,10 +2828,12 @@ if(!(window.matchMedia&&matchMedia('(min-width:761px)').matches)){
         else{x1+=(tx-x1)*t;y1=sy0+(ty-sy0)*t;s1+=(ts-s1)*t;r1*=1-t;}});
       gl*=1-Math.max(land[0],land[1]);}
     place(A,x1,y1,s1,r1,bw,bh,land[0]>0);place(B,x2,y2,s2,r2,bw,bh,land[1]>0);
+    books.classList.toggle('is-rift-active',!!(window.__riftPulseActive&&(still||p>=.60)));
     if(S1){S1.classList.toggle('on',land[0]>=.999||!M.slots);S2.classList.toggle('on',land[1]>=.999||!M.slots);
       set(K1,'opacity',(M.slots?sstep(.15,.85,land[0]):1).toFixed(3));set(K2,'opacity',(M.slots?sstep(.15,.85,land[1]):1).toFixed(3));}
     window.__vpBooksVis=vis*(1-Math.min(land[0],land[1]));
     set(A,'zIndex',front===1?'2':'1');set(B,'zIndex',front===2?'2':'1');
+    if(LA&&LB){set(LA,'zIndex',front===1?'2':'1');set(LB,'zIndex',front===2?'2':'1');}
     var vs=vis.toFixed(3),pe=vis>.4?'auto':'none';
     set(A,'opacity',vs);set(B,'opacity',vs);
     set(A,'visibility',vis>0&&land[0]<.999?'visible':'hidden');set(B,'visibility',vis>0&&land[1]<.999?'visible':'hidden');
@@ -2862,6 +2901,7 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
       cv=$('vp-vortex'),books=$('vp-books');
   if(!hero||!cv||!books||!vl||!portal)return;
   var A=books.querySelector('.b1'),B=books.querySelector('.b2'),glow=books.querySelector('.glow');
+  var LA=A&&A.parentElement,LB=B&&B.parentElement;
   var S1=document.querySelector('.split .book.b1 .slot'),S2=document.querySelector('.split .book.b2 .slot');
   var K1=S1&&S1.closest('.book'),K2=S2&&S2.closest('.book');
   if(S1&&S2)document.documentElement.classList.add('vp-fly');
@@ -2934,6 +2974,7 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
     // Behind the page with nothing moving: every value below is a function of scroll, so skip the frame.
     if(!still&&!held&&T>4&&window.__vpBg&&sy===lastSy)return;lastSy=sy;
     var p=Math.max(0,Math.min(1,(sy-M.runTop)/M.span)),q=Math.max(0,(sy-M.runEnd)/innerHeight);
+    window.__vpP=p;
     // The Voyd: grows out of a point on arrival, then scrolling opens it around you and centres it.
     var grow=still?1:.05+.95*ease((T-.12)/2.3),rot=still?0:(-70*(1-ease((T-.12)/2.6)));
     var e0=still?0:sstep(0,.34,p),sc=grow*(1+(M.bgS-1)*e0),cy=M.cy0+(M.cy1-M.cy0)*e0;M.vcy=cy;M.vs=sc;
@@ -2965,8 +3006,8 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
     var pb=Math.max(p,tz);
     var vis=still?sstep(.2,.5,p):sstep(.06,.12,pb),bw=M.bw,bh=M.bh,C=M.cx,Y=still?M.cy1:cy;
     var x1,y1,x2,y2,s1,s2,r1,r2,front=1,gl=0;
-    if(still||p>=.62){var sp=still?1:sstep(.68,.95,p),off=bw/2+M.gap/2*sp;
-      x1=C-off;x2=C+off;y1=y2=Y;s1=s2=1;r1=-2.5*sp;r2=2.5*sp;gl=still?0:.9*(1-sstep(.62,.82,p));}
+    if(still||p>=.62){var merge=still?1:sstep(.66,.86,p),off=(bw/2)*(1-merge);
+      x1=C-off;x2=C+off;y1=y2=Y;s1=s2=1;r1=0;r2=0;gl=still?0:.9*(1-sstep(.62,.82,p));}
     else{
       var em=sstep(.06,.20,pb),k=tz>p?Math.max(0,(tz-.06)/.48)*.35:Math.max(0,Math.min(1,(p-.06)/.54)),kk=k*k*(3-2*k);
       var th=Math.PI-.52*6.2832*(1-kk),amp=Math.sin(Math.PI*k);
@@ -2991,10 +3032,12 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
         else{x1+=(tx-x1)*t;y1=sy0+(ty-sy0)*t;s1+=(ts-s1)*t;r1*=1-t;}});
       gl*=1-Math.max(land[0],land[1]);}
     place(A,x1,y1,s1,r1,bw,bh,land[0]>0);place(B,x2,y2,s2,r2,bw,bh,land[1]>0);
+    books.classList.toggle('is-rift-active',!!(window.__riftPulseActive&&(still||p>=.60)));
     if(S1){S1.classList.toggle('on',land[0]>=.999||!M.slots);S2.classList.toggle('on',land[1]>=.999||!M.slots);
       set(K1,'opacity',(M.slots?sstep(.15,.85,land[0]):1).toFixed(3));set(K2,'opacity',(M.slots?sstep(.15,.85,land[1]):1).toFixed(3));}
     window.__vpBooksVis=vis*(1-Math.min(land[0],land[1]));
     set(A,'zIndex',front===1?'2':'1');set(B,'zIndex',front===2?'2':'1');
+    if(LA&&LB){set(LA,'zIndex',front===1?'2':'1');set(LB,'zIndex',front===2?'2':'1');}
     var vs=vis.toFixed(3),pe=vis>.4?'auto':'none';
     set(A,'opacity',vs);set(B,'opacity',vs);
     set(A,'visibility',vis>0&&land[0]<.999?'visible':'hidden');set(B,'visibility',vis>0&&land[1]<.999?'visible':'hidden');
@@ -3552,12 +3595,13 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
     if (pulseStart !== null) return;
     pulseStart = performance.now();
     pulseFast = !!fast || reduce;
+    window.__riftPulseActive = true;
     riftPct = 50;
     targetRiftPct = 50;
     energy = pulseFast ? 0.5 : 1.85;
     if (backdrop) backdrop.classList.add('on');
     if (cueSplit) cueSplit.classList.add('is-split');
-    if (pulseFast) riftArmed = true;
+    if (pulseFast) { riftArmed = true; window.__riftArmed = true; }
   };
   if (window.__riftPendingPulse) {
     window.__riftTriggerPulse(window.__riftPendingPulse === 'fast');
@@ -3596,7 +3640,7 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
         el.style.setProperty('--stage-split', lp.toFixed(2) + '%');
         continue;
       }
-      var steps = Math.max(8, Math.min(20, Math.round(r.height / 36)));
+      var steps = Math.max(10, Math.min(36, Math.round(r.height / 32)));
       var ptsA = ['0% 0%'];
       var ptsB = [];
       for (var i = 0; i <= steps; i++) {
@@ -3829,14 +3873,17 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
   var heroClean = true, pulseClean = true, seamClean = true;
   function draw(now) {
     t += 0.028;
-    // Let the Rift pass cleanly BEHIND the Faelspire Map (.atlas z-index: 8) and fade out only past the bottom of the map!
+    // Let the Rift pass cleanly BEHIND the Faelspire Map (.mapframe) and dissolve cleanly right at the map's bottom edge (never interrupting mobile place entries below the map!).
     var atlasRect = atlasEl ? atlasEl.getBoundingClientRect() : { top: H * 2, bottom: H * 3 };
-    var atlasBottom = atlasRect.bottom;
-    var targetBlend = atlasBottom < H * 0.72 ? smoothstep(H * 0.72, -H * 0.05, atlasBottom) : 0;
-    belowMapBlend += (targetBlend - belowMapBlend) * (reduce ? 1 : 0.12);
+    var mfEl = atlasEl ? atlasEl.querySelector('.mapframe') : null;
+    var mr = mfEl ? mfEl.getBoundingClientRect() : null;
+    var mapBottom = (mr && mr.height > 0) ? mr.bottom : atlasRect.bottom;
+    var targetBlend = mapBottom < H * 0.88 ? smoothstep(H * 0.88, H * 0.16, mapBottom) : 0;
+    belowMapBlend += (targetBlend - belowMapBlend) * (reduce ? 1 : 0.14);
 
     if (pulseStart !== null && !riftArmed && (now - pulseStart) > 550) {
       riftArmed = true;
+      window.__riftArmed = true;
     }
 
     var rawDest = !riftArmed ? 50 : (hoverBias !== null ? hoverBias : targetRiftPct);
@@ -3866,36 +3913,46 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
       var flash = pulseFast ? 0 : Math.pow(Math.max(0, 1 - elapsed / 0.42), 2);
 
       var sy = window.scrollY || pageYOffset;
+      var vpP = typeof window.__vpP === 'number' ? window.__vpP : (sy > 40 ? 1 : 0);
       var runEl = document.getElementById('vp-run');
       var runSpan = runEl ? Math.max(H * 0.5, runEl.offsetHeight - H) : H * 0.75;
       var heroFade = 1 - smoothstep(runSpan * 0.85, runSpan * 1.15, sy);
-      var seamAlpha = smoothstep(runSpan * 0.56, runSpan * 0.92, sy);
+      // Once the Rift strikes, the single continuous living Rift Seam fades up seamlessly and stays LIVE at every scroll position (including back at sy = 0!).
+      var seamAlpha = pulseFast ? 1 : smoothstep(0.28, 0.68, elapsed);
+      var heroBoltAlpha = (1 - seamAlpha) * heroFade;
+      var heroHoleAlpha = 1 - smoothstep(0.32, 0.50, vpP);
 
       var hole = window.__vpHole || { x: W / 2, y: H * 0.48, r: Math.min(W, H) * 0.22 };
       var originX = hole.x || W / 2;
       var originY = hole.y || H * 0.48;
       var rHole = Math.max(46, hole.r || Math.min(W, H) * 0.22);
 
-      // Update the Templu black Voyd reticle dot + 3-step gradated Cobalt/Copper arrows!
+      var atlasReadEl = document.getElementById('atlas-read');
+      var arRect = (atlasReadEl && atlasReadEl.offsetWidth > 0 && atlasReadEl.offsetHeight > 0) ? atlasReadEl.getBoundingClientRect() : null;
+
+      // Update the organic mini Voyd Portal reticle + 3-step gradated Cobalt/Copper arrows!
+      // Stays coupled to the Rift Bolt everywhere (even back at sy = 0), ducking smoothly inside the big hero Void Portal, .mapframe, or below the map.
       if (reticleEl) {
         var defaultY = Math.min(H - 110, Math.max(H * 0.58, originY + Math.min(rHole * 0.92, 165)));
-        var wantY = (hasSwept && targetReticleY !== null && sy > runSpan * 0.85) ? targetReticleY : defaultY;
+        var wantY = (hasSwept && targetReticleY !== null) ? targetReticleY : defaultY;
         if (reticleY === null) reticleY = defaultY;
         reticleY += (wantY - reticleY) * (reduce ? 1 : 0.14);
-        var retX = heroFade > 0.2 ? (originX + (sx - originX) * smoothstep(runSpan * 0.65, runSpan * 1.0, sy)) : sx;
-        var mfElRet = atlasEl ? atlasEl.querySelector('.mapframe') : null;
-        var mfR = mfElRet ? mfElRet.getBoundingClientRect() : null;
-        var retInsideMap = mfR && retX >= mfR.left - 24 && retX <= mfR.right + 24 && reticleY >= mfR.top - 24 && reticleY <= mfR.bottom + 24;
+        var retX = riftArmed ? sx : originX;
+        var retInsideMap = mr && retX >= mr.left - 24 && retX <= mr.right + 24 && reticleY >= mr.top - 24 && reticleY <= mr.bottom + 24;
+        var retBelowMap = mapBottom < H + 20 && reticleY >= mapBottom - 16;
+        var retInsideRead = arRect && retX >= arRect.left - 16 && retX <= arRect.right + 16 && reticleY >= arRect.top - 16 && reticleY <= arRect.bottom + 16;
+        var retInsidePortal = heroHoleAlpha > 0.15 && Math.hypot(retX - originX, reticleY - originY) < rHole * 0.94;
         var retVis = 1 - belowMapBlend;
-        reticleEl.classList.toggle('hide-map', !!(overAtlas || retInsideMap));
+        var hideRet = !!(overAtlas || retInsideMap || retBelowMap || retInsideRead || retInsidePortal);
+        reticleEl.classList.toggle('hide-map', hideRet);
         reticleEl.classList.toggle('on', retVis > 0.08 && extend > 0.35);
         reticleEl.style.left = (retX + riftWobble(reticleY, t, energy)).toFixed(1) + 'px';
         reticleEl.style.top = reticleY.toFixed(1) + 'px';
-        reticleEl.style.opacity = (retVis > 0.08 && extend > 0.35 && !overAtlas && !retInsideMap) ? retVis.toFixed(3) : '0';
+        reticleEl.style.opacity = (retVis > 0.08 && extend > 0.35 && !hideRet) ? retVis.toFixed(3) : '0';
       }
 
-      // 1. HERO RIFT (skip clearing/redrawing completely once scrolled past hero!)
-      if (heroFade > 0.01) {
+      // 1. HERO INITIAL BOLT EMERGENCE (fades cleanly into #rift-seam-canvas after 0.68s -> zero double bolt!)
+      if (heroBoltAlpha > 0.01) {
         cHero.setTransform(dpr, 0, 0, dpr, 0, 0);
         cHero.clearRect(0, 0, W, H);
         heroClean = false;
@@ -3903,61 +3960,72 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
         var topEnd = topStart * (1 - extend);
         var botStart = Math.min(H, originY + rHole * 0.85);
         var botEnd = botStart + (H - botStart) * extend;
-        var heroX = originX + (sx - originX) * smoothstep(runSpan * 0.68, runSpan * 1.0, sy);
+        var heroX = originX;
 
         var fogW = 36 + energy * 24 + surge * 28;
         var fog = cHero.createLinearGradient(heroX - fogW, 0, heroX + fogW, 0);
         fog.addColorStop(0, 'rgba(0,0,0,0)');
-        fog.addColorStop(0.36, 'rgba(14,34,92,' + (0.25 * extend * heroFade) + ')');
-        fog.addColorStop(0.5, 'rgba(0,0,0,' + (0.58 * extend * heroFade) + ')');
-        fog.addColorStop(0.64, 'rgba(92,30,36,' + (0.25 * extend * heroFade) + ')');
+        fog.addColorStop(0.36, 'rgba(14,34,92,' + (0.25 * extend * heroBoltAlpha) + ')');
+        fog.addColorStop(0.5, 'rgba(0,0,0,' + (0.58 * extend * heroBoltAlpha) + ')');
+        fog.addColorStop(0.64, 'rgba(92,30,36,' + (0.25 * extend * heroBoltAlpha) + ')');
         fog.addColorStop(1, 'rgba(0,0,0,0)');
         cHero.fillStyle = fog;
         cHero.fillRect(heroX - fogW, topEnd, fogW * 2, Math.max(0, topStart - topEnd));
         cHero.fillRect(heroX - fogW, botStart, fogW * 2, Math.max(0, botEnd - botStart));
 
-        drawJaggedBolt(cHero, heroX, topStart, topEnd, t, energy, heroFade * 0.95, surge * 0.55, true);
-        drawJaggedBolt(cHero, heroX, botStart, botEnd, t, energy, heroFade * 0.95, surge * 0.55, true);
-
-        // 2. BALL-LIGHTNING RIM PULSE (only touches pulse canvas during the 1.7s flash!)
-        if (surge > 0.008 || flash > 0.008) {
-          cPulse.setTransform(dpr, 0, 0, dpr, 0, 0);
-          cPulse.clearRect(0, 0, W, H);
-          pulseClean = false;
-          var flashR = Math.min(rHole, Math.min(W, H) * 0.22);
-          drawBallLightningRim(cPulse, originX, originY, flashR, t, surge * heroFade, flash * heroFade);
-          var rimTop = Math.max(0, originY - flashR * 1.05);
-          var rimBot = Math.min(H, originY + flashR * 1.05);
-          drawJaggedBolt(cPulse, originX, rimTop, rimTop * (1 - extend), t, energy + 0.8, surge * heroFade, surge, true);
-          drawJaggedBolt(cPulse, originX, rimBot, rimBot + (H - rimBot) * extend, t, energy + 0.8, surge * heroFade, surge, true);
-        } else if (!pulseClean) {
-          cPulse.setTransform(dpr, 0, 0, dpr, 0, 0);
-          cPulse.clearRect(0, 0, W, H);
-          pulseClean = true;
-        }
-      } else {
-        if (!heroClean) { cHero.setTransform(dpr, 0, 0, dpr, 0, 0); cHero.clearRect(0, 0, W, H); heroClean = true; }
-        if (!pulseClean) { cPulse.setTransform(dpr, 0, 0, dpr, 0, 0); cPulse.clearRect(0, 0, W, H); pulseClean = true; }
+        drawJaggedBolt(cHero, heroX, topStart, topEnd, t, energy, heroBoltAlpha * 0.95, surge * 0.55, true);
+        drawJaggedBolt(cHero, heroX, botStart, botEnd, t, energy, heroBoltAlpha * 0.95, surge * 0.55, true);
+      } else if (!heroClean) {
+        cHero.setTransform(dpr, 0, 0, dpr, 0, 0);
+        cHero.clearRect(0, 0, W, H);
+        heroClean = true;
       }
 
-      // 3. PAGE-WIDE SINGLE LIVING JAGGED RIFT SEAM — EXTENDS CLEANLY PAST THE MAP (PASSES BEHIND .mapframe) WITH ZERO HORIZONTAL CUTOFF!
-      var mapFade = smoothstep(-H * 0.08, H * 0.62, atlasBottom);
+      // 2. BALL-LIGHTNING RIM PULSE (only touches pulse canvas during the 1.7s flash!)
+      if (heroFade > 0.01 && (surge > 0.008 || flash > 0.008)) {
+        cPulse.setTransform(dpr, 0, 0, dpr, 0, 0);
+        cPulse.clearRect(0, 0, W, H);
+        pulseClean = false;
+        var flashR = Math.min(rHole, Math.min(W, H) * 0.22);
+        drawBallLightningRim(cPulse, originX, originY, flashR, t, surge * heroFade, flash * heroFade);
+        var rimTop = Math.max(0, originY - flashR * 1.05);
+        var rimBot = Math.min(H, originY + flashR * 1.05);
+        drawJaggedBolt(cPulse, originX, rimTop, rimTop * (1 - extend), t, energy + 0.8, surge * heroFade, surge, true);
+        drawJaggedBolt(cPulse, originX, rimBot, rimBot + (H - rimBot) * extend, t, energy + 0.8, surge * heroFade, surge, true);
+      } else if (!pulseClean) {
+        cPulse.setTransform(dpr, 0, 0, dpr, 0, 0);
+        cPulse.clearRect(0, 0, W, H);
+        pulseClean = true;
+      }
+
+      // 3. PAGE-WIDE SINGLE LIVING JAGGED RIFT SEAM — LIVE AT EVERY SCROLL POSITION, DISSOLVING CLEANLY AT THE BOTTOM OF .mapframe!
+      var mapFade = smoothstep(H * 0.08, H * 0.62, mapBottom);
+      var seamMaxY = Math.max(0, Math.min(H, mapBottom));
       var effectiveSeam = seamAlpha * mapFade;
-      if (effectiveSeam > 0.01) {
+      if (effectiveSeam > 0.01 && seamMaxY > 4) {
         cSeam.setTransform(dpr, 0, 0, dpr, 0, 0);
         cSeam.clearRect(0, 0, W, H);
         seamClean = false;
         cSeam.save();
-        // Mask out ONLY the opaque Faelspire map box (.mapframe) so the Rift passes organically BEHIND the map instead of cutting off horizontally!
-        var mfEl = atlasEl ? atlasEl.querySelector('.mapframe') : null;
-        if (mfEl) {
-          var mr = mfEl.getBoundingClientRect();
-          if (mr.bottom > 0 && mr.top < H && mr.width > 0) {
-            cSeam.beginPath();
-            cSeam.rect(0, 0, W, H);
+        // Clip vertically at mapBottom (never protrudes below .mapframe into mobile place entries!), and mask out .mapframe, visible #atlas-read, and hero Void Portal core!
+        var needMapMask = !!(mr && mr.bottom > 0 && mr.top < seamMaxY && mr.width > 0);
+        var needReadMask = !!(arRect && arRect.bottom > 0 && arRect.top < seamMaxY && arRect.width > 0 && arRect.height > 0);
+        var needPortalMask = heroHoleAlpha > 0.04 && rHole > 20;
+        if (seamMaxY < H || needMapMask || needReadMask || needPortalMask) {
+          cSeam.beginPath();
+          cSeam.rect(0, 0, W, seamMaxY);
+          if (needMapMask) {
             cSeam.rect(mr.left, mr.top, mr.width, mr.height);
-            cSeam.clip('evenodd');
           }
+          if (needReadMask) {
+            cSeam.rect(arRect.left, arRect.top, arRect.width, arRect.height);
+          }
+          if (needPortalMask) {
+            var rMask = rHole * 0.90 * heroHoleAlpha;
+            cSeam.moveTo(originX + rMask, originY);
+            cSeam.arc(originX, originY, rMask, 0, 6.2832);
+          }
+          cSeam.clip('evenodd');
         }
         var sFogW = 30 + energy * 18;
         var sFog = cSeam.createLinearGradient(sx - sFogW, 0, sx + sFogW, 0);
@@ -3967,9 +4035,9 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
         sFog.addColorStop(0.62, 'rgba(112,38,34,' + (0.18 * effectiveSeam) + ')');
         sFog.addColorStop(1, 'rgba(0,0,0,0)');
         cSeam.fillStyle = sFog;
-        cSeam.fillRect(sx - sFogW, 0, sFogW * 2, H);
+        cSeam.fillRect(sx - sFogW, 0, sFogW * 2, seamMaxY);
 
-        drawJaggedBolt(cSeam, sx, 0, H, t, energy, effectiveSeam, 0, false);
+        drawJaggedBolt(cSeam, sx, 0, seamMaxY, t, energy, effectiveSeam, 0, false);
 
         if (!reduce) {
           cSeam.save();
@@ -3980,6 +4048,7 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
             m.y += m.vy;
             if (m.off < 3 || m.y < 0 || m.y > 1) { motes[i] = spawnMote(m.side); continue; }
             var py = m.y * H;
+            if (py > seamMaxY) continue;
             var px = sx + riftWobble(py, t, energy) + m.side * m.off;
             var fade = Math.min(1, m.off / 22) * Math.min(1, (144 - m.off) / 42) * effectiveSeam;
             cSeam.globalAlpha = Math.max(0, m.a * fade * 0.85);
@@ -3989,6 +4058,16 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
             cSeam.fill();
           }
           cSeam.restore();
+        }
+        // Softly dissolve the tail of the Rift Bolt right as it reaches the bottom edge of the Faelspire Map so it never clips abruptly or spills below the map!
+        if (mapBottom < H + 40 && seamMaxY > 12) {
+          var tailH = Math.min(72, seamMaxY * 0.45);
+          var tailGrad = cSeam.createLinearGradient(0, seamMaxY - tailH, 0, seamMaxY);
+          tailGrad.addColorStop(0, 'rgba(0,0,0,0)');
+          tailGrad.addColorStop(1, 'rgba(0,0,0,1)');
+          cSeam.globalCompositeOperation = 'destination-out';
+          cSeam.fillStyle = tailGrad;
+          cSeam.fillRect(0, seamMaxY - tailH, W, tailH + 2);
         }
         cSeam.restore();
       } else if (!seamClean) {
