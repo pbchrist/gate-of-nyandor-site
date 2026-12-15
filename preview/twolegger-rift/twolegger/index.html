@@ -23,10 +23,13 @@
 <meta name="theme-color" content="#050918" />
 <link rel="preload" href="../assets/first-era.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="../assets/fonts/ebgaramond.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="../assets/fonts/homemade-apple-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="../assets/fonts/NyandorGold-CAT.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="../assets/voyd-rift.webp" as="image" fetchpriority="high" />
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
 <style>
+/* C.A.T.'s supernal hand: Homemade Apple (Apache 2.0, same file as the Templu desk's handwriting). */
+@font-face{font-family:"Homemade Apple";src:url(../assets/fonts/homemade-apple-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 /* Forged-gold title face, subset to the letters of "The Creator of All Tales" (same NyandorGold as the homepage title). */
 @font-face{font-family:"NyandorGold";src:url(../assets/fonts/NyandorGold-CAT.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"EB Garamond";src:url(../assets/fonts/ebgaramond.woff2) format("woff2");font-weight:400 800;font-display:swap}
@@ -114,15 +117,14 @@ body:not(.telling) .vp-void{opacity:.48}
 /* C.A.T.'s signature: the Creator of All Tales, in the homepage's forged gold */
 .cat-sig{margin:0 auto 30px;opacity:0;transition:opacity .9s ease}
 .cat-sig.on{opacity:1}
-.cat-sig .cat-from,.cat-sig .cat-tell{font:600 13px/1.7 var(--sans);letter-spacing:.38em;text-transform:uppercase;color:var(--gold);margin:0;text-shadow:0 2px 14px rgba(0,0,0,.95)}
-.cat-sig .cat-tell{color:#c9b27a;margin-top:12px;letter-spacing:.3em}
+.cat-sig .cat-from{font:600 13px/1.7 var(--sans);letter-spacing:.38em;text-transform:uppercase;color:var(--gold);margin:0;text-shadow:0 2px 14px rgba(0,0,0,.95)}
 .cat-title{font:400 clamp(2.5rem,7.4vw,6.2rem)/1.06 "NyandorGold",var(--book);font-synthesis:none;letter-spacing:0;color:#f5d58c;margin:8px auto 0;
   perspective:950px;transform-style:preserve-3d;text-wrap:balance;
   filter:drop-shadow(0 8px 26px rgba(0,0,0,.95)) drop-shadow(0 0 34px rgba(229,189,92,.30))}
 .cat-title .ng-w{display:inline-block;white-space:nowrap}
 .cat-title .ng-sp{display:inline-block;width:.26em}
 .cat-title .ng-ch{display:inline-block;transform-origin:50% 62%;will-change:transform,opacity,filter}
-@media (max-width:760px){.cat-title{font-size:clamp(2.2rem,10.4vw,3.4rem);line-height:1.08}.cat-sig .cat-from,.cat-sig .cat-tell{font-size:11.5px;letter-spacing:.3em}}
+@media (max-width:760px){.cat-title{font-size:clamp(2.2rem,10.4vw,3.4rem);line-height:1.08}.cat-sig .cat-from{font-size:11.5px;letter-spacing:.3em}}
 @media (prefers-reduced-motion:reduce){.cat-title .ng-ch{opacity:1!important;transform:none!important;filter:none!important}}
 .by{font:600 12.5px/1.6 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin:-18px auto clamp(30px,5vw,44px)}
 
@@ -165,6 +167,22 @@ body:not(.telling) .vp-void{opacity:.48}
 [data-rift-split]{--stage-split:50%;position:relative;isolation:isolate}
 [data-rift-split] > .rs-a{clip-path:var(--clip-a, inset(0 calc(100% - var(--stage-split,50%)) 0 0))}
 [data-rift-split] > .rs-b{clip-path:var(--clip-b, inset(0 0 0 var(--stage-split,50%)))}
+
+/* C.A.T.'s message to the reader, written in light (75% of the old type sizes) */
+.cave .line[data-light],.greet[data-light],.charge[data-light]{font-family:"Homemade Apple",var(--book);font-style:normal;font-weight:400;letter-spacing:.01em;
+  color:#fff6e2;text-shadow:0 0 4px rgba(255,250,236,.95),0 0 12px rgba(255,226,160,.75),0 0 28px rgba(240,190,90,.5),0 0 60px rgba(229,189,92,.28)}
+.cave .line[data-light]{font-size:clamp(16px,2.25vw,20.25px);line-height:2;max-width:36ch;transition:opacity .2s ease}
+.cave .line.big[data-light]{font-size:clamp(1.8rem,5.6vw,3.15rem);line-height:1.55;margin-bottom:18px;color:#fff2d2}
+.greet[data-light]{font-size:clamp(1.95rem,6vw,3.3rem);line-height:1.5;margin-bottom:10px}
+.charge[data-light]{font-size:clamp(15px,2.1vw,18.75px);line-height:2;max-width:38ch}
+[data-light].lit{animation:supernal 5.5s ease-in-out infinite}
+@keyframes supernal{50%{text-shadow:0 0 5px rgba(255,252,240,1),0 0 16px rgba(255,230,170,.85),0 0 36px rgba(244,196,100,.6),0 0 74px rgba(229,189,92,.36)}}
+/* Each word is drawn left to right like a pen stroke; the fresh stroke burns white-hot, then settles to gold light */
+[data-light] .w{display:inline-block;opacity:0;clip-path:inset(-40% 100% -40% -10%)}
+[data-light].writing .w{animation:lightpen var(--d,.4s) linear forwards,kindle 1.3s ease-out both;animation-delay:var(--t,0s),var(--t,0s)}
+@keyframes lightpen{0%{opacity:1;clip-path:inset(-40% 100% -40% -10%)}100%{opacity:1;clip-path:inset(-40% -10% -40% -10%)}}
+@keyframes kindle{0%{filter:brightness(2.6) saturate(.4)}100%{filter:none}}
+@media (prefers-reduced-motion:reduce){[data-light] .w{clip-path:none!important;animation:none!important;opacity:1!important}[data-light].lit{animation:none}}
 
 .skip{display:block;margin:0 auto 22px;background:none;border:0;color:#8f97b3;font:600 13px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;cursor:pointer;padding:10px;z-index:3}
 .skip:hover{color:var(--gold-soft)}
@@ -212,28 +230,21 @@ main{position:relative;z-index:1;max-width:1020px;margin:0 auto;padding:clamp(34
 .gate .tt em{color:var(--gold-soft)}
 .ask{font-style:italic;color:var(--muted);font-size:clamp(19px,2.6vw,23px);margin:0 0 clamp(26px,4vw,40px)}
 
-/* The two books share one stage, like the homepage: the Rift reveals one timestream or the other.
-   Each side is a button; only the part the Rift has opened can be clicked. */
-.choices{position:relative;z-index:2;max-width:740px;margin:0 auto;display:grid;grid-template-columns:1fr;
+/* C.A.T.'s two back-page messages share one stage; the Rift shows the one for the timestream the reader walked. */
+.msgs{position:relative;z-index:2;max-width:760px;margin:0 auto;display:grid;grid-template-columns:1fr;
   border-top:1px solid rgba(229,189,92,.22);border-bottom:1px solid rgba(229,189,92,.22);border-radius:10px;overflow:hidden}
-.choice{grid-area:1/1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;cursor:pointer;
-  font:inherit;color:inherit;border:0;margin:0;padding:clamp(30px,4.2vw,48px) clamp(22px,4.5vw,56px);
-  transition:opacity .6s,filter .6s}
-.choice.one{background:radial-gradient(ellipse 72% 72% at 50% 34%,rgba(38,108,236,.28),transparent 68%),linear-gradient(180deg,rgba(8,20,56,.80),rgba(5,11,30,.88))}
-.choice.two{background:radial-gradient(ellipse 72% 72% at 50% 34%,rgba(224,98,52,.28),transparent 68%),linear-gradient(145deg,rgba(56,18,40,.82) 0%,rgba(74,28,24,.80) 54%,rgba(16,8,16,.88) 100%)}
-.choice .cov{display:block;width:min(268px,62%);aspect-ratio:697/1114;margin:0 auto 24px;border-radius:5px;overflow:hidden;
-  box-shadow:0 24px 60px rgba(0,0,0,.7),0 0 0 1px rgba(229,189,92,.2)}
-.choice .tag{font:600 12px/1.4 var(--sans);letter-spacing:.3em;text-transform:uppercase;margin:0 0 8px}
-.choice .tag{max-width:none;font-style:normal}
-.choice.one .tag{color:#86beff} .choice.two .tag{color:#f49a72}
-.choice b{display:block;font:400 clamp(1.55rem,3vw,2.05rem)/1.08 var(--book);color:#f7f1e2;margin:0 0 8px;text-shadow:0 3px 20px rgba(0,0,0,.9)}
-.choice span{font-style:italic;font-size:clamp(18px,2.2vw,20px);color:#d9d4c6;max-width:30ch}
-.choice .go{margin-top:20px;font:600 13px/1.2 var(--sans);font-style:normal;letter-spacing:.24em;text-transform:uppercase;padding:13px 18px;border-radius:2px;max-width:none}
-.choice.one .go{background:var(--gold);color:var(--night)}
-.choice.two .go{background:#d98a5f;color:#0e0708}
-.choice:hover .go,.choice:focus-visible .go{box-shadow:0 0 24px rgba(229,189,92,.35)}
-.choices.chosen .choice:not(.picked){filter:grayscale(.55) brightness(.55)}
-.choices.newcomer .choice{filter:brightness(.7)}
+.msg{grid-area:1/1;position:relative;text-align:center;padding:clamp(34px,5vw,60px) clamp(22px,5vw,64px) clamp(30px,4vw,48px)}
+.msg.one{background:radial-gradient(ellipse 72% 60% at 50% 30%,rgba(38,108,236,.26),transparent 70%),linear-gradient(180deg,rgba(8,20,56,.82),rgba(5,11,30,.9))}
+.msg.two{background:radial-gradient(ellipse 72% 60% at 50% 30%,rgba(224,98,52,.26),transparent 70%),linear-gradient(145deg,rgba(56,18,40,.84) 0%,rgba(74,28,24,.82) 54%,rgba(16,8,16,.9) 100%)}
+.msg .mtag{font:600 12px/1.5 var(--sans);letter-spacing:.3em;text-transform:uppercase;margin:0 0 8px}
+.msg.one .mtag{color:#86beff} .msg.two .mtag{color:#f49a72}
+.msg .mhead{font:600 13px/1.6 var(--sans);letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin:0 0 clamp(18px,3vw,28px)}
+.msg [data-light]{font-family:"Homemade Apple",var(--book);font-weight:400;font-size:clamp(15px,2.1vw,18.75px);line-height:2.05;max-width:40ch;margin:0 auto 14px;
+  color:#fff6e2;text-shadow:0 0 4px rgba(255,250,236,.95),0 0 12px rgba(255,226,160,.75),0 0 28px rgba(240,190,90,.5),0 0 60px rgba(229,189,92,.28)}
+.msg [data-light]:not(.lit){visibility:hidden}
+.msg .mbye{margin-top:22px}
+.msg .msig{font-size:clamp(17px,2.4vw,22px);margin-top:4px}
+@media (max-width:540px){.msg .mtag,.msg .mhead{font-size:11px;letter-spacing:.24em}}
 .third{margin:clamp(24px,4vw,36px) auto 0;max-width:34ch}
 .third button{background:none;border:0;cursor:pointer;color:var(--muted);font:italic clamp(20px,2.6vw,23px)/1.4 var(--book);padding:6px 10px}
 .third button b{display:block;font:600 13px/1.4 var(--sans);font-style:normal;letter-spacing:.32em;text-transform:uppercase;color:var(--gold-soft);margin-top:4px}
@@ -388,12 +399,11 @@ footer a{color:#8f97b3}
     <div class="cat-sig" id="cat-sig">
       <p class="cat-from">A message from</p>
       <h1 class="cat-title" id="cat-title" aria-label="The Creator of All Tales">The Creator of All Tales</h1>
-      <p class="cat-tell">Telling 694,473</p>
     </div>
-    <p class="line big" data-line>My dear two-legger,</p>
-    <p class="line" data-line>reality is a far more capricious beast than your kind prefers to believe.</p>
-    <p class="line" data-line>A story can have many turnings, many… could-have-beens.</p>
-    <p class="line" data-line>A single pawstep, a word unsaid or said too sharply, and the entire tapestry unmakes and reweaves.</p>
+    <p class="line big" data-line data-light>My dear two-legger,</p>
+    <p class="line" data-line data-light>reality is a far more capricious beast than your kind prefers to believe.</p>
+    <p class="line" data-line data-light>A story can have many turnings, many… could-have-beens.</p>
+    <p class="line" data-line data-light>A single pawstep, a word unsaid or said too sharply, and the entire tapestry unmakes and reweaves.</p>
     <button class="btn cast" id="cast" type="button">Cast the dice</button>
     <div class="table" id="table" aria-label="Four carved dice">
       <div class="die"><div class="cube"><div class="face f1"><svg viewBox="0 0 24 24" fill="none" stroke="#efc767" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11V3.5l3.6 3.2h4.8L18 3.5V11c0 3 .4 6 .9 9.5l-2.2-1.6-1.9 2.1-2.8-2-2.8 2-1.9-2.1-2.2 1.6C5.6 17 6 14 6 11z"/><path d="M9 11.2c.6-.5 1.4-.5 2 0M13 11.2c.6-.5 1.4-.5 2 0"/><path d="M11.4 13.6l.6.5.6-.5"/></svg></div><div class="face f2"><svg class="scr" viewBox="0 0 34 40"><use href="#clawmark"/></svg></div><div class="face f3"><svg class="scr" viewBox="0 0 34 40"><use href="#clawmark"/></svg></div><div class="face f4"><svg class="scr" viewBox="0 0 34 40"><use href="#clawmark"/></svg></div><div class="face f5"><svg class="scr" viewBox="0 0 34 40"><use href="#clawmark"/></svg></div><div class="face f6"><svg class="scr" viewBox="0 0 34 40"><use href="#clawmark"/></svg></div></div><div class="shadow"></div><small>a feline ghost</small></div>
@@ -401,35 +411,40 @@ footer a{color:#8f97b3}
       <div class="die"><div class="cube"><div class="face f1"><svg viewBox="0 0 24 24" fill="none" stroke="#efc767" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.8 5.4A7.5 7.5 0 1 0 19.5 12"/><path d="M15.2 3.6c1.8-.6 3.6.3 4.3 2 .5 1.3.2 2.6-.6 3.6l-2.5-1.3"/><circle cx="17.4" cy="5.4" r=".55" fill="#efc767"/><path d="M19.5 12l-1.6-1.3M19.5 12l1.2-1.6"/></svg></div><div class="face f2"><svg class="scr" viewBox="0 0 34 40"><use href="#clawmark"/></svg></div><div class="face f3"><svg class="scr" viewBox="0 0 34 40"><use href="#clawmark"/></svg></div><div class="face f4"><svg class="scr" viewBox="0 0 34 40"><use href="#clawmark"/></svg></div><div class="face f5"><svg class="scr" viewBox="0 0 34 40"><use href="#clawmark"/></svg></div><div class="face f6"><svg class="scr" viewBox="0 0 34 40"><use href="#clawmark"/></svg></div></div><div class="shadow"></div><small>an ouroboros</small></div>
       <div class="die"><div class="cube"><div class="face f1"><svg viewBox="0 0 24 24" fill="none" stroke="#efc767" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 13.5V6a1.3 1.3 0 0 1 2.6 0v5.5"/><path d="M10.1 11.5V4.2a1.3 1.3 0 0 1 2.6 0v7.3"/><path d="M12.7 11.5V5a1.3 1.3 0 0 1 2.6 0v7"/><path d="M15.3 12V7.4a1.3 1.3 0 0 1 2.6 0V14c0 4.3-2.7 7.5-6.6 7.5-2.7 0-4.3-1.4-5.6-3.5l-2.4-4a1.4 1.4 0 0 1 2.3-1.6l1.7 2"/></svg></div><div class="face f2"><svg class="scr" viewBox="0 0 34 40"><use href="#clawmark"/></svg></div><div class="face f3"><svg class="scr" viewBox="0 0 34 40"><use href="#clawmark"/></svg></div><div class="face f4"><svg class="scr" viewBox="0 0 34 40"><use href="#clawmark"/></svg></div><div class="face f5"><svg class="scr" viewBox="0 0 34 40"><use href="#clawmark"/></svg></div><div class="face f6"><svg class="scr" viewBox="0 0 34 40"><use href="#clawmark"/></svg></div></div><div class="shadow"></div><small>a human hand</small></div>
     </div>
-    <p class="line" data-line data-after-dice>Purrhaps it's a choice you make.</p>
+    <p class="line" data-line data-after-dice data-light>Purrhaps it's a choice you make.</p>
     <button class="btn ghost descend" id="descend" type="button">Step toward the Gate <b aria-hidden="true">↓</b></button>
   </section>
 
   <div class="gate" id="gate">
-    <p class="greet" data-scratch>Two-legger,</p>
-    <p class="charge" data-scratch>you must prove that you are not merely a passive observer, but the active participant I foretold.</p>
-    <p class="by">—C.A.T., the Creator of All Tales</p>
-    <h2 class="tt">Two timestreams. <em>One Voyd.</em></h2>
-    <p class="ask">Which did you walk?</p>
-
-    <div class="choices" id="portal" data-rift-split>
-      <button class="choice one rs-a" type="button" data-stream="one" aria-label="Book One: The Furbidden Voyd">
-        <span class="cov"><img src="../assets/furbidden-voyd-720.webp" srcset="../assets/furbidden-voyd-360.webp 360w, ../assets/furbidden-voyd-720.webp 720w" sizes="268px" width="720" height="1152" alt="" /></span>
-        <span class="tag">Book One · Timestream I</span>
-        <b>The Furbidden Voyd</b>
-        <span>A new timeline, Ertree's coin in her pocket</span>
-        <span class="go">Step through</span>
-      </button>
-      <button class="choice two rs-b" type="button" data-stream="two" aria-label="Book Two: The Divergent Path">
-        <span class="cov"><img src="../assets/divergent-path-720.webp" srcset="../assets/divergent-path-360.webp 360w, ../assets/divergent-path-720.webp 720w" sizes="268px" width="720" height="1152" alt="" /></span>
-        <span class="tag">Book Two · Timestream II</span>
-        <b>The Divergent Path</b>
-        <span>Adrift in the Voyd, the world scattered in the dark</span>
-        <span class="go">Step through</span>
-      </button>
+    <!-- C.A.T.'s message printed at the back of each book, right before the QR code. The Rift shows the reader the one
+         from the timestream they walked: Book One to the left of the Rift, Book Two to the right. Text as printed, except
+         the sequel lines, which the printed pages get wrong (canon/in-book-quotes.md). -->
+    <div class="msgs" id="portal" data-rift-split aria-label="A message from the Creator of All Tales">
+      <article class="msg one rs-a" lang="en">
+        <p class="mtag">The Furbidden Voyd · the last page</p>
+        <p class="mhead">A message from the Creator of All Tales</p>
+        <p data-light>Sory’n has done her part and fractured the timeline.</p>
+        <p data-light>But a fresh timeline is like a newborn kitten—blind, hungry, and fragile. It requires care and attention to keep it from collapsing back into the Voyd.</p>
+        <p data-light>This tale holds no power if it does not spread.</p>
+        <p data-light>Two-legger, you must prove that you are not merely a passive observer, but the active participant I foretold. You must step through the Gate below.</p>
+        <p data-light>It is not just Nyandor that is at stake—it is the entire Mewniverse. And to give it a fighting chance at survival, I require your intention.</p>
+        <p data-light>Signal your presence below for the next chapter, Book Three of The Gate of Nyandor: Wellspring Incatporated, and leave a record of your journey as a beacon to others.</p>
+        <p class="mbye" data-light>We will speak soon. Mrow.</p>
+        <p class="msig" data-light>—C.A.T.</p>
+      </article>
+      <article class="msg two rs-b" lang="en">
+        <p class="mtag">The Divergent Path · the last page</p>
+        <p class="mhead">A message from the Creator of All Tales</p>
+        <p data-light>In this timestream, Sory’n has not saved the world; she has unmade it. Dissolved it into the absolute silence of the Voyd.</p>
+        <p data-light>But do not despair. The Voyd is not a grave, it is a womb. Sory’n is adrift in that dark, and without an anchor, she will be forgotten.</p>
+        <p data-light>This story now hangs by a single thread: your memory.</p>
+        <p data-light>Two-legger, you must prove that you are not merely a passive observer, but the active participant I foretold. You must be the gravity that pulls the world back together.</p>
+        <p data-light>Signal your presence below for the reconstruction, Book Four of The Gate of Nyandor: The Jeweled Oculory. Leave a record of your journey and serve as a beacon to others in the dark.</p>
+        <p class="mbye" data-light>We will speak soon. Mrow.</p>
+        <p class="msig" data-light>—C.A.T.</p>
+      </article>
     </div>
 
-    <div class="third"><button type="button" data-stream="zero">Not yet stepped through?<b>Begin at the beginning</b></button></div>
 
     <div class="beam-wrap" id="beam-wrap" aria-hidden="true"><canvas id="beam"></canvas></div>
 
@@ -530,8 +545,9 @@ footer a{color:#8f97b3}
         <p>“This tale holds no power if it does not spread.”</p>
         <div class="btns"><button class="btn ghost share" type="button">Send it to someone</button><span class="note shared">The link is copied. Send it.</span></div>
       </div>
-      <p class="other">Already walked a timestream? <button type="button" data-switch="back">Choose your cover</button></p>
+      <p class="other">Already walked a timestream? <button type="button" data-switch="back">Read your message</button></p>
     </section>
+    <div class="third"><button type="button" data-stream="zero">Not yet stepped through?<b>Begin at the beginning</b></button></div>
   </div>
   <p class="signoff" id="signoff" hidden>We will speak soon. Mrow.<b>—C.A.T.</b></p>
 </main>
@@ -701,7 +717,16 @@ footer a{color:#8f97b3}
 
   // CLAW-SCRATCH WRITING
   var FE=/[A-Za-z0-9.,\/!?:\-]/,TYPE_MS=55,CLAW_MS=160;
-  function scratch(el){if(el.dataset.done||still)return;el.dataset.done=1;
+  function lightWrite(el){if(el.dataset.done)return 0;el.dataset.done=1;
+    if(still){el.classList.add('lit');return 0;}
+    var tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[],n,t=0;while((n=tw.nextNode()))nodes.push(n);
+    nodes.forEach(function(tn){var f=document.createDocumentFragment();
+      tn.nodeValue.split(/(\s+)/).forEach(function(w){if(!w)return;if(/^\s+$/.test(w)){f.appendChild(document.createTextNode(w));return;}
+        var sp=document.createElement('span'),d=Math.max(.16,w.length*.062);sp.className='w';sp.textContent=w;
+        sp.style.setProperty('--t',t.toFixed(2)+'s');sp.style.setProperty('--d',d.toFixed(2)+'s');t+=d+.07;f.appendChild(sp);});
+      tn.parentNode.replaceChild(f,tn);});
+    el.classList.add('writing','lit');return Math.round(t*1000);}
+  function scratch(el){if(el.hasAttribute('data-light'))return lightWrite(el);if(el.dataset.done||still)return;el.dataset.done=1;
     var html=el.innerHTML,text=el.textContent;el.setAttribute('aria-label',text);
     var tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[],n,cs=[];while((n=tw.nextNode()))nodes.push(n);
     nodes.forEach(function(tn){var f=document.createDocumentFragment(),run='';
@@ -766,14 +791,14 @@ footer a{color:#8f97b3}
   function strike(fast){if(window.__riftTriggerPulse)window.__riftTriggerPulse(fast);else window.__riftPending=fast?2:1;}
   function openGate(scroll){document.body.classList.remove('telling');remember();showSig();setTimeout(function(){strike(false);},scroll&&!still?700:250);
     var eyes=document.getElementById('vp-eyes');if(eyes)eyes.classList.remove('show','blink');
-    gate.querySelectorAll('[data-scratch]').forEach(function(el){if(!el.closest('.stream'))(io?io.observe(el):scratch(el));});
+    gate.querySelectorAll('[data-scratch],[data-light]').forEach(function(el){if(!el.closest('.stream')&&!el.closest('.msg'))(io?io.observe(el):scratch(el));});
     if(scroll)setTimeout(function(){gate.scrollIntoView({behavior:still?'auto':'smooth',block:'start'});},60);}
-  function showLine(el){el.classList.add('on');scratch(el);}
+  function showLine(el){el.classList.add('on');return scratch(el)||0;}
   function next(){clearTimeout(timer);
     var el=lines[idx];if(!el)return;
     if(el.hasAttribute('data-after-dice')&&!table.dataset.cast){cast.classList.add('on');return;}
-    showLine(el);idx++;
-    if(idx<lines.length)timer=setTimeout(next,still?300:Math.max(1900,el.textContent.length*TYPE_MS+CLAW_MS+800));
+    var dur=showLine(el);idx++;
+    if(idx<lines.length)timer=setTimeout(next,still?300:Math.max(1900,dur+1100));
     else{descend.classList.add('on');}}
   function throwDie(d,i){var cube=d.querySelector('.cube');d.classList.add('thrown');
     if(still||!cube.animate){d.classList.add('landed');return;}
@@ -792,42 +817,45 @@ footer a{color:#8f97b3}
     timer=setTimeout(next,still?200:3000);});
   descend.addEventListener('click',function(){openGate(true);});
   document.getElementById('skip').addEventListener('click',function(){showSig();
-    lines.forEach(function(l){l.classList.add('on');});table.classList.add('on');table.dataset.cast=1;
+    lines.forEach(function(l){l.classList.add('on','lit');l.dataset.done=1;});table.classList.add('on');table.dataset.cast=1;
     [].forEach.call(table.querySelectorAll('.die'),function(d){d.classList.add('thrown','landed');});
     cast.classList.remove('on');descend.classList.add('on');openGate(true);});
   var deepLink=location.hash&&location.hash!=='#twolegger';
   if(told||deepLink){
-    lines.forEach(function(l){l.classList.add('on');});table.classList.add('on');table.dataset.cast=1;
+    lines.forEach(function(l){l.classList.add('on','lit');l.dataset.done=1;});table.classList.add('on');table.dataset.cast=1;
     [].forEach.call(table.querySelectorAll('.die'),function(d){d.classList.add('thrown','landed');});
     descend.classList.add('on');document.body.classList.remove('telling');showSig();setTimeout(function(){strike(false);},600);
-    gate.querySelectorAll('[data-scratch]').forEach(function(el){if(!el.closest('.stream'))(io?io.observe(el):scratch(el));});
+    gate.querySelectorAll('[data-scratch],[data-light]').forEach(function(el){if(!el.closest('.stream')&&!el.closest('.msg'))(io?io.observe(el):scratch(el));});
     if(!deepLink)setTimeout(function(){gate.scrollIntoView({block:'start'});},50);}
   else{document.body.classList.add('telling');setTimeout(showSig,still?0:4600);setTimeout(next,still?400:7000);}
 
   try{console.log('%cHornblower Press · 41 Ink Street, Lower Commerce, Faelspire','font:italic 15px Georgia;color:#e5bd5c');
     console.log('%cSeek the Rhythm. Heed the Numbered Sigil. The mark in the dark is not decoration.','font:13px Georgia;color:#a3abc6');}catch(e){}
 
-  // THE CHOICE
-  var portal=document.getElementById('portal'),signoff=document.getElementById('signoff');
-  var names={one:'furbidden-voyd',two:'divergent-path',zero:'begin'};
-  function choose(id,scroll){
-    portal.classList.toggle('chosen',id!=='zero');portal.classList.toggle('newcomer',id==='zero');
-    portal.querySelectorAll('.choice').forEach(function(b){b.classList.toggle('picked',b.dataset.stream===id);});
+  // C.A.T. writes each back-page message in light, one line after another, when it comes into view.
+  (function(){var started=false;function go(){if(started)return;started=true;
+      document.querySelectorAll('.msg').forEach(function(m){var t=0;
+        m.querySelectorAll('[data-light]').forEach(function(p){setTimeout(function(){var d=lightWrite(p);},t);
+          t+=still?0:Math.max(700,p.textContent.length*62*0.92+500);});});}
+    if('IntersectionObserver' in window){var o=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting;})&&!document.body.classList.contains('telling')){go();o.disconnect();}},{rootMargin:'0px 0px -20% 0px'});o.observe(document.getElementById('portal'));}
+    else go();})();
+
+  // THE STEPS UNDER THE MESSAGE follow the Rift: whichever message it shows, that timestream's steps sit below it.
+  // "Begin at the beginning" (and the links inside each panel) choose a panel outright.
+  var portal=document.getElementById('portal'),names={one:'furbidden-voyd',two:'divergent-path',zero:'begin'},current=null,pinned=false;
+  function show(id,opts){opts=opts||{};if(id===current&&!opts.scroll)return;current=id;
     document.querySelectorAll('.stream').forEach(function(s){var on=s.id===id;s.classList.toggle('open',on);if(!on)s.classList.remove('shown');});
-    fireBeam(id);
-    if(window.__riftSet&&id!=='zero')window.__riftSet(id==='one'?97:3);
     var el=document.getElementById(id);
     requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('shown');scratchIn(el);});});
-    signoff.hidden=false;history.replaceState(null,'','#'+names[id]);
-    if(scroll)setTimeout(function(){beamWrap.scrollIntoView({behavior:still?'auto':'smooth',block:'start'});},still?0:360);}
-  function reset(){portal.classList.remove('chosen','newcomer');portal.querySelectorAll('.choice').forEach(function(b){b.classList.remove('picked');});
-    beamWrap.classList.remove('on');cancelAnimationFrame(bAnim);
-    document.querySelectorAll('.stream').forEach(function(s){s.classList.remove('open','shown');});signoff.hidden=true;
-    history.replaceState(null,'',location.pathname);gate.scrollIntoView({behavior:still?'auto':'smooth'});}
-  document.querySelectorAll('[data-stream]').forEach(function(b){b.addEventListener('click',function(){choose(b.dataset.stream,true);});});
+    history.replaceState(null,'','#'+names[id]);
+    if(opts.swing&&window.__riftSet&&id!=='zero')window.__riftSet(id==='one'?97:3);
+    if(opts.scroll){fireBeam(id);setTimeout(function(){(id==='zero'?el:portal).scrollIntoView({behavior:still?'auto':'smooth',block:'start'});},still?0:200);}}
+  window.__riftSide=function(side){if(!pinned)show(side);};
+  document.querySelectorAll('[data-stream]').forEach(function(b){b.addEventListener('click',function(){pinned=true;show(b.dataset.stream,{scroll:true});});});
   document.querySelectorAll('[data-switch]').forEach(function(b){b.addEventListener('click',function(){
-    if(b.dataset.switch==='back')return reset();choose(b.dataset.switch,true);});});
-  var first={'#furbidden-voyd':'one','#divergent-path':'two','#begin':'zero'}[location.hash];if(first)choose(first,false);
+    var id=b.dataset.switch==='back'?'one':b.dataset.switch;pinned=false;show(id,{scroll:true,swing:true});});});
+  var first={'#furbidden-voyd':'one','#divergent-path':'two','#begin':'zero'}[location.hash];
+  if(first){pinned=first==='zero';setTimeout(function(){show(first,{swing:true});},900);}
 
   // SIGNAL YOUR PRESENCE (Kit form 10021835)
   var KIT_FORM_ID='10021835';
@@ -998,7 +1026,7 @@ footer a{color:#8f97b3}
   // The Voyd hole: the fixed portal painted behind the page (its black core is 45.5% of the portal's width).
   function hole(){if(!portalEl)return {x:W/2,y:H*.42,r:Math.min(W,H)*.22};var r=portalEl.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height*.496,r:r.width*.2275};}
 
-  var t=0,last=0,heroClean=true,pulseClean=true,seamClean=true;
+  var t=0,last=0,heroClean=true,pulseClean=true,seamClean=true,b2Side=null;
   function draw(now){
     var dt=last?Math.min(.05,Math.max(.004,(now-last)/1000)):.016;last=now;t+=.028;
     if(pulseStart!==null&&!riftArmed&&now-pulseStart>550)riftArmed=true;
@@ -1011,6 +1039,8 @@ footer a{color:#8f97b3}
     if(navCta&&riftArmed){var b2=navCta.classList.contains('b2')?riftPct<53:riftPct<47;
       if(b2!==navCta.classList.contains('b2')){navCta.classList.toggle('b2',b2);navCta.textContent=b2?'Book Two':'Book One';
         navCta.href=b2?'https://www.amazon.com/dp/B0GDM8QB5H':'https://www.amazon.com/dp/B0G5Z7HNQK';navCta.setAttribute('data-cta',b2?'twolegger-nav-book2':'twolegger-nav-book1');}}
+    if(riftArmed&&window.__riftSide){var side=b2Side===null?(riftPct<50?'two':'one'):(b2Side?(riftPct<53?'two':'one'):(riftPct<47?'two':'one'));
+      if((side==='two')!==b2Side){b2Side=side==='two';window.__riftSide(side);}}
     var sx=riftPct/100*W;
     syncSplits(sx,t,energy);
     if(pulseStart!==null){
