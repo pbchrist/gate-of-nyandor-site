@@ -1933,6 +1933,7 @@ function mountToolDock() {
     <button type="button" class="tool-btn is-rift" data-tool="rift">${RIFT_SVG}<span>Voyd Rift</span><kbd data-mark="R"></kbd></button>
     <p class="tool-toast" id="tool-toast" aria-live="polite"></p>`;
   document.body.appendChild(dock);
+  dock.hidden = !state.entered;
   dock.addEventListener("click", (e) => {
     const b = e.target.closest("[data-tool]");
     if (b) useTool(b.dataset.tool);
