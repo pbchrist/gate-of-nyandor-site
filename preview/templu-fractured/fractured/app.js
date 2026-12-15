@@ -1,4 +1,4 @@
-import { CASE_COUNT, CLAIM_LABELS, CONTRADICTIONS, FLOORS, REDACTIONS } from "./data.js?v=8";
+import { CASE_COUNT, CLAIM_LABELS, CONTRADICTIONS, FLOORS, REDACTIONS } from "./data.js?v=9";
 import {
   isSoundOn,
   mountCandleFlame,
@@ -17,7 +17,7 @@ import {
   scratchHeading,
   setSound,
   startAtmosphere,
-} from "./fx.js?v=8";
+} from "./fx.js?v=9";
 
 const STORE_KEY = "templu-fractured-v5";
 // The author's tools (the Archivist's Keyring) show only with #draft or ?draft in the address.
