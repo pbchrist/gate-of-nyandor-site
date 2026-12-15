@@ -169,22 +169,41 @@ body:not(.telling) .vp-void{opacity:.48}
 [data-rift-split] > .rs-a{clip-path:var(--clip-a, inset(0 calc(100% - var(--stage-split,50%)) 0 0))}
 [data-rift-split] > .rs-b{clip-path:var(--clip-b, inset(0 0 0 var(--stage-split,50%)))}
 
-/* C.A.T.'s message to the reader, written in light (75% of the old type sizes) */
+/* C.A.T.'s message to the reader, written in light (a quarter smaller than the "My dear two-legger" size of 15 Dec) */
 .cave .line[data-light],.greet[data-light],.charge[data-light]{font-family:"Homemade Apple",var(--book);font-style:normal;font-weight:400;letter-spacing:.01em;
   color:#fff6e2;text-shadow:0 0 4px rgba(255,250,236,.95),0 0 12px rgba(255,226,160,.75),0 0 28px rgba(240,190,90,.5),0 0 60px rgba(229,189,92,.28)}
-.cave .line[data-light]{font-size:clamp(1.8rem,5.6vw,3.15rem);line-height:1.55;max-width:min(94vw,920px);margin-bottom:18px;transition:opacity .2s ease}
-.cave .line.big[data-light]{font-size:clamp(1.8rem,5.6vw,3.15rem);line-height:1.55;margin-bottom:18px;color:#fff2d2}
-.greet[data-light]{font-size:clamp(1.95rem,6vw,3.3rem);line-height:1.5;margin-bottom:10px}
+.cave .line[data-light]{font-size:clamp(1.35rem,4.2vw,2.36rem);line-height:1.55;max-width:min(94vw,920px);margin-bottom:18px;transition:opacity .2s ease}
+.cave .line.big[data-light]{font-size:clamp(1.35rem,4.2vw,2.36rem);line-height:1.55;margin-bottom:18px;color:#fff2d2}
+.greet[data-light]{font-size:clamp(1.46rem,4.5vw,2.48rem);line-height:1.5;margin-bottom:10px}
 .charge[data-light]{font-size:clamp(15px,2.1vw,18.75px);line-height:2;max-width:38ch}
 [data-light].lit{animation:supernal 5.5s ease-in-out infinite}
 @keyframes supernal{50%{text-shadow:0 0 5px rgba(255,252,240,1),0 0 16px rgba(255,230,170,.85),0 0 36px rgba(244,196,100,.6),0 0 74px rgba(229,189,92,.36)}}
-/* Each word is drawn left to right like a pen stroke; the fresh stroke burns white-hot, then settles to gold light */
+/* A comet sweeps each line in one pass; every word is revealed as the head crosses it, burns white-hot, then settles to gold light */
 [data-light] .w{display:inline-block;opacity:0;clip-path:inset(-80% 100% -80% -10%)}
 [data-light].writing .w{animation:lightpen var(--d,.4s) linear forwards,kindle 1.3s ease-out both;animation-delay:var(--t,0s),var(--t,0s)}
 [data-light].writing .w.done{animation:none;clip-path:none;opacity:1}
 @keyframes lightpen{0%{opacity:1;clip-path:inset(-80% 100% -80% -10%)}100%{opacity:1;clip-path:inset(-80% -10% -80% -10%)}}
 @keyframes kindle{0%{color:#fff;text-shadow:0 0 6px #fff,0 0 16px rgba(255,250,230,.95),0 0 34px rgba(255,226,160,.85),0 0 70px rgba(240,190,90,.6)}100%{color:#fff6e2;text-shadow:0 0 4px rgba(255,250,236,.95),0 0 12px rgba(255,226,160,.75),0 0 28px rgba(240,190,90,.5),0 0 60px rgba(229,189,92,.28)}}
 @media (prefers-reduced-motion:reduce){[data-light] .w{clip-path:none!important;animation:none!important;opacity:1!important}[data-light].lit{animation:none}}
+
+/* The flash at the end of the telling, where the comet comes to rest */
+#flash{position:fixed;inset:0;z-index:9;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),rgba(255,253,246,1) 0,rgba(255,242,206,.96) 9%,rgba(246,210,140,.55) 30%,rgba(255,236,200,.2) 72%)}
+
+/* Which one did you read: the two books, either side of the Rift */
+.choose{position:relative;z-index:2;margin:0 auto clamp(34px,6vw,60px);padding-top:clamp(10px,3vw,24px)}
+.which[data-light]{font-family:"Homemade Apple",var(--book);font-weight:400;font-size:clamp(1.35rem,4.2vw,2.36rem);line-height:1.55;margin:0 auto clamp(22px,4vw,36px);
+  color:#fff6e2;text-shadow:0 0 4px rgba(255,250,236,.95),0 0 12px rgba(255,226,160,.75),0 0 28px rgba(240,190,90,.5),0 0 60px rgba(229,189,92,.28)}
+.which[data-light]:not(.lit){visibility:hidden}
+.covers{display:grid;grid-template-columns:1fr 1fr;gap:clamp(44px,12vw,170px);max-width:660px;margin:0 auto}
+.cv{background:none;border:0;padding:0;cursor:pointer;color:inherit;text-align:center;font:inherit}
+.cv img{display:block;width:100%;max-width:240px;height:auto;margin:0 auto;border-radius:4px;box-shadow:0 18px 50px rgba(0,0,0,.75);transition:transform .35s ease,box-shadow .35s ease}
+.cv.one:hover img,.cv.one:focus-visible img{transform:translateY(-4px);box-shadow:0 18px 50px rgba(0,0,0,.75),0 0 40px rgba(84,158,255,.55)}
+.cv.two:hover img,.cv.two:focus-visible img{transform:translateY(-4px);box-shadow:0 18px 50px rgba(0,0,0,.75),0 0 40px rgba(242,132,86,.55)}
+.cv span{display:block;margin-top:14px;font:600 12px/1.6 var(--sans);letter-spacing:.26em;text-transform:uppercase}
+.cv.one span{color:#86beff} .cv.two span{color:#f49a72}
+.cv span b{display:block;font:italic 400 clamp(16px,2.2vw,19px)/1.35 var(--book);letter-spacing:0;text-transform:none;color:#efe8d6;margin-top:4px}
+@media (max-width:540px){.cv span{font-size:10.5px;letter-spacing:.2em}}
 
 .skip{display:block;margin:0 auto 22px;background:none;border:0;color:#8f97b3;font:600 13px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;cursor:pointer;padding:10px;z-index:3}
 .skip:hover{color:var(--gold-soft)}
@@ -221,7 +240,7 @@ body:not(.telling) .vp-void{opacity:.48}
 .descend b{font-size:20px;line-height:1;animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(4px)}}
 
-.gate{opacity:1;transition:opacity 1.2s ease;padding-top:20px}
+.gate{opacity:1;transition:opacity 1.2s ease;padding-top:20px;scroll-margin-top:56px}
 body.telling .gate{opacity:0;pointer-events:none;height:0;overflow:hidden}
 main{position:relative;z-index:1;max-width:1020px;margin:0 auto;padding:clamp(34px,7vw,70px) 16px 56px;text-align:center}
 
@@ -241,7 +260,7 @@ main{position:relative;z-index:1;max-width:1020px;margin:0 auto;padding:clamp(34
 .msg .mtag{font:600 12px/1.5 var(--sans);letter-spacing:.3em;text-transform:uppercase;margin:0 0 8px}
 .msg.one .mtag{color:#86beff} .msg.two .mtag{color:#f49a72}
 .msg .mhead{font:600 13px/1.6 var(--sans);letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin:0 0 clamp(18px,3vw,28px)}
-.msg [data-light]{font-family:"Homemade Apple",var(--book);font-weight:400;font-size:clamp(1.8rem,5.6vw,3.15rem);line-height:1.55;max-width:none;margin:0 auto 22px;
+.msg [data-light]{font-family:"Homemade Apple",var(--book);font-weight:400;font-size:clamp(1.35rem,4.2vw,2.36rem);line-height:1.55;max-width:none;margin:0 auto 22px;
   color:#fff6e2;text-shadow:0 0 4px rgba(255,250,236,.95),0 0 12px rgba(255,226,160,.75),0 0 28px rgba(240,190,90,.5),0 0 60px rgba(229,189,92,.28)}
 .msg [data-light]:not(.lit){visibility:hidden}
 .msg .mbye{margin-top:22px}
@@ -372,6 +391,7 @@ footer a{color:#8f97b3}
 <canvas id="rift-pulse-canvas" aria-hidden="true"></canvas>
 <canvas id="rift-seam-canvas" aria-hidden="true"></canvas>
 <canvas id="dust" aria-hidden="true"></canvas>
+<div id="flash" aria-hidden="true"></div>
 <div class="rift-reticle" id="rift-reticle" aria-hidden="true">
   <span class="rift-arrows arr-l"><span class="a3">‹</span><span class="a2">‹</span><span class="a1">‹</span></span>
   <span class="rift-orb"></span>
@@ -419,6 +439,14 @@ footer a{color:#8f97b3}
   </section>
 
   <div class="gate" id="gate">
+    <!-- After the telling: the Rift settles in the center, the two books sit either side of it, and C.A.T. asks which one. -->
+    <div class="choose" id="choose">
+      <p class="which" data-light>Which one did you read?</p>
+      <div class="covers">
+        <button class="cv one" type="button" data-pick="one"><img src="../assets/furbidden-voyd-720.webp" srcset="../assets/furbidden-voyd-360.webp 360w, ../assets/furbidden-voyd-720.webp 720w" sizes="(max-width:540px) 40vw, 240px" width="720" height="1152" alt="Cover of Book One, The Furbidden Voyd" /><span>Book One<b>The Furbidden Voyd</b></span></button>
+        <button class="cv two" type="button" data-pick="two"><img src="../assets/divergent-path-720.webp" srcset="../assets/divergent-path-360.webp 360w, ../assets/divergent-path-720.webp 720w" sizes="(max-width:540px) 40vw, 240px" width="720" height="1152" alt="Cover of Book Two, The Divergent Path" /><span>Book Two<b>The Divergent Path</b></span></button>
+      </div>
+    </div>
     <!-- C.A.T.'s message printed at the back of each book, right before the QR code. The Rift shows the reader the one
          from the timestream they walked: Book One to the left of the Rift, Book Two to the right. Text as printed, except
          the sequel lines, which the printed pages get wrong (canon/in-book-quotes.md). -->
@@ -722,14 +750,26 @@ footer a{color:#8f97b3}
   var FE=/[A-Za-z0-9.,\/!?:\-]/,TYPE_MS=55,CLAW_MS=160;
   function lightWrite(el){if(el.dataset.done)return 0;el.dataset.done=1;
     if(still){el.classList.add('lit');return 0;}
-    var tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[],n,t=0;while((n=tw.nextNode()))nodes.push(n);
+    var tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[],n,ws=[];while((n=tw.nextNode()))nodes.push(n);
     nodes.forEach(function(tn){var f=document.createDocumentFragment();
       tn.nodeValue.split(/(\s+)/).forEach(function(w){if(!w)return;if(/^\s+$/.test(w)){f.appendChild(document.createTextNode(w));return;}
-        var sp=document.createElement('span'),d=Math.max(.16,w.length*.062);sp.className='w';sp.textContent=w;
+        var sp=document.createElement('span');sp.className='w';sp.textContent=w;
         sp.addEventListener('animationend',function(ev){if(ev.animationName==='kindle')sp.classList.add('done');});
-        sp.style.setProperty('--t',t.toFixed(2)+'s');sp.style.setProperty('--d',d.toFixed(2)+'s');if(window.__stylus)window.__stylus(sp,t*1000,d*1000);t+=d+.07;f.appendChild(sp);});
+        ws.push(sp);f.appendChild(sp);});
       tn.parentNode.replaceChild(f,tn);});
-    el.classList.add('writing','lit');return Math.round(t*1000);}
+    el.classList.add('lit');
+    // One comet per printed line: it crosses the whole line in a single sweep and each word lights as the head passes it.
+    var rows=[],cur=null;
+    ws.forEach(function(sp){var r=sp.getBoundingClientRect();
+      if(!cur||Math.abs(r.top-cur.top)>r.height*.5){cur={top:r.top,left:r.left,right:r.right,ws:[]};rows.push(cur);}
+      cur.left=Math.min(cur.left,r.left);cur.right=Math.max(cur.right,r.right);cur.ws.push([sp,r]);});
+    var t=0;
+    rows.forEach(function(L){var wd=Math.max(1,L.right-L.left),dur=.24+wd/2400;
+      L.ws.forEach(function(q){var a=(q[1].left-L.left)/wd,b=(q[1].right-L.left)/wd;
+        q[0].style.setProperty('--t',(t+a*dur).toFixed(3)+'s');q[0].style.setProperty('--d',Math.max(.03,(b-a)*dur).toFixed(3)+'s');});
+      if(window.__comet)window.__comet(L.ws[0][0],L.ws[L.ws.length-1][0],t*1000,dur*1000);
+      t+=dur+.08;});
+    el.classList.add('writing');return Math.round(t*1000);}
   function scratch(el){if(el.hasAttribute('data-light'))return lightWrite(el);if(el.dataset.done||still)return;el.dataset.done=1;
     var html=el.innerHTML,text=el.textContent;el.setAttribute('aria-label',text);
     var tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[],n,cs=[];while((n=tw.nextNode()))nodes.push(n);
@@ -802,8 +842,17 @@ footer a{color:#8f97b3}
     var el=lines[idx];if(!el)return;
     if(el.hasAttribute('data-after-dice')&&!table.dataset.cast){cast.classList.add('on');return;}
     var dur=showLine(el);idx++;
-    if(idx<lines.length)timer=setTimeout(next,still?300:Math.max(1900,dur+1100));
-    else{descend.classList.add('on');}}
+    if(idx<lines.length)timer=setTimeout(next,still?300:Math.max(1100,dur+750));
+    else timer=setTimeout(reveal,still?0:dur+350);}
+  // The last comet comes to rest; a flash of light there, the Rift Bolt strikes on that spot, glides back to the center,
+  // and the page carries the reader down to the two books.
+  var revealed=false;
+  function reveal(){if(revealed)return;revealed=true;descend.classList.add('on');
+    var last=lines[lines.length-1],w=last.querySelectorAll('.w'),r=(w.length?w[w.length-1]:last).getBoundingClientRect(),fx=r.right,fy=r.top+r.height/2;
+    var fl=document.getElementById('flash');if(fl&&!still){fl.style.setProperty('--fx',fx+'px');fl.style.setProperty('--fy',fy+'px');if(fl.animate)fl.animate([{opacity:0},{opacity:1,offset:.08},{opacity:.85,offset:.22},{opacity:0}],{duration:1200,easing:'ease-out'});}
+    document.body.classList.remove('telling');remember();
+    if(window.__riftComet)window.__riftComet(fx/Math.max(1,innerWidth)*100);else strike(true);
+    setTimeout(function(){openGate(true);},still?0:2100);}
   function throwDie(d,i){var cube=d.querySelector('.cube');d.classList.add('thrown');
     if(still||!cube.animate){d.classList.add('landed');return;}
     var rx=(2+Math.floor(Math.random()*2))*360,ry=(1+Math.floor(Math.random()*2))*360*(Math.random()<.5?-1:1),rz=(Math.random()-.5)*60;
@@ -819,8 +868,8 @@ footer a{color:#8f97b3}
   cast.addEventListener('click',function(){cast.classList.remove('on');table.classList.add('on');table.dataset.cast=1;
     [].forEach.call(table.querySelectorAll('.die'),function(d,i){setTimeout(function(){throwDie(d,i);},still?0:i*180);});
     timer=setTimeout(next,still?200:3000);});
-  descend.addEventListener('click',function(){openGate(true);});
-  document.getElementById('skip').addEventListener('click',function(){showSig();
+  descend.addEventListener('click',function(){revealed=true;openGate(true);});
+  document.getElementById('skip').addEventListener('click',function(){revealed=true;clearTimeout(timer);showSig();
     lines.forEach(function(l){l.classList.add('on','lit');l.dataset.done=1;});table.classList.add('on');table.dataset.cast=1;
     [].forEach.call(table.querySelectorAll('.die'),function(d){d.classList.add('thrown','landed');});
     cast.classList.remove('on');descend.classList.add('on');openGate(true);});
@@ -838,9 +887,8 @@ footer a{color:#8f97b3}
 
   // C.A.T. writes each back-page message in light, one line after another, when it comes into view.
   (function(){var started=false;function go(){if(started)return;started=true;
-      document.querySelectorAll('.msg').forEach(function(m){var t=0;
-        m.querySelectorAll('[data-light]').forEach(function(p){setTimeout(function(){var d=lightWrite(p);},t);
-          t+=still?0:Math.max(700,p.textContent.length*62*0.92+500);});});}
+      document.querySelectorAll('.msg').forEach(function(m){var ps=[].slice.call(m.querySelectorAll('[data-light]'));
+        (function run(i){if(i>=ps.length)return;var d=lightWrite(ps[i]);setTimeout(function(){run(i+1);},still?0:d+380);})(0);});}
     if('IntersectionObserver' in window){var o=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting;})&&!document.body.classList.contains('telling')){go();o.disconnect();}},{rootMargin:'0px 0px -20% 0px'});o.observe(document.getElementById('portal'));}
     else go();})();
 
@@ -855,6 +903,7 @@ footer a{color:#8f97b3}
     if(opts.swing&&window.__riftSet&&id!=='zero')window.__riftSet(id==='one'?97:3);
     if(opts.scroll){fireBeam(id);setTimeout(function(){(id==='zero'?el:portal).scrollIntoView({behavior:still?'auto':'smooth',block:'start'});},still?0:200);}}
   window.__riftSide=function(side){if(!pinned)show(side);};
+  document.querySelectorAll('[data-pick]').forEach(function(b){b.addEventListener('click',function(){pinned=false;show(b.dataset.pick,{scroll:true,swing:true});});});
   document.querySelectorAll('[data-stream]').forEach(function(b){b.addEventListener('click',function(){pinned=true;show(b.dataset.stream,{scroll:true});});});
   document.querySelectorAll('[data-switch]').forEach(function(b){b.addEventListener('click',function(){
     var id=b.dataset.switch==='back'?'one':b.dataset.switch;pinned=false;show(id,{scroll:true,swing:true});});});
@@ -910,25 +959,34 @@ footer a{color:#8f97b3}
   var g=cv.getContext('2d'),P=[],E=[],W=0,H=0,dpr=1,running=false,last=0,MAX=innerWidth<761?520:1400;
   function fit(){dpr=Math.min(window.devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
   fit();addEventListener('resize',fit);
-  window.__stylus=function(el,delay,dur){setTimeout(function(){E.push({el:el,t0:performance.now(),dur:Math.max(120,dur),side:el.closest('.rs-a')?-1:el.closest('.rs-b')?1:0,acc:0});go();},delay);};
+  window.__comet=function(a,b,delay,dur){setTimeout(function(){E.push({a:a,b:b,t0:performance.now(),dur:Math.max(120,dur),side:a.closest('.rs-a')?-1:a.closest('.rs-b')?1:0,acc:0,hx:null});go();},delay);};
+  window.__stylus=function(el,delay,dur){window.__comet(el,el,delay,dur);};
   function go(){if(!running){running=true;last=performance.now();requestAnimationFrame(frame);}}
   function frame(now){var dt=Math.min(.05,(now-last)/1000);last=now;
-    for(var i=E.length-1;i>=0;i--){var e=E[i],u=(now-e.t0)/e.dur;if(u>1){E.splice(i,1);continue;}
-      var r=e.el.getBoundingClientRect();if(r.bottom<-20||r.top>H+20||!r.width)continue;
-      var x=r.left+r.width*u,rx=window.__riftX;
-      if(e.side&&rx!=null&&((e.side<0&&x>rx)||(e.side>0&&x<rx)))continue;
-      e.acc+=dt*(innerWidth<761?110:190);
-      while(e.acc>=1&&P.length<MAX){e.acc--;var y=r.top+r.height*(.3+Math.random()*.5),hot=Math.random()<.4;
-        P.push({x:x+(Math.random()-.5)*6,y:y,vx:(Math.random()-.5)*40,vy:-14-Math.random()*30,life:0,span:1.2+Math.random()*1.8,
-          r:hot?.9+Math.random()*1.4:1.2+Math.random()*2.4,hot:hot,tw:Math.random()*6.28});}}
     g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
+    var heads=[];
+    for(var i=E.length-1;i>=0;i--){var e=E[i],u=(now-e.t0)/e.dur;if(u>1.12){E.splice(i,1);continue;}
+      var ra=e.a.getBoundingClientRect(),rb=e.b===e.a?ra:e.b.getBoundingClientRect();if(ra.bottom<-20||ra.top>H+20||!ra.width)continue;
+      var L=ra.left,R=rb.right,uc=Math.min(1,u),x=L+(R-L)*uc,cy=ra.top+ra.height*.55,rx=window.__riftX;
+      if(e.side&&rx!=null&&((e.side<0&&x>rx)||(e.side>0&&x<rx)))continue;
+      heads.push({x:x,y:cy,h:ra.height,u:u,L:L});
+      if(u<=1){e.acc+=dt*(innerWidth<761?190:320);
+        while(e.acc>=1&&P.length<MAX){e.acc--;var y=ra.top+ra.height*(.3+Math.random()*.5);
+          P.push({x:x-Math.random()*10,y:y,vx:-30-Math.random()*60,vy:-12-Math.random()*28,life:0,span:1+Math.random()*1.6,
+            r:1+Math.random()*2.1,tw:Math.random()*6.28});}}}
     for(var j=P.length-1;j>=0;j--){var p=P[j];p.life+=dt;if(p.life>p.span){P.splice(j,1);continue;}
-      p.vy+=26*dt;p.vx*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt;
+      p.vy+=26*dt;p.vx*=.97;p.x+=p.vx*dt;p.y+=p.vy*dt;
       var k=p.life/p.span,a=(1-k)*(1-k)*(.7+.3*Math.sin(p.tw+p.life*14)),rr=p.r*(1-k*.4);
       var gr=g.createRadialGradient(p.x,p.y,0,p.x,p.y,rr*4);
-      gr.addColorStop(0,p.hot?'rgba(255,255,248,'+a+')':'rgba(255,236,190,'+a+')');
-      gr.addColorStop(.35,'rgba(244,200,110,'+(a*.55)+')');gr.addColorStop(1,'rgba(229,189,92,0)');
+      gr.addColorStop(0,'rgba(255,240,204,'+a+')');gr.addColorStop(.35,'rgba(244,206,130,'+(a*.55)+')');gr.addColorStop(1,'rgba(229,189,92,0)');
       g.fillStyle=gr;g.fillRect(p.x-rr*4,p.y-rr*4,rr*8,rr*8);}
+    // the comet itself: a bright head with a tail of light streaming back over the words it has just written
+    heads.forEach(function(c){var fade=c.u>1?Math.max(0,1-(c.u-1)/.12):1,hr=Math.max(10,c.h*.42),tl=Math.min(c.x-c.L+hr,Math.max(90,c.h*4.2));
+      if(tl>2){var tg=g.createLinearGradient(c.x-tl,0,c.x,0);tg.addColorStop(0,'rgba(244,206,130,0)');tg.addColorStop(1,'rgba(255,240,204,'+(.55*fade)+')');
+        g.fillStyle=tg;g.beginPath();g.moveTo(c.x-tl,c.y);g.quadraticCurveTo(c.x-tl*.4,c.y-hr*.34,c.x,c.y-hr*.42);g.lineTo(c.x,c.y+hr*.42);g.quadraticCurveTo(c.x-tl*.4,c.y+hr*.34,c.x-tl,c.y);g.fill();}
+      var hg=g.createRadialGradient(c.x,c.y,0,c.x,c.y,hr*1.6);
+      hg.addColorStop(0,'rgba(255,248,230,'+fade+')');hg.addColorStop(.22,'rgba(255,240,204,'+(.85*fade)+')');hg.addColorStop(.55,'rgba(244,206,130,'+(.3*fade)+')');hg.addColorStop(1,'rgba(229,189,92,0)');
+      g.fillStyle=hg;g.fillRect(c.x-hr*1.6,c.y-hr*1.6,hr*3.2,hr*3.2);});
     g.globalCompositeOperation='source-over';
     if(P.length||E.length)requestAnimationFrame(frame);else{running=false;g.clearRect(0,0,W,H);}}
 })();
@@ -979,15 +1037,15 @@ footer a{color:#8f97b3}
   var splits=[].slice.call(document.querySelectorAll('[data-rift-split]'));
   var stage=document.getElementById('portal'),portalEl=document.getElementById('vp-portal');
   var reticleEl=document.getElementById('rift-reticle'),navCta=document.querySelector('.vp-nav .vp-cta');
-  var riftPct=50,targetRiftPct=50,reticleY=null,targetReticleY=null,riftArmed=false,hasSwept=false,energy=.24,pulseStart=null,pulseFast=false;
+  var autoGlide=false,riftPct=50,targetRiftPct=50,reticleY=null,targetReticleY=null,riftArmed=false,hasSwept=false,energy=.24,pulseStart=null,pulseFast=false;
 
   addEventListener('pointermove',function(e){if(e.pointerType==='touch')return;
-    targetReticleY=Math.max(96,Math.min(innerHeight-64,e.clientY));if(!riftArmed)return;
+    targetReticleY=Math.max(96,Math.min(innerHeight-64,e.clientY));if(!riftArmed||autoGlide)return;
     var pct=Math.max(3,Math.min(97,e.clientX/Math.max(1,innerWidth)*100)),d=Math.abs(pct-targetRiftPct);
     targetRiftPct=pct;if(d>.35)energy=Math.min(1.35,energy+d*.025);},{passive:true});
   var tTrack=false,tx0=0,ty0=0,tAxis=null;
   addEventListener('touchstart',function(e){if(!e.touches||!e.touches.length)return;tTrack=true;tx0=e.touches[0].clientX;ty0=e.touches[0].clientY;tAxis=null;},{passive:true});
-  addEventListener('touchmove',function(e){if(!riftArmed||!tTrack||!e.touches||!e.touches.length)return;
+  addEventListener('touchmove',function(e){if(!riftArmed||autoGlide||!tTrack||!e.touches||!e.touches.length)return;
     var tx=e.touches[0].clientX,ty=e.touches[0].clientY,adx=Math.abs(tx-tx0),ady=Math.abs(ty-ty0);
     if(tAxis===null&&(adx>12||ady>12)){if(ady>=adx*.75)tAxis='y';else if(adx>ady*1.65)tAxis='x';}
     if(tAxis!=='x')return;
@@ -1003,6 +1061,9 @@ footer a{color:#8f97b3}
     pulseFast=!!fast||reduce;pulseStart=performance.now()-(pulseFast?2000:0);energy=pulseFast?.4:1.4;
     if(backdrop)backdrop.classList.add('on');};
   if(window.__riftPending)window.__riftTriggerPulse(window.__riftPending===2);
+  // The end of the telling: the Rift Bolt strikes where the comet came to rest, then glides back to the center.
+  window.__riftComet=function(pct){if(pulseStart!==null)return;autoGlide=true;riftPct=targetRiftPct=Math.max(4,Math.min(96,pct));
+    window.__riftTriggerPulse(true);energy=1.4;setTimeout(function(){targetRiftPct=50;energy=Math.max(energy,1.1);},reduce?0:600);};
 
   function riftWobble(y,t,en){return Math.sin(y*.032+t*2)*(2.8+en*3.6)+Math.cos(y*.083-t*1.4)*(1.7+en*1.2)+Math.sin(y*.17+t*3.1)*.9;}
   function syncSplits(vx,t,en){var vh=innerHeight;
@@ -1067,9 +1128,10 @@ footer a{color:#8f97b3}
     var dt=last?Math.min(.05,Math.max(.004,(now-last)/1000)):.016;last=now;t+=.028;
     if(pulseStart!==null&&!riftArmed&&now-pulseStart>550)riftArmed=true;
     var dest=riftArmed?targetRiftPct:50,diff=dest-riftPct;
-    riftPct+=diff*(reduce?1:1-Math.exp(-11*dt));if(Math.abs(diff)<.02)riftPct=dest;
+    riftPct+=diff*(reduce?1:1-Math.exp(-(autoGlide?2.4:11)*dt));if(Math.abs(diff)<.02)riftPct=dest;
+    if(autoGlide&&targetRiftPct===50&&Math.abs(diff)<.3)autoGlide=false;
     energy=Math.max(.22,energy*.945);
-    if(riftArmed&&!hasSwept&&Math.abs(riftPct-50)>8){hasSwept=true;reticleEl.classList.add('swept');}
+    if(riftArmed&&!autoGlide&&!hasSwept&&Math.abs(riftPct-50)>8){hasSwept=true;reticleEl.classList.add('swept');}
     root.style.setProperty('--rift',riftPct.toFixed(2)+'%');
     // The top-bar buy button names the book the Rift has opened: Rift to the right shows Book One, to the left Book Two.
     if(navCta&&riftArmed){var b2=navCta.classList.contains('b2')?riftPct<53:riftPct<47;
