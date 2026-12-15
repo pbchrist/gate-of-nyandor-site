@@ -683,7 +683,7 @@ html.cat-text .vp-copy,html.cat-text .vp-books{animation:catIn 1.6s ease both}
 /* Dec 7: each timestream runs on into its own sequel. Covers are cropped from Patrick's wraps; nothing drawn. */
 .lanes{overflow-x:clip;padding-block:clamp(56px,8vw,104px) clamp(30px,5vw,64px)}
 .lanes{position:relative}
-.lanes .beams{position:absolute;left:0;top:-40px;width:100%;height:calc(100% + 40px);z-index:0;pointer-events:none}
+.lanes .beams{position:absolute;left:0;top:-120px;width:100%;height:calc(100% + 120px);z-index:0;pointer-events:none}
 .lanes .inner{position:relative;z-index:1}
 .lanes header[hidden]{display:none}
 .lanes header:not([hidden])+.lanes-grid{margin-top:clamp(240px,21.5vw,300px)}
@@ -1260,7 +1260,8 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){wi
    into water, then releases with an elastic bloop and propagating ripples along the white light helix. */
 (function(){var sec=document.getElementById('next');if(!sec)return;var cv=sec.querySelector('canvas.beams');if(!cv||!cv.getContext)return;
 var ctx=cv.getContext('2d'),reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-var UP=40,DS=5,dpr=1,W=0,H=0,beams=[],running=false,last=0,t0=performance.now();
+var zc=cv.cloneNode(false),zx=zc.getContext('2d');zc.style.zIndex='2';sec.appendChild(zc); // sparks sit on top of the sequel tile
+var UP=120,DS=5,dpr=1,W=0,H=0,beams=[],running=false,last=0,t0=performance.now();
 var ptr={x:-9999,y:-9999,vx:0,vy:0,active:false,lastT:0};
 function sprite(rgb,n,mid){var c=document.createElement('canvas');c.width=c.height=n;var g=c.getContext('2d'),r=n/2,gr=g.createRadialGradient(r,r,0,r,r,r);
   gr.addColorStop(0,'rgba('+rgb+',1)');gr.addColorStop(mid||.3,'rgba('+rgb+',.45)');gr.addColorStop(1,'rgba('+rgb+',0)');g.fillStyle=gr;g.fillRect(0,0,n,n);return c;}
@@ -1284,21 +1285,23 @@ function onPtrMove(e){
 addEventListener('pointermove',onPtrMove,{passive:true});
 addEventListener('pointerleave',function(){ptr.active=false;ptr.vx=0;ptr.vy=0;});
 function measure(){var sr=sec.getBoundingClientRect();if(!sr.width)return;W=sr.width;H=sr.height+UP;dpr=Math.min(window.devicePixelRatio||1,2);
-  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  cv.width=zc.width=Math.round(W*dpr);cv.height=zc.height=Math.round(H*dpr);
   var st=document.getElementById('next-stage');if(!st){beams=[];return;}
   var stR=st.getBoundingClientRect(),y1=Math.max(120,stR.top-sr.top+UP);
   var mid=stR.left+stR.width/2-sr.left;
+  // The strands start on the bottom edge of the Book One / Book Two tile above, with no gap.
+  var up=document.getElementById('split-stage'),y0=up?up.getBoundingClientRect().bottom-sr.top+UP:UP;
   // Twin glowing white DNA-helix timestream strands braid cleanly twice down from #split onto the overlaid sequel showcase!
   var A=Math.min(250,Math.max(66,W*(W<761?0.27:0.21)));
   beams=[];
   [-1,1].forEach(function(d){
-    var x0=mid+d*A*0.8,lead=22,zy=UP+lead,ze=Math.max(zy+90,y1-lead),len=ze-zy;
+    var x0=mid+d*A*0.8,lead=22,zy=y0+lead,ze=Math.max(zy+90,y1-lead),len=ze-zy;
     var P=path(function(y){
       if(y<=zy||y>=ze)return x0;
       // One full turn: the strands cross exactly twice and end as far apart as they start.
       return mid+d*A*0.8*Math.cos(2*Math.PI*(y-zy)/len);
-    },UP,y1);
-    var b={P:P,sh:0,p:[],disp:new Float32Array(P.n),vel:new Float32Array(P.n),rx:new Float32Array(P.n),ry:new Float32Array(P.n),glint:0,gx:0,gy:0},N=Math.max(200,Math.min(1100,Math.round(P.L*(W<761?.6:1.15))));
+    },y0,y1);
+    var b={P:P,sh:0,p:[],disp:new Float32Array(P.n),vel:new Float32Array(P.n),rx:new Float32Array(P.n),ry:new Float32Array(P.n),glint:0,gx:0,gy:0},N=Math.max(200,Math.min(1100,Math.round(P.L*(W<761?.6:1.15))));N=Math.round(N*.75);
     for(var k=0;k<N;k++)b.p.push({f:Math.random(),o:(Math.random()+Math.random()+Math.random()-1.5)/1.5,v:.04+Math.random()*.1,w:.8+Math.random()*1.6,ph:Math.random()*6.28,z:2.8+Math.random()*3.8,g:Math.random()<.35});
     b.sh=reduce?P.L:headIndex(P,targetY())*DS;beams.push(b);});
   draw(reduce?2.4:(performance.now()-t0)/1000,0.016);}
@@ -1341,7 +1344,23 @@ function stepWave(b,dt){
   }
   ptr.vx*=0.84;ptr.vy*=0.84;
 }
-function draw(t,dt){var sc=W<761?.55:1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';ctx.lineCap='butt';ctx.lineJoin='round';var hy=targetY();
+function jag(x,y,ang,len,wob){var a=[[x,y]],n=6,i,o;for(i=1;i<=n;i++){o=i<n?(Math.random()-.5)*wob:0;
+  a.push([x+Math.cos(ang)*len*i/n-Math.sin(ang)*o,y+Math.sin(ang)*len*i/n+Math.cos(ang)*o]);}return a;}
+/* Flickering arcs that run from the strand's end into the sequel tile, so it looks like it is powering it. */
+function zap(b,t,x,y,sc){
+  if(!b.z||t>b.z.until){var a=[],k,ang;
+    for(k=0;k<6;k++){ang=k<2?(k?Math.PI:0)+(Math.random()-.5)*.12:Math.random()*Math.PI;
+      var q=jag(x,y,ang,(k<2?60+Math.random()*75:24+Math.random()*46)*sc,(k<2?12:20)*sc);a.push(q);
+      if(Math.random()<.5)a.push(jag(q[3][0],q[3][1],ang+(Math.random()-.5)*2,(14+Math.random()*22)*sc,10*sc));}
+    b.z={a:a,until:t+.05+Math.random()*.07,p:Math.random()<.18?.2:.65+Math.random()*.35};}
+  var z=b.z,w=170*sc,g=zx.createLinearGradient(x-w,0,x+w,0);
+  g.addColorStop(0,'rgba(255,196,110,0)');g.addColorStop(.5,'rgba(255,244,220,1)');g.addColorStop(1,'rgba(255,196,110,0)');
+  zx.globalAlpha=.9*z.p;zx.fillStyle=g;zx.fillRect(x-w,y-1.5,w*2,3);
+  zx.globalAlpha=.8*z.p;zx.drawImage(SG,x-85*sc,y-85*sc,170*sc,170*sc);
+  z.a.forEach(function(q){zx.beginPath();zx.moveTo(q[0][0],q[0][1]);for(var i=1;i<q.length;i++)zx.lineTo(q[i][0],q[i][1]);
+    zx.strokeStyle='rgb(150,190,255)';zx.lineWidth=5*sc;zx.globalAlpha=.35*z.p;zx.stroke();
+    zx.strokeStyle='rgb(255,255,255)';zx.lineWidth=1.5;zx.globalAlpha=z.p;zx.stroke();});}
+function draw(t,dt){var sc=W<761?.55:1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);zx.setTransform(dpr,0,0,dpr,0,0);zx.clearRect(0,0,W,H);zx.globalCompositeOperation='lighter';zx.lineJoin='round';ctx.globalCompositeOperation='lighter';ctx.lineCap='butt';ctx.lineJoin='round';var hy=targetY();
   beams.forEach(function(b){var P=b.P,L=P.L,tgt=reduce?L:headIndex(P,hy)*DS;b.sh+=(tgt-b.sh)*Math.min(1,dt*10);if(Math.abs(tgt-b.sh)<.4)b.sh=tgt;var sh=b.sh,ih=Math.round(sh/DS);
     stepWave(b,dt);
     if(ih<2)return;
@@ -1361,7 +1380,8 @@ function draw(t,dt){var sc=W<761?.55:1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.cle
     [0,ih].forEach(function(e){var hx=rx[e],hyy=ry[e];ctx.save();ctx.translate(hx,hyy);ctx.scale(sc,sc);ctx.translate(-hx,-hyy);
       ctx.globalAlpha=.95*pu;ctx.drawImage(SG,hx-64,hyy-64,128,128);ctx.globalAlpha=1;ctx.drawImage(SW,hx-14,hyy-14,28,28);
       ctx.lineWidth=1.6;ctx.strokeStyle='rgb(255,236,196)';ctx.globalAlpha=.6*pu;ctx.beginPath();ctx.arc(hx,hyy,19,0,6.2832);ctx.stroke();
-      ctx.lineWidth=1;ctx.globalAlpha=.22*pu;ctx.beginPath();ctx.arc(hx,hyy,30+(landed?4*Math.sin(t*2.4):0),0,6.2832);ctx.stroke();ctx.restore();});});
+      ctx.lineWidth=1;ctx.globalAlpha=.22*pu;ctx.beginPath();ctx.arc(hx,hyy,30+(landed?4*Math.sin(t*2.4):0),0,6.2832);ctx.stroke();ctx.restore();});
+    if(landed&&!reduce)zap(b,t,rx[ih],ry[ih],sc);});
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
 function loop(now){if(!running)return;var dt=Math.min(.05,(now-last)/1000);last=now;draw((now-t0)/1000,dt);requestAnimationFrame(loop);}
 function go(){if(running||reduce)return;running=true;last=performance.now();requestAnimationFrame(loop);}
