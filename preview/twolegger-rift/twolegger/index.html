@@ -140,6 +140,7 @@ body:not(.telling) .vp-void{opacity:.48}
       rgba(102,36,34,.56) min(100%,calc(var(--rift,50%) + 5%)),rgba(68,20,46,.62) 100%)}
 #rift-hero-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 #rift-pulse-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+#dust{position:fixed;inset:0;width:100%;height:100%;z-index:8;pointer-events:none}
 #rift-seam-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
 .rift-reticle{position:fixed;left:50%;top:64%;z-index:7;display:flex;align-items:center;gap:10px;transform:translate(-50%,-50%) scale(.72);opacity:0;pointer-events:none;
   transition:opacity .45s ease,transform .5s cubic-bezier(.2,.8,.2,1);will-change:left,top,opacity,transform}
@@ -171,17 +172,18 @@ body:not(.telling) .vp-void{opacity:.48}
 /* C.A.T.'s message to the reader, written in light (75% of the old type sizes) */
 .cave .line[data-light],.greet[data-light],.charge[data-light]{font-family:"Homemade Apple",var(--book);font-style:normal;font-weight:400;letter-spacing:.01em;
   color:#fff6e2;text-shadow:0 0 4px rgba(255,250,236,.95),0 0 12px rgba(255,226,160,.75),0 0 28px rgba(240,190,90,.5),0 0 60px rgba(229,189,92,.28)}
-.cave .line[data-light]{font-size:clamp(16px,2.25vw,20.25px);line-height:2;max-width:36ch;transition:opacity .2s ease}
+.cave .line[data-light]{font-size:clamp(1.8rem,5.6vw,3.15rem);line-height:1.55;max-width:min(94vw,920px);margin-bottom:18px;transition:opacity .2s ease}
 .cave .line.big[data-light]{font-size:clamp(1.8rem,5.6vw,3.15rem);line-height:1.55;margin-bottom:18px;color:#fff2d2}
 .greet[data-light]{font-size:clamp(1.95rem,6vw,3.3rem);line-height:1.5;margin-bottom:10px}
 .charge[data-light]{font-size:clamp(15px,2.1vw,18.75px);line-height:2;max-width:38ch}
 [data-light].lit{animation:supernal 5.5s ease-in-out infinite}
 @keyframes supernal{50%{text-shadow:0 0 5px rgba(255,252,240,1),0 0 16px rgba(255,230,170,.85),0 0 36px rgba(244,196,100,.6),0 0 74px rgba(229,189,92,.36)}}
 /* Each word is drawn left to right like a pen stroke; the fresh stroke burns white-hot, then settles to gold light */
-[data-light] .w{display:inline-block;opacity:0;clip-path:inset(-40% 100% -40% -10%)}
+[data-light] .w{display:inline-block;opacity:0;clip-path:inset(-80% 100% -80% -10%)}
 [data-light].writing .w{animation:lightpen var(--d,.4s) linear forwards,kindle 1.3s ease-out both;animation-delay:var(--t,0s),var(--t,0s)}
-@keyframes lightpen{0%{opacity:1;clip-path:inset(-40% 100% -40% -10%)}100%{opacity:1;clip-path:inset(-40% -10% -40% -10%)}}
-@keyframes kindle{0%{filter:brightness(2.6) saturate(.4)}100%{filter:none}}
+[data-light].writing .w.done{animation:none;clip-path:none;opacity:1}
+@keyframes lightpen{0%{opacity:1;clip-path:inset(-80% 100% -80% -10%)}100%{opacity:1;clip-path:inset(-80% -10% -80% -10%)}}
+@keyframes kindle{0%{color:#fff;text-shadow:0 0 6px #fff,0 0 16px rgba(255,250,230,.95),0 0 34px rgba(255,226,160,.85),0 0 70px rgba(240,190,90,.6)}100%{color:#fff6e2;text-shadow:0 0 4px rgba(255,250,236,.95),0 0 12px rgba(255,226,160,.75),0 0 28px rgba(240,190,90,.5),0 0 60px rgba(229,189,92,.28)}}
 @media (prefers-reduced-motion:reduce){[data-light] .w{clip-path:none!important;animation:none!important;opacity:1!important}[data-light].lit{animation:none}}
 
 .skip{display:block;margin:0 auto 22px;background:none;border:0;color:#8f97b3;font:600 13px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;cursor:pointer;padding:10px;z-index:3}
@@ -231,7 +233,7 @@ main{position:relative;z-index:1;max-width:1020px;margin:0 auto;padding:clamp(34
 .ask{font-style:italic;color:var(--muted);font-size:clamp(19px,2.6vw,23px);margin:0 0 clamp(26px,4vw,40px)}
 
 /* C.A.T.'s two back-page messages share one stage; the Rift shows the one for the timestream the reader walked. */
-.msgs{position:relative;z-index:2;max-width:760px;margin:0 auto;display:grid;grid-template-columns:1fr;
+.msgs{position:relative;z-index:2;max-width:1000px;margin:0 auto;display:grid;grid-template-columns:1fr;
   border-top:1px solid rgba(229,189,92,.22);border-bottom:1px solid rgba(229,189,92,.22);border-radius:10px;overflow:hidden}
 .msg{grid-area:1/1;position:relative;text-align:center;padding:clamp(34px,5vw,60px) clamp(22px,5vw,64px) clamp(30px,4vw,48px)}
 .msg.one{background:radial-gradient(ellipse 72% 60% at 50% 30%,rgba(38,108,236,.26),transparent 70%),linear-gradient(180deg,rgba(8,20,56,.82),rgba(5,11,30,.9))}
@@ -239,11 +241,11 @@ main{position:relative;z-index:1;max-width:1020px;margin:0 auto;padding:clamp(34
 .msg .mtag{font:600 12px/1.5 var(--sans);letter-spacing:.3em;text-transform:uppercase;margin:0 0 8px}
 .msg.one .mtag{color:#86beff} .msg.two .mtag{color:#f49a72}
 .msg .mhead{font:600 13px/1.6 var(--sans);letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin:0 0 clamp(18px,3vw,28px)}
-.msg [data-light]{font-family:"Homemade Apple",var(--book);font-weight:400;font-size:clamp(15px,2.1vw,18.75px);line-height:2.05;max-width:40ch;margin:0 auto 14px;
+.msg [data-light]{font-family:"Homemade Apple",var(--book);font-weight:400;font-size:clamp(1.8rem,5.6vw,3.15rem);line-height:1.55;max-width:none;margin:0 auto 22px;
   color:#fff6e2;text-shadow:0 0 4px rgba(255,250,236,.95),0 0 12px rgba(255,226,160,.75),0 0 28px rgba(240,190,90,.5),0 0 60px rgba(229,189,92,.28)}
 .msg [data-light]:not(.lit){visibility:hidden}
 .msg .mbye{margin-top:22px}
-.msg .msig{font-size:clamp(17px,2.4vw,22px);margin-top:4px}
+.msg .msig{margin-top:4px}
 @media (max-width:540px){.msg .mtag,.msg .mhead{font-size:11px;letter-spacing:.24em}}
 .third{margin:clamp(24px,4vw,36px) auto 0;max-width:34ch}
 .third button{background:none;border:0;cursor:pointer;color:var(--muted);font:italic clamp(20px,2.6vw,23px)/1.4 var(--book);padding:6px 10px}
@@ -369,6 +371,7 @@ footer a{color:#8f97b3}
 </div>
 <canvas id="rift-pulse-canvas" aria-hidden="true"></canvas>
 <canvas id="rift-seam-canvas" aria-hidden="true"></canvas>
+<canvas id="dust" aria-hidden="true"></canvas>
 <div class="rift-reticle" id="rift-reticle" aria-hidden="true">
   <span class="rift-arrows arr-l"><span class="a3">‹</span><span class="a2">‹</span><span class="a1">‹</span></span>
   <span class="rift-orb"></span>
@@ -723,7 +726,8 @@ footer a{color:#8f97b3}
     nodes.forEach(function(tn){var f=document.createDocumentFragment();
       tn.nodeValue.split(/(\s+)/).forEach(function(w){if(!w)return;if(/^\s+$/.test(w)){f.appendChild(document.createTextNode(w));return;}
         var sp=document.createElement('span'),d=Math.max(.16,w.length*.062);sp.className='w';sp.textContent=w;
-        sp.style.setProperty('--t',t.toFixed(2)+'s');sp.style.setProperty('--d',d.toFixed(2)+'s');t+=d+.07;f.appendChild(sp);});
+        sp.addEventListener('animationend',function(ev){if(ev.animationName==='kindle')sp.classList.add('done');});
+        sp.style.setProperty('--t',t.toFixed(2)+'s');sp.style.setProperty('--d',d.toFixed(2)+'s');if(window.__stylus)window.__stylus(sp,t*1000,d*1000);t+=d+.07;f.appendChild(sp);});
       tn.parentNode.replaceChild(f,tn);});
     el.classList.add('writing','lit');return Math.round(t*1000);}
   function scratch(el){if(el.hasAttribute('data-light'))return lightWrite(el);if(el.dataset.done||still)return;el.dataset.done=1;
@@ -898,6 +902,38 @@ footer a{color:#8f97b3}
 })();
 </script>
 <script>
+/* THE INVISIBLE STYLUS: as each word of C.A.T.'s message is drawn, the pen's tip sheds luminous dust that drifts and fades.
+   In the split message, dust only falls on the side of the Rift where that message is showing. */
+(function(){
+  var cv=document.getElementById('dust');if(!cv||!cv.getContext)return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var g=cv.getContext('2d'),P=[],E=[],W=0,H=0,dpr=1,running=false,last=0,MAX=innerWidth<761?520:1400;
+  function fit(){dpr=Math.min(window.devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+  fit();addEventListener('resize',fit);
+  window.__stylus=function(el,delay,dur){setTimeout(function(){E.push({el:el,t0:performance.now(),dur:Math.max(120,dur),side:el.closest('.rs-a')?-1:el.closest('.rs-b')?1:0,acc:0});go();},delay);};
+  function go(){if(!running){running=true;last=performance.now();requestAnimationFrame(frame);}}
+  function frame(now){var dt=Math.min(.05,(now-last)/1000);last=now;
+    for(var i=E.length-1;i>=0;i--){var e=E[i],u=(now-e.t0)/e.dur;if(u>1){E.splice(i,1);continue;}
+      var r=e.el.getBoundingClientRect();if(r.bottom<-20||r.top>H+20||!r.width)continue;
+      var x=r.left+r.width*u,rx=window.__riftX;
+      if(e.side&&rx!=null&&((e.side<0&&x>rx)||(e.side>0&&x<rx)))continue;
+      e.acc+=dt*(innerWidth<761?110:190);
+      while(e.acc>=1&&P.length<MAX){e.acc--;var y=r.top+r.height*(.3+Math.random()*.5),hot=Math.random()<.4;
+        P.push({x:x+(Math.random()-.5)*6,y:y,vx:(Math.random()-.5)*40,vy:-14-Math.random()*30,life:0,span:1.2+Math.random()*1.8,
+          r:hot?.9+Math.random()*1.4:1.2+Math.random()*2.4,hot:hot,tw:Math.random()*6.28});}}
+    g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
+    for(var j=P.length-1;j>=0;j--){var p=P[j];p.life+=dt;if(p.life>p.span){P.splice(j,1);continue;}
+      p.vy+=26*dt;p.vx*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt;
+      var k=p.life/p.span,a=(1-k)*(1-k)*(.7+.3*Math.sin(p.tw+p.life*14)),rr=p.r*(1-k*.4);
+      var gr=g.createRadialGradient(p.x,p.y,0,p.x,p.y,rr*4);
+      gr.addColorStop(0,p.hot?'rgba(255,255,248,'+a+')':'rgba(255,236,190,'+a+')');
+      gr.addColorStop(.35,'rgba(244,200,110,'+(a*.55)+')');gr.addColorStop(1,'rgba(229,189,92,0)');
+      g.fillStyle=gr;g.fillRect(p.x-rr*4,p.y-rr*4,rr*8,rr*8);}
+    g.globalCompositeOperation='source-over';
+    if(P.length||E.length)requestAnimationFrame(frame);else{running=false;g.clearRect(0,0,W,H);}}
+})();
+</script>
+<script>
 /* C.A.T.'S FORGED-GOLD TITLE: the homepage's molten-gold settle and slow banner breeze, on "The Creator of All Tales". */
 (function(){
   var h=document.getElementById('cat-title');if(!h)return;
@@ -1041,7 +1077,7 @@ footer a{color:#8f97b3}
         navCta.href=b2?'https://www.amazon.com/dp/B0GDM8QB5H':'https://www.amazon.com/dp/B0G5Z7HNQK';navCta.setAttribute('data-cta',b2?'twolegger-nav-book2':'twolegger-nav-book1');}}
     if(riftArmed&&window.__riftSide){var side=b2Side===null?(riftPct<50?'two':'one'):(b2Side?(riftPct<53?'two':'one'):(riftPct<47?'two':'one'));
       if((side==='two')!==b2Side){b2Side=side==='two';window.__riftSide(side);}}
-    var sx=riftPct/100*W;
+    var sx=riftPct/100*W;window.__riftX=pulseStart!==null?sx:null;
     syncSplits(sx,t,energy);
     if(pulseStart!==null){
       var el=Math.max(0,(now-pulseStart)/1000),extend=pulseFast?1:1-Math.pow(1-Math.min(1,el/.52),3);
