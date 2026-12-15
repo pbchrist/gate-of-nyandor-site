@@ -926,6 +926,10 @@ html.cat-text .vp-copy,html.cat-text .vp-books{animation:catIn 1.6s ease both}
   text-transform:uppercase;
 }
 .sheet-side-rail{display:none}
+.ch-pick{display:flex;justify-content:center;gap:10px;margin:0 auto 18px;position:relative;z-index:21}
+.ch-pick button{font:600 11.5px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;padding:11px 16px;border-radius:999px;border:1px solid rgba(229,189,92,.36);background:rgba(5,9,24,.78);color:var(--gold-soft);cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.ch-pick button[data-pick="2"].on{background:#d98b5f;border-color:#d98b5f;color:#1a0d08}
+.ch-pick button[data-pick="1"].on{background:var(--gold);border-color:var(--gold);color:var(--night)}
 
 /* EXACT pixel parity on "She is about to..." (left-aligned inside a centered equal-width box so "She is about to" NEVER shifts 1px!) */
 .after-line-rift{width:min(100%,39ch);margin:0 auto 20px;text-align:left}
@@ -1387,6 +1391,10 @@ if('IntersectionObserver' in window&&!reduce){new IntersectionObserver(function(
         <p class="ch-sub rs-b" aria-hidden="true">See if you can stop.</p>
       </div>
       <p class="scrollhint-top">Scroll inside the page to keep reading. Sweep across to cross between both openings.</p>
+      <div class="ch-pick" id="ch-pick" role="group" aria-label="Choose which opening to read">
+        <button type="button" class="on" data-pick="1">Read Book One</button>
+        <button type="button" data-pick="2">Read Book Two</button>
+      </div>
       <a class="sheet-bypass" href="#cast-anchor">Skip chapter ↓</a>
     </header>
     <div class="sheets-wrap">
@@ -3609,6 +3617,36 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
     });
     btn.addEventListener('pointerleave', function() { hoverBias = null; });
   });
+
+  // READING MODE for the Chapter I parchment: while the cursor rests on the sheet the Rift parks just outside it,
+  // so one whole opening is readable (never half and half). The two buttons above the sheet choose which opening.
+  (function(){
+    var sheetEl = document.getElementById('chapter-sheet'), pick = document.getElementById('ch-pick');
+    if (!sheetEl || !pick) return;
+    var chPick = 1, overSheet = false;
+    function park() {
+      var r = sheetEl.getBoundingClientRect(), W = Math.max(1, window.innerWidth);
+      // Book One (rs-a) shows left of the seam, Book Two (rs-b) right of it
+      var x = chPick === 1 ? r.right + 26 : r.left - 26;
+      return Math.max(3, Math.min(97, (x / W) * 100));
+    }
+    function apply() {
+      if (overSheet) hoverBias = park();
+    }
+    function setPick(n, fromTouch) {
+      chPick = n;
+      [].forEach.call(pick.querySelectorAll('button'), function(b){ b.classList.toggle('on', Number(b.getAttribute('data-pick')) === n); });
+      if (fromTouch) { targetRiftPct = park(); energy = Math.min(1.35, energy + 0.5); }
+      else { hoverBias = park(); energy = Math.min(1.35, energy + 0.5); }
+    }
+    [].forEach.call(pick.querySelectorAll('button'), function(b){
+      b.addEventListener('click', function(e){ setPick(Number(b.getAttribute('data-pick')), e.pointerType === 'touch' || e.detail === 0 && !matchMedia('(hover:hover)').matches); });
+    });
+    sheetEl.addEventListener('pointerenter', function(e){ if (e.pointerType === 'touch') return; overSheet = true; hoverBias = park(); });
+    sheetEl.addEventListener('pointerleave', function(){ overSheet = false; hoverBias = null; });
+    pick.addEventListener('pointerleave', function(){ if (!overSheet) hoverBias = null; });
+    addEventListener('resize', apply, { passive: true });
+  })();
 
   // Public trigger fired at the exact scroll beat where the two spiraling books converge at the Voyd Portal!
   window.__riftTriggerPulse = function(fast) {
