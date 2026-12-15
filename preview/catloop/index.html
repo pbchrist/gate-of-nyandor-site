@@ -1291,11 +1291,11 @@ function measure(){var sr=sec.getBoundingClientRect();if(!sr.width)return;W=sr.w
     var x0=mid+d*A*0.72,lead=18,zy=lead,ze=Math.max(zy+90,y1-36),len=ze-zy;
     var P=path(function(y){
       if(y<=zy)return x0;
-      if(y>=ze)return mid+d*A*0.42;
+      if(y>=ze)return mid-d*A*0.42;
       var u=(y-zy)/len;
       // Two crisp DNA double-helix crossings tapering gracefully onto the overlaid stage!
-      var env=0.72+0.28*Math.sin(Math.PI*u)-0.30*u;
-      return mid+d*A*env*Math.cos(2.5*Math.PI*u);
+      var env=0.72+0.28*Math.pow(Math.sin(Math.PI*u),2)-0.30*u*u*(3-2*u);
+      return mid+d*A*env*Math.cos(3*Math.PI*u);
     },0,y1);
     var b={P:P,sh:0,p:[],disp:new Float32Array(P.n),vel:new Float32Array(P.n),rx:new Float32Array(P.n),ry:new Float32Array(P.n),glint:0,gx:0,gy:0},N=Math.max(90,Math.min(360,Math.round(P.L*.45)));
     for(var k=0;k<N;k++)b.p.push({f:Math.random(),o:(Math.random()+Math.random()+Math.random()-1.5)/1.5,v:.04+Math.random()*.1,w:.8+Math.random()*1.6,ph:Math.random()*6.28,z:1.8+Math.random()*3.8,g:Math.random()<.35});
