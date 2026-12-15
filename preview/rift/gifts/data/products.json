@@ -647,25 +647,6 @@
       "verified": true
     },
     {
-      "id": "dnd-players-handbook-2024",
-      "title": "Dungeons & Dragons 2024 Player's Handbook",
-      "blurb": "The core rulebook for the revised 2024 edition of Dungeons & Dragons, covering character creation and the rules every player uses.",
-      "asin": "0786969512",
-      "url": "https://www.amazon.com/dp/0786969512",
-      "image": "https://m.media-amazon.com/images/I/71uMMLxNz2L._AC_SL1500_.jpg",
-      "category": "books",
-      "priceBand": "under50",
-      "recipients": [
-        "adult",
-        "teen",
-        "superfan"
-      ],
-      "featured": false,
-      "authorFeatured": false,
-      "source": "Live Amazon product page opened 2026-12-04 (title, image and availability confirmed).",
-      "verified": true
-    },
-    {
       "id": "dnd-dungeon-masters-guide-2024",
       "title": "Dungeons & Dragons 2024 Dungeon Master's Guide",
       "blurb": "The 2024 core rulebook for the person running the game: building adventures, running sessions, and handing out treasure.",
