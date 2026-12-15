@@ -3429,40 +3429,26 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
   var pulseFast = false;
   var reticleEl = document.getElementById('rift-reticle');
 
-  // FIRST SCREEN: the Rift strikes as soon as the title is up, sweeps itself once each way, and keeps
+  // When the books collide and the lightning strikes, the Rift sweeps itself once each way, then keeps
   // its arrows until the visitor has really moved it.
-  var userMoved = false, userTravel = 0, lastUserX = null, demoStart = null, earlyStrike = false;
+  var userMoved = false, userTravel = 0, lastUserX = null, demoStart = null, demoTimer = 0;
   function noteUser(x) {
     if (lastUserX !== null && riftArmed && !userMoved) {
       userTravel += Math.abs(x - lastUserX) / Math.max(1, window.innerWidth);
-      if (demoStart !== null && userTravel > 0.08) { demoStart = null; userTravel = 0; } // grabbed mid-sweep
-      else if (demoStart === null && userTravel > 0.4) {
+      if (demoStart !== null) {
+        if (userTravel > 0.2) { demoStart = null; userTravel = 0; } // they took hold of it
+      } else if (userTravel > 0.4) {
         userMoved = true;
         if (reticleEl) reticleEl.classList.add('swept');
       }
     }
     lastUserX = x;
   }
-  function demoPct(e) { // 0..1 -> 50, left, right, 50
-    var k = [[0, 50], [0.3, 14], [0.74, 86], [1, 50]], i = 1;
+  function demoPct(e) { // 0..1 -> centre, left edge, right edge, centre
+    var k = [[0, 50], [0.3, 10], [0.74, 90], [1, 50]], i = 1;
     while (i < 3 && e > k[i][0]) i++;
     var u = Math.max(0, Math.min(1, (e - k[i - 1][0]) / (k[i][0] - k[i - 1][0])));
     return k[i - 1][1] + (k[i][1] - k[i - 1][1]) * u * u * (3 - 2 * u);
-  }
-  if (!reduce) {
-    var strikeWait = setInterval(function() {
-      if (!window.__catRevealedAt) return;
-      clearInterval(strikeWait);
-      setTimeout(function() {
-        if (pulseStart !== null || (window.scrollY || pageYOffset) > 40) return;
-        earlyStrike = true; // set first, so "Scroll down" stays readable
-        window.__riftTriggerPulse(false);
-        setTimeout(function() {
-          if ((window.scrollY || pageYOffset) > window.innerHeight * 0.4) return;
-          userTravel = 0; demoStart = performance.now();
-        }, 900);
-      }, 700);
-    }, 100);
   }
 
   // Gently dim the Rift line while exploring the Faelspire map with the brass magnifying glass
@@ -3486,7 +3472,7 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
   addEventListener('pointermove', function(e) {
     if (e.pointerType === 'touch') return;
     targetReticleY = Math.max(96, Math.min(window.innerHeight - 64, e.clientY));
-    if (!riftArmed) return;
+    if (!riftArmed) { lastUserX = e.clientX; return; }
     noteUser(e.clientX);
     if (demoStart !== null) return;
     if (hoverBias !== null) return;
@@ -3877,14 +3863,7 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
 
   // Public trigger fired at the exact scroll beat where the two spiraling books converge at the Voyd Portal!
   window.__riftTriggerPulse = function(fast) {
-    if (pulseStart !== null) {
-      // The strike already happened on the first screen: still crack the lightning when the books collide.
-      if (earlyStrike && !fast && (window.scrollY || pageYOffset) > 40) {
-        earlyStrike = false; demoStart = null; pulseStart = performance.now(); energy = 1.85;
-        if (cueSplit) cueSplit.classList.add('is-split');
-      }
-      return;
-    }
+    if (pulseStart !== null) return;
     pulseStart = performance.now();
     pulseFast = !!fast || reduce;
     window.__riftPulseActive = true;
@@ -3892,8 +3871,9 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
     targetRiftPct = 50;
     energy = pulseFast ? 0.5 : 1.85;
     if (backdrop) backdrop.classList.add('on');
-    if (cueSplit && !earlyStrike) cueSplit.classList.add('is-split');
+    if (cueSplit) cueSplit.classList.add('is-split');
     if (pulseFast) { riftArmed = true; window.__riftArmed = true; }
+    else demoTimer = setTimeout(function() { userTravel = 0; demoStart = performance.now(); }, 1100); // let the lightning land first
   };
   if (window.__riftPendingPulse) {
     window.__riftTriggerPulse(window.__riftPendingPulse === 'fast');
@@ -4182,8 +4162,8 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
     }
 
     if (demoStart !== null) {
-      var demoE = (now - demoStart) / 2600;
-      if (demoE >= 1 || (window.scrollY || pageYOffset) > window.innerHeight * 0.6) { demoStart = null; userTravel = 0; targetRiftPct = 50; }
+      var demoE = (now - demoStart) / 2800;
+      if (demoE >= 1) { demoStart = null; userTravel = 0; targetRiftPct = 50; }
       else { targetRiftPct = demoPct(demoE); energy = Math.max(energy, 0.9); }
     }
 
@@ -4244,17 +4224,13 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
       if (reticleEl) {
         var defaultY = Math.min(H - 110, Math.max(H * 0.58, originY + Math.min(rHole * 0.92, 165)));
         var wantY = (hasSwept && targetReticleY !== null) ? targetReticleY : defaultY;
-        // On the first screen the orb and arrows sit just above the title, inside the big portal.
-        var titleEl = document.getElementById('vp-series');
-        var onFirst = !userMoved && sy < H * 0.4 && !!titleEl;
-        if (onFirst) { wantY = defaultY = titleEl.getBoundingClientRect().top - 30; }
         if (reticleY === null) reticleY = defaultY;
         reticleY += (wantY - reticleY) * (reduce ? 1 : 0.14);
         var retX = riftArmed ? sx : originX;
         var retInsideMap = mr && retX >= mr.left - 24 && retX <= mr.right + 24 && reticleY >= mr.top - 24 && reticleY <= mr.bottom + 24;
         var retBelowMap = mapBottom < H + 20 && reticleY >= mapBottom - 16;
         var retInsideRead = arRect && retX >= arRect.left - 16 && retX <= arRect.right + 16 && reticleY >= arRect.top - 16 && reticleY <= arRect.bottom + 16;
-        var retInsidePortal = !onFirst && heroHoleAlpha > 0.15 && Math.hypot(retX - originX, reticleY - originY) < rHole * 0.94;
+        var retInsidePortal = userMoved && heroHoleAlpha > 0.15 && Math.hypot(retX - originX, reticleY - originY) < rHole * 0.94;
         var retVis = 1 - belowMapBlend;
         var hideRet = !!(overAtlas || retInsideMap || retBelowMap || retInsideRead || retInsidePortal);
         reticleEl.classList.toggle('hide-map', hideRet);
