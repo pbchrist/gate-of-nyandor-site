@@ -1975,3 +1975,37 @@ body:has(.tool-dock:not([hidden])) .chamber { padding-bottom: 5.5rem; }
 /* Beats the anomaly's breathing animation: it stays invisible until the candle warms it. */
 .map-pin.is-locus.is-heat-hidden:not(.is-warmed) { animation: none; opacity: 0; pointer-events: none; }
 .map-pin.is-locus.is-heat-hidden.is-warmed { opacity: 1; pointer-events: auto; }
+
+/* ========================================================= HOW TO PLAY */
+.gate-how {
+  max-width: 34rem;
+  margin: 0.7rem auto 0;
+  color: var(--gold-soft);
+  font-size: 1rem;
+  line-height: 1.45;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+.gate-how strong { color: #fff3d6; font-weight: 600; }
+.help-modal { z-index: 60; }
+.help-card { width: min(100%, 40rem); max-height: calc(100vh - 2.4rem); overflow-y: auto; }
+.help-steps { margin: 0 0 1rem; padding-left: 1.3rem; display: grid; gap: 0.62rem; color: var(--text); font-size: 0.98rem; line-height: 1.45; }
+.help-steps li::marker { color: var(--gold); font-family: var(--caps); }
+.help-steps strong { font: 400 1rem/1.3 var(--caps); letter-spacing: 0.03em; color: var(--gold-soft); }
+.help-steps kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 0.3em;
+  border: 1px solid rgba(229, 189, 100, 0.55);
+  border-radius: 3px;
+  font: 600 0.8rem/1.4 var(--caps);
+  color: var(--gold);
+  text-align: center;
+}
+.help-extras { margin: 0 0 1.1rem; color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
+.help-extras strong { color: var(--gold-soft); font-weight: 400; }
+.help-foot { text-align: center; }
+@media (max-width: 600px) {
+  .help-card { padding: 1.2rem 1.05rem 1.1rem; }
+  .help-steps { font-size: 0.94rem; }
+}
+.help-steps kbd[data-mark]::after { content: attr(data-mark); }

@@ -7,10 +7,10 @@
 <meta name="description" content="Aard Voreath Templu — The Fractured Archive. Official Guild history, forbidden contraband, and diverging timestreams of The Gate of Nyandor.">
 <title>Aard Voreath Templu · The Fractured Archive</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./styles.css?v=9">
+<link rel="stylesheet" href="./styles.css?v=10">
 <meta name="robots" content="noindex,nofollow">
 <style>
-.testcopy-ribbon { position: fixed; left: 0; right: 0; top: 0; z-index: 60; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: center;
+.testcopy-ribbon { position: relative; z-index: 60; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: center;
   padding: .25rem .6rem; font: .8rem/1.3 Cinzel, Palatino, serif; letter-spacing: .04em; color: #1c1208; background: #e7c27a; }
 .testcopy-ribbon button { min-height: 30px; padding: .1rem .6rem; font: inherit; color: #f4ead8; background: #2a1844; border: 1px solid #1c1208; border-radius: 4px; cursor: pointer; }
 </style>
@@ -30,6 +30,7 @@
     <p class="eyebrow">Seat of the Magical Guild of Voreath</p>
     <h1 class="gate-title" data-scratch>Aard Voreath Templu</h1>
     <p class="gate-sub">One official history. Infinite forbidden timestreams.</p>
+    <p class="gate-how">A mystery in the Guild’s archive. Catch its records contradicting each other and descend. <strong>Click the glowing door to begin.</strong></p>
   </header>
 
   <button type="button" id="enter-door" class="door-hotspot" aria-label="Enter the Aard Voreath Templu">
@@ -68,6 +69,27 @@
   </div>
 </section>
 
+<!-- How to Play: shown on first entry, reopened from the topbar -->
+<div id="help-modal" class="modal help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+  <div class="modal-card help-card">
+    <p class="eyebrow">Before you read</p>
+    <h2 id="help-title" class="guardian-ask">How to Play the Archive</h2>
+    <p class="guardian-sub">The Guild keeps one official history. Its own archive disagrees with it. Your job is to catch the records contradicting each other, prove it, and go deeper.</p>
+    <ol class="help-steps">
+      <li><strong>Pin, then link.</strong> Underlined lines are evidence. Click one to pin it, then click the line that contradicts it. A true pair proves a case. A wrong pair raises the Guild Watch, and three wrong pairs bring the archivist’s lantern with a hint.</li>
+      <li><strong>The Candle</strong> <kbd data-mark="C"></kbd>. The Guild inked over what it didn’t want read. Light the candle and sweep it across the page to raise the hidden heat-ink. On a phone, tap or drag your finger. Lit lines can be pinned like any other.</li>
+      <li><strong>The Voyd Rift</strong> <kbd data-mark="R"></kbd>. Deeper down, some records differ between the two books. The rift tears the page between them. Where it refuses to open, the record is the same in both, and that is a clue too.</li>
+      <li><strong>Redactions.</strong> Black bars hide words. Click one and type what belongs there. The clues are in the archive around it.</li>
+      <li><strong>Descend.</strong> Prove a floor’s cases and the stair opens at the bottom of the page. The floor map shows where you are.</li>
+      <li><strong>The seal.</strong> Below the upper floors, the archive holds spoilers. Its seal opens only for readers who can answer questions from the book. Haven’t read them? The upper floors are yours, spoiler-free.</li>
+    </ol>
+    <p class="help-extras">Along the top: <strong>First Era Key</strong> for the old script, <strong>Guild Index &amp; Ties</strong> for every name in the archive, and <strong>Doorway</strong> to step back outside. Reopen this card any time with <strong>How to Play</strong>.</p>
+    <div class="help-foot">
+      <button type="button" id="help-begin" class="gold-btn">Begin</button>
+    </div>
+  </div>
+</div>
+
 <!-- Transition Veil (exterior entry) -->
 <div id="veil" class="veil" hidden aria-hidden="true"></div>
 
@@ -101,6 +123,9 @@
       <span class="crumb-name" id="crumb-name">Floor One · Public Reading Room</span>
     </div>
     <div class="topbar-right">
+      <button type="button" id="btn-help" class="pill-btn" title="How to play">
+        <span class="pill-icon" aria-hidden="true">?</span> How to Play
+      </button>
       <button type="button" id="btn-cipher" class="pill-btn" title="P'taxx's First Era script crib">
         <span class="pill-icon" aria-hidden="true">✦</span> First Era Key
       </button>
@@ -239,6 +264,6 @@
 <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
 
 <script type="module" src="./keeper-local.js"></script>
-<script type="module" src="./app.js?v=9"></script>
+<script type="module" src="./app.js?v=10"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-import { CASE_COUNT, CLAIM_LABELS, CONTRADICTIONS, FLOORS, REDACTIONS } from "./data.js?v=9";
+import { CASE_COUNT, CLAIM_LABELS, CONTRADICTIONS, FLOORS, REDACTIONS } from "./data.js?v=10";
 import {
   isSoundOn,
   mountCandleFlame,
@@ -17,7 +17,7 @@ import {
   scratchHeading,
   setSound,
   startAtmosphere,
-} from "./fx.js?v=9";
+} from "./fx.js?v=10";
 
 const STORE_KEY = "templu-fractured-v5";
 // The author's tools (the Archivist's Keyring) show only with #draft or ?draft in the address.
@@ -28,6 +28,7 @@ const $ = (id) => document.getElementById(id);
 
 const DEFAULT_STATE = {
   entered: false,
+  briefed: false,
   side: null,
   floor: "f1",
   unlocked: ["f1"],
@@ -260,6 +261,17 @@ function enterInterior(instant = false) {
       }, 420);
     }, 120);
   }, 540);
+}
+
+function openHelp() {
+  $("help-modal").hidden = false;
+  $("help-begin")?.focus();
+}
+
+function closeHelp() {
+  $("help-modal").hidden = true;
+  state.briefed = true;
+  saveState();
 }
 
 function returnToDoor() {
@@ -1745,6 +1757,12 @@ function bindEvents() {
     saveState();
     $("guardian-modal").hidden = true;
     enterInterior(false);
+    if (!state.briefed) setTimeout(openHelp, 900);
+  });
+  $("btn-help")?.addEventListener("click", openHelp);
+  $("help-begin")?.addEventListener("click", closeHelp);
+  $("help-modal")?.addEventListener("click", (e) => {
+    if (e.target === e.currentTarget) closeHelp();
   });
 
   $("btn-door")?.addEventListener("click", returnToDoor);
@@ -1866,6 +1884,7 @@ function bindEvents() {
       closeKeyring();
       $("guardian-modal").hidden = true;
       $("seal-modal").hidden = true;
+      if (!$("help-modal").hidden) closeHelp();
     }
   });
 
@@ -1939,7 +1958,7 @@ function mountToolDock() {
     if (b) useTool(b.dataset.tool);
   });
   document.addEventListener("keydown", (e) => {
-    if (!state.entered || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!state.entered || e.metaKey || e.ctrlKey || e.altKey || !$("help-modal").hidden) return;
     if (e.target.closest("input, textarea, select, [contenteditable]")) return;
     const k = e.key.toLowerCase();
     if (k === "c") useTool("candle");
