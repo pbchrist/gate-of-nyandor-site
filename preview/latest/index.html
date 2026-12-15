@@ -3921,7 +3921,7 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
 
     root.style.setProperty('--rift', riftPct.toFixed(2) + '%');
     // The top-bar buy button follows the Rift Bolt: left of centre is Book One, right is Book Two.
-    if (navCta && riftArmed) {
+    if (navCta && riftArmed && window.matchMedia('(max-width:760px)').matches) {
       var wantB2 = navCta.classList.contains('b2') ? riftPct > 47 : riftPct > 53;
       if (wantB2 !== navCta.classList.contains('b2')) {
         navCta.classList.toggle('b2', wantB2);
