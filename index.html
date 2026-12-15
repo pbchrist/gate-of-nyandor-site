@@ -374,7 +374,7 @@ footer .press{font:italic 17px/1.5 var(--book);margin:0 0 6px}
 .vp-nav .vp-brand{font:italic 400 17px/1 var(--book);letter-spacing:0;text-transform:none;color:var(--gold-soft);padding:9px 14px 10px}
 .vp-nav .vp-cta{background:var(--gold);color:var(--night);margin-left:4px}
 .vp-nav .vp-cta:hover{background:var(--gold-soft);color:var(--night)}
-.vp-run{position:relative;height:330svh}
+.vp-run{position:relative;height:175svh}
 .vp-stage{position:sticky;top:0;z-index:2;height:100svh;min-height:560px;overflow:hidden;overflow:clip visible}
 /* The Voyd layer sits behind every band (z 0, under .band's z 1), so after the hero it is the page's background. */
 .vp-void{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;will-change:opacity;
@@ -466,7 +466,7 @@ footer .press{font:italic 17px/1.5 var(--book);margin:0 0 6px}
 .vp-down{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);color:var(--muted);text-decoration:none;font:400 20px/1 var(--sans);opacity:0;transition:opacity 1s ease 3.4s;animation:vpbob 2.4s ease-in-out infinite}
 .vp.on .vp-down{opacity:.7}
 @keyframes vpbob{50%{translate:0 6px}}
-/* Pinned bottom Scroll Down cue with flanking flashing triangles; once the lightning splits the page, one side turns into First Era script! */
+/* Pinned bottom Scroll Down cue: bigger, clearer, with flanking flashing triangles and exact horizontal parity when First Era splits it! */
 .vp-cue-dock{
   position:absolute;
   left:0;
@@ -483,47 +483,99 @@ footer .press{font:italic 17px/1.5 var(--book);margin:0 0 6px}
   grid-template-columns:1fr;
   align-items:center;
   justify-items:center;
-  padding:4px 18px;
+  padding:6px 24px;
 }
 .vp-cue{
   grid-area:1/1;
   margin:0;
-  display:inline-flex;
+  display:grid;
+  grid-template-columns:22px 1fr 22px;
   align-items:center;
+  justify-items:center;
   gap:14px;
-  font:italic 400 clamp(22px,2.3vw,28px)/1.2 var(--book);
+  min-width:250px;
+  font:italic 500 clamp(25px,2.8vw,34px)/1.18 var(--book);
   letter-spacing:.06em;
-  color:var(--gold-soft);
-  text-shadow:0 0 22px rgba(229,189,92,.38),0 2px 14px #000;
+  color:#f9e6b4;
+  text-shadow:0 0 28px rgba(229,189,92,.52),0 3px 16px #000;
   visibility:hidden;
   white-space:nowrap;
 }
 .vp-cue.go{visibility:visible}
-.vp-cue.breathe{animation:vpcue 2.6s ease-in-out infinite}
+.vp-cue.breathe{animation:vpcue 2.3s ease-in-out infinite}
 .vp-cue .tri{
   display:inline-flex;
   align-items:center;
-  gap:4px;
+  justify-content:center;
   font-style:normal;
-  font-size:.66em;
+  font-size:.76em;
   color:var(--gold);
-  animation:vptri 1.15s ease-in-out infinite;
+  filter:drop-shadow(0 0 8px rgba(229,189,92,.75));
+  animation:vptri 1.05s ease-in-out infinite;
 }
-.vp-cue .tri-r{animation-delay:.32s}
+.vp-cue .tri-r{animation-delay:.28s}
 .vp-cue-fe{
-  color:#f5a078;
-  text-shadow:0 0 24px rgba(242,132,86,.5),0 2px 14px #000;
+  color:#f7a780;
+  text-shadow:0 0 26px rgba(242,132,86,.58),0 3px 16px #000;
 }
 .vp-cue-fe .fe-word{
   font-family:"Nyandor First Era",var(--book);
   font-style:normal;
+  font-weight:400;
   letter-spacing:.08em;
 }
 .vp-cue-split:not(.is-split) > .rs-a{clip-path:none!important}
 .vp-cue-split:not(.is-split) > .rs-b{opacity:0!important;visibility:hidden!important;pointer-events:none}
 .vp-cue-split.is-split > .rs-b{opacity:1;visibility:visible}
-@keyframes vpcue{50%{opacity:.68;translate:0 3px}}
-@keyframes vptri{0%,100%{opacity:.28;transform:translateY(-1px)}50%{opacity:1;transform:translateY(3px)}}
+@keyframes vpcue{50%{opacity:.72;translate:0 4px}}
+@keyframes vptri{0%,100%{opacity:.32;transform:translateY(-2px)}50%{opacity:1;transform:translateY(4px)}}
+
+/* TEMPLU-STYLE BLACK VOYD RETICLE DOT ON THE RIFT + 3-STEP GRADATED COBALT / COPPER ARROWS */
+.rift-reticle{
+  position:fixed;
+  left:50%;
+  top:64%;
+  z-index:7;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  transform:translate(-50%,-50%) scale(.72);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .45s ease,transform .5s cubic-bezier(.2,.8,.2,1);
+  will-change:left,top,opacity,transform;
+}
+.rift-reticle.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.rift-reticle.hide-map{opacity:0!important;transition:opacity .12s ease!important}
+.rift-orb{
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  background:radial-gradient(circle,#010104 48%,#161229 80%,#f6e0aa 100%);
+  border:1.6px solid rgba(243,220,160,.92);
+  box-shadow:0 0 18px 2px rgba(229,189,92,.58),0 0 32px 6px rgba(0,0,0,.95),inset 0 0 6px #000;
+  flex:none;
+}
+.rift-arrows{
+  display:flex;
+  align-items:center;
+  gap:3px;
+  font:700 18px/1 var(--sans);
+  transition:opacity .55s ease,transform .55s ease;
+}
+.rift-reticle.swept .rift-arrows{opacity:0;transform:scale(.85)}
+.rift-arrows span{display:inline-block;animation:raPulse 1.5s ease-in-out infinite}
+/* 3 gradated Cobalt-Blue arrows pointing left (Furbidden Voyd side) */
+.rift-arrows.arr-l .a3{color:#3572e8;opacity:.45;animation-delay:.32s}
+.rift-arrows.arr-l .a2{color:#66a8ff;opacity:.75;animation-delay:.16s}
+.rift-arrows.arr-l .a1{color:#b6daff;opacity:1;text-shadow:0 0 10px rgba(102,168,255,.85);animation-delay:0s}
+/* 3 gradated Rose-Copper arrows pointing right (Divergent Path side) */
+.rift-arrows.arr-r .a1{color:#ffd2bc;opacity:1;text-shadow:0 0 10px rgba(242,132,86,.85);animation-delay:0s}
+.rift-arrows.arr-r .a2{color:#f28658;opacity:.75;animation-delay:.16s}
+.rift-arrows.arr-r .a3{color:#c44e3a;opacity:.45;animation-delay:.32s}
+@keyframes raPulse{0%,100%{transform:translateX(0)}50%{transform:translateX(var(--dx,3px))}}
+.rift-arrows.arr-l span{--dx:-3px}
+.rift-arrows.arr-r span{--dx:3px}
 .vp-body{max-width:40ch;margin:clamp(12px,2svh,20px) auto 0;font:400 clamp(19px,1.9vw,23px)/1.45 var(--book);color:#e9e3d4;text-wrap:pretty;
   text-shadow:0 2px 18px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.9);opacity:0;transform:translateY(10px);transition:opacity 1s ease 2.1s,transform 1s cubic-bezier(.2,.8,.2,1) 2.1s}
 .vp.on .vp-body{opacity:1;transform:none}
@@ -581,11 +633,12 @@ html.cat-text .vp-copy,html.cat-text .vp-books{animation:catIn 1.6s ease both}
 @media (max-width:760px){
   .vp-nav a{padding:10px 10px;letter-spacing:.14em;font-size:10.5px}
   .vp-nav .vp-brand{font-size:15px;padding:8px 10px 9px}
-  .vp-portal{width:128vw;top:35%}
-  .vp h1.vp-series{font-size:clamp(1.95rem,8.6vw,2.95rem);max-width:none}
+  .vp-run{height:160svh}
+  .vp-portal{width:128vw;top:33%}
+  .vp h1.vp-series{font-size:clamp(2.45rem,11.2vw,3.45rem);max-width:none;line-height:1.04}
   .vp-tagline{font-size:clamp(1.2rem,4.9vw,1.65rem);letter-spacing:.1em}
   .vp-body{font-size:18px;max-width:30ch}
-  .vp-copy{bottom:clamp(74px,12svh,110px)}
+  .vp-copy{bottom:clamp(80px,12.5svh,116px)}
   .vp .vp-btns .btn{flex:1 1 140px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -687,119 +740,81 @@ html.cat-text .vp-copy,html.cat-text .vp-books{animation:catIn 1.6s ease both}
   clip-path:var(--clip-b, inset(0 0 0 var(--stage-split,50%)));
 }
 
-/* ========================================================= BOOKS 1/2 (#split) & BOOKS 3/4 (#next) STAGES */
+/* ========================================================= OVERLAID SINGLE-STAGE BOOK SHOWCASES (#split & #next — Desktop & Mobile!)
+   Both realities occupy the EXACT same centered coordinates so moving the Rift is REQUIRED to reveal whichever book you want. */
 .reality-stage{
   position:relative;
   z-index:2;
-  min-height:590px;
-  border-top:1px solid rgba(229,189,92,.2);
-  border-bottom:1px solid rgba(229,189,92,.2);
+  max-width:740px;
+  margin:0 auto;
+  border-top:1px solid rgba(229,189,92,.22);
+  border-bottom:1px solid rgba(229,189,92,.22);
+  border-radius:10px;
   overflow:hidden;
+  display:grid;
+  grid-template-columns:1fr;
 }
 .reality-layer{
+  grid-area:1/1;
   position:relative;
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:clamp(34px,5.5vw,76px);
+  display:flex;
+  flex-direction:column;
   align-items:center;
-  padding:clamp(28px,4vw,52px) clamp(18px,3.2vw,44px);
-  min-height:590px;
+  justify-content:flex-start;
+  text-align:center;
+  padding:clamp(30px,4.2vw,48px) clamp(22px,4.5vw,56px);
 }
 /* Left reality (Timestream I: Cobalt-Sapphire Blue — Book 1 / Book 3) */
 .reality-layer.layer-fv{
   background:
-    radial-gradient(ellipse 65% 75% at 24% 48%,rgba(38,108,236,.24),transparent 66%),
-    linear-gradient(180deg,rgba(8,20,56,.74),rgba(5,11,30,.82));
+    radial-gradient(ellipse 72% 72% at 50% 34%,rgba(38,108,236,.28),transparent 68%),
+    linear-gradient(180deg,rgba(8,20,56,.80),rgba(5,11,30,.88));
 }
 /* Right reality (Timestream II: Rose-Plum to Burnt Copper — Book 2 / Book 4) */
 .reality-layer.layer-dp{
-  position:absolute;
-  inset:0;
   background:
-    radial-gradient(ellipse 65% 75% at 76% 48%,rgba(224,98,52,.24),transparent 66%),
-    linear-gradient(145deg,rgba(56,18,40,.78) 0%,rgba(74,28,24,.76) 54%,rgba(16,8,16,.84) 100%);
+    radial-gradient(ellipse 72% 72% at 50% 34%,rgba(224,98,52,.28),transparent 68%),
+    linear-gradient(145deg,rgba(56,18,40,.82) 0%,rgba(74,28,24,.80) 54%,rgba(16,8,16,.88) 100%);
 }
 
-/* Override old boxed .split .book and .lanes .lane walls inside the Curtain Stage */
+/* Override old boxed .split .book and .lanes .lane walls inside the Overlaid Stage */
 .reality-layer .book,
 .reality-layer .lane{
   position:relative;
+  width:100%;
+  max-width:540px;
+  margin:0 auto;
   background:transparent!important;
   border:0!important;
   border-radius:0!important;
   box-shadow:none!important;
   padding:0!important;
-  text-align:left;
-  align-items:flex-start;
+  text-align:center;
+  align-items:center;
   overflow:visible;
-}
-.reality-layer .lane::after,.reality-layer .lane .aura{display:none}
-.reality-layer .book .slot,.reality-layer .lane .cover{margin:0 auto 24px;opacity:1!important}
-.reality-layer .lane .cover{transform:perspective(1000px) rotateY(-6deg) rotateX(2deg)!important}
-.reality-layer.layer-dp .lane .cover{transform:perspective(1000px) rotateY(6deg) rotateX(2deg)!important}
-.reality-layer .lane:hover .cover,.reality-layer .book:hover .slot{transform:perspective(1000px) rotateY(0) rotateX(0)!important}
-.reality-layer .book h3,.reality-layer .lane h3{text-shadow:0 3px 20px rgba(0,0,0,.9)}
-.reality-layer .book .label,.reality-layer .lane .label{color:#86beff}
-.reality-layer.layer-dp .book .label,.reality-layer.layer-dp .lane .label{color:#f49a72}
-.reality-layer .lane .from{text-align:center;width:100%}
-.reality-layer .lane .hook{text-align:left}
-
-/* Expanded Reality Dossier revealed when the cursor sweeps across the opposite side — ZERO straight vertical border lines! */
-.reality-dossier{
   display:flex;
   flex-direction:column;
-  justify-content:center;
-  gap:18px;
-  padding:clamp(16px,2.4vw,30px) clamp(12px,2vw,24px);
-  border:0;
-  text-align:left;
 }
-.reality-layer.layer-dp .reality-dossier{
-  border:0;
+.reality-layer .lane::after,.reality-layer .lane .aura{display:none}
+.reality-layer .book .slot,.reality-layer .lane .cover{
+  width:min(268px,62%);
+  margin:0 auto 24px;
+  opacity:1!important;
+  transform:none!important;
 }
-.rd-kicker{font:600 12px/1.5 var(--sans);letter-spacing:.28em;text-transform:uppercase;margin:0;color:#8cc2ff}
-.reality-layer.layer-dp .rd-kicker{color:#f69e74}
-.rd-quote{
-  margin:0;
-  padding:0 0 0 18px;
-  border-left:2px solid rgba(110,176,255,.65);
-  font:italic 400 clamp(21px,2.5vw,27px)/1.32 var(--book);
-  color:#f7f1e2;
-  text-shadow:0 2px 18px rgba(0,0,0,.88);
-}
-.reality-layer.layer-dp .rd-quote{border-left-color:rgba(242,132,86,.72)}
-.rd-quote cite{
-  display:block;
-  margin-top:10px;
-  font:600 11.5px/1.5 var(--sans);
-  font-style:normal;
-  letter-spacing:.22em;
-  text-transform:uppercase;
-  color:var(--muted);
-}
-.rd-beats{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.rd-beats li{
-  padding-top:10px;
-  border-top:1px solid rgba(255,255,255,.09);
-  font-size:18.5px;
-  line-height:1.48;
-  color:#e2dccb;
-}
-.rd-beats strong{
-  display:block;
-  font:600 11.5px/1.4 var(--sans);
-  letter-spacing:.2em;
-  text-transform:uppercase;
-  color:#98c8ff;
-  margin-bottom:3px;
-}
-.reality-layer.layer-dp .rd-beats strong{color:#f7a780}
+.reality-layer .book h3,.reality-layer .lane h3{text-shadow:0 3px 20px rgba(0,0,0,.9);margin-bottom:10px}
+.reality-layer .book .label,.reality-layer .lane .label{color:#86beff;margin-bottom:8px}
+.reality-layer.layer-dp .book .label,.reality-layer.layer-dp .lane .label{color:#f49a72}
+.reality-layer .book p,.reality-layer .lane p{max-width:46ch;margin:0 auto 14px;text-align:center}
+.reality-layer .lane .from{text-align:center;width:100%;min-height:2.7em;display:flex;align-items:center;justify-content:center}
+.reality-layer .lane .hook{text-align:center;margin:0 auto 16px}
+.reality-layer .book .btns,.reality-layer .lane .btns{justify-content:center;margin-top:16px}
+.reality-layer .lane .btn{margin-top:8px}
+.reality-layer.layer-dp .book .btn{background:#d98a5f;border-color:#e89b72;color:#0e0708}
+.reality-layer.layer-dp .book .btn:hover{background:#eeaa84}
 
-.reality-layer .book .btns,.reality-layer .lane .btns{margin-top:20px}
-.reality-layer .lane .btn{margin-top:6px}
-
-/* #next stage starts cleanly below the twin water-warped helix beams */
-.lanes .reality-stage{margin-top:clamp(260px,24vw,340px)}
+/* #next stage starts cleanly below the twin water-warped DNA helix beams */
+.lanes .reality-stage{margin-top:clamp(280px,26vw,360px)}
 
 /* ========================================================= J. LOEWEN <-> DIVERGENT PATH REVIEW SPLIT */
 .loewen-rift{
@@ -824,7 +839,7 @@ html.cat-text .vp-copy,html.cat-text .vp-books{animation:catIn 1.6s ease both}
 .loewen-rift > .rs-a cite{color:#9cc6ff}
 .loewen-rift > .rs-b cite{color:#f5a27d}
 
-/* Chapter I split header + italicized subhead + top directions + stacked overlapping CTA */
+/* Chapter I split header + italicized subhead + top directions + stacked overlapping CTA (100% PIXEL-EXACT PARITY!) */
 .ch-head-rift,.subhead-rift,.after-line-rift,.after-btns-rift,.map-head-rift,.cast-head-rift{
   display:grid;
   grid-template-columns:1fr;
@@ -833,38 +848,69 @@ html.cat-text .vp-copy,html.cat-text .vp-books{animation:catIn 1.6s ease both}
 }
 .ch-head-rift > *,.subhead-rift > *,.after-line-rift > *,.after-btns-rift > *,.map-head-rift > *,.cast-head-rift > *{
   grid-area:1/1;
-  margin:0;
+  margin:0!important;
+  text-wrap:initial;
 }
-.ch-head-rift h2,.ch-head-rift .ch-h2{
-  font:400 clamp(2rem,4.8vw,3.05rem)/1.08 var(--book);
+.ch-head-rift .ch-h2{
+  font:400 clamp(2rem,4.8vw,3.05rem)/1.12 var(--book);
+  font-weight:400;
+  letter-spacing:0;
   padding:4px 12px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
 }
+.ch-head-rift .ch-book{display:block}
+.ch-head-rift .ch-num{display:block;font-size:.78em;letter-spacing:.06em;margin-top:2px}
 .ch-head-rift > .rs-a{color:#eff4ff;text-shadow:0 2px 22px rgba(10,30,86,.85)}
-.ch-head-rift > .rs-a em{color:#9ac6ff;font-style:normal}
+.ch-head-rift > .rs-a .ch-num{color:#8ac2ff}
 .ch-head-rift > .rs-b{color:#fff0e6;text-shadow:0 2px 22px rgba(84,26,24,.85)}
-.ch-head-rift > .rs-b em{color:#f6a27b;font-style:normal}
-.ch-sub-rift{margin-top:8px}
-.ch-sub-rift p{font:italic 400 clamp(1.35rem,2.7vw,1.85rem)/1.25 var(--book);padding:2px 10px}
-.ch-sub-rift > .rs-a{color:var(--gold-soft)}
+.ch-head-rift > .rs-b .ch-num{color:#f59e76}
+
+.ch-sub-rift{margin-top:10px}
+.ch-sub-rift .ch-sub{font:italic 400 clamp(1.35rem,2.7vw,1.85rem)/1.25 var(--book);padding:2px 10px;letter-spacing:0}
+.ch-sub-rift > .rs-a{color:#a8ceff}
 .ch-sub-rift > .rs-b{color:#f6b394}
 .first .scrollhint-top{text-align:center;font:italic 18px/1.45 var(--book);color:var(--muted);margin:14px auto 22px;max-width:44ch}
 
-.after-line-rift{max-width:44ch;margin:0 auto 20px}
-.after-line-rift p{font:italic 400 clamp(20px,2.3vw,24px)/1.35 var(--book);padding:4px 8px}
+/* Mobile parchment bypass bar + side gutter so phone readers never feel trapped inside the deckled sheet */
+.sheets-wrap{position:relative;max-width:660px;margin:0 auto}
+.sheet-bypass{
+  display:none;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  margin:0 auto 14px;
+  width:fit-content;
+  padding:7px 14px;
+  border-radius:999px;
+  border:1px solid rgba(229,189,92,.36);
+  background:rgba(5,9,24,.78);
+  color:var(--gold-soft);
+  text-decoration:none;
+  font:600 11.5px/1.2 var(--sans);
+  letter-spacing:.18em;
+  text-transform:uppercase;
+}
+.sheet-side-rail{display:none}
+
+/* EXACT pixel parity on "She is about to..." (left-aligned inside a centered equal-width box so "She is about to" NEVER shifts 1px!) */
+.after-line-rift{width:min(100%,39ch);margin:0 auto 20px;text-align:left}
+.after-line-rift p{font:italic 400 clamp(20px,2.3vw,24px)/1.35 var(--book);padding:4px 8px;letter-spacing:0;text-align:left}
 .after-line-rift > .rs-a{color:#dce9ff}
 .after-line-rift > .rs-b{color:#fbd2be}
 .after-btns-rift{max-width:560px;margin:0 auto}
-.after-btns-rift > .btns{justify-content:center;padding:6px 4px}
+.after-btns-rift > .btns{justify-content:center;align-items:center;padding:6px 4px;min-height:66px}
 .after-btns-rift > .rs-b .btn{background:#d98a5f;border-color:#e89b72;color:#0e0708}
 .after-btns-rift > .rs-b .btn:hover{background:#eeaa84}
 
-/* Judicious First Era script split on subheads (encourages horizontal sweeping across the Rift!) */
+/* Judicious First Era script split on subheads (exact vertical centerline parity!) */
 .fe-label-rift{display:grid;grid-template-columns:1fr;margin:0 auto 8px;text-align:center}
-.fe-label-rift > p{grid-area:1/1;margin:0;padding:2px 10px}
+.fe-label-rift > p{grid-area:1/1;margin:0;padding:2px 10px;display:flex;align-items:center;justify-content:center;min-height:28px}
 .fe-label-rift > .rs-a{color:#8cc2ff}
 .fe-label-rift > .rs-b{
   font-family:"Nyandor First Era",var(--book);
-  font-size:clamp(16px,1.7vw,20px);
+  font-size:clamp(16px,1.7vw,19px);
   font-weight:400;
   letter-spacing:.12em;
   text-transform:none;
@@ -872,23 +918,38 @@ html.cat-text .vp-copy,html.cat-text .vp-books{animation:catIn 1.6s ease both}
   text-shadow:0 0 18px rgba(242,132,86,.45);
 }
 
+/* EXACT pixel parity on "Who you'll spend 768 pages with" — IDENTICAL upright font/width on both sides, 768 pages tinted Cobalt vs Copper! */
 .cast-head-rift{margin:0 auto 28px}
-.cast-head-rift h3,.cast-head-rift .cast-h3{
+.cast-head-rift .cast-h3{
   font:400 clamp(1.7rem,3.8vw,2.35rem)/1.12 var(--book);
+  font-style:normal;
+  font-weight:400;
+  letter-spacing:0;
   padding:4px 10px;
 }
-.cast-head-rift > .rs-a{color:#f2f5ff;text-shadow:0 2px 18px rgba(10,30,86,.85)}
-.cast-head-rift > .rs-b{color:#ffe6d6;font-style:italic;text-shadow:0 2px 18px rgba(84,26,24,.85)}
-.cast-head-rift > .rs-b em{color:#f6a27b;font-style:italic}
+.cast-head-rift .cast-h3 em{font-style:normal}
+.cast-head-rift > .rs-a{color:#eff4ff;text-shadow:0 2px 18px rgba(10,30,86,.85)}
+.cast-head-rift > .rs-a em{color:#7ebbff;text-shadow:0 0 18px rgba(110,176,255,.45)}
+.cast-head-rift > .rs-b{color:#ffece0;text-shadow:0 2px 18px rgba(84,26,24,.85)}
+.cast-head-rift > .rs-b em{color:#f59b72;text-shadow:0 0 18px rgba(242,132,86,.45)}
 .cast{margin:0 0 clamp(68px,9vw,108px)}
 
+/* EXACT pixel parity on "The Royal City of Faelspire" — IDENTICAL element metrics on both layers! */
 .map-head-rift{margin:0 auto}
-.map-head-rift h2,.map-head-rift .map-h2{
+.map-head-rift .map-h2{
   font:400 clamp(2rem,5vw,3rem)/1.08 var(--book);
+  font-style:normal;
+  font-weight:400;
+  letter-spacing:0;
   padding:4px 12px;
+  text-wrap:initial;
 }
 .map-head-rift > .rs-a{color:#eef3ff;text-shadow:0 2px 20px rgba(10,30,86,.85)}
 .map-head-rift > .rs-b{color:#ffe8d8;text-shadow:0 2px 20px rgba(84,26,24,.85)}
+
+/* Map frame sits cleanly ABOVE the Rift canvas (z-index: 8 > 6) so the Rift flows behind/past the map with ZERO invisible horizontal cutoff! */
+.world .atlas{position:relative;z-index:8}
+.world .mapcap{position:relative;z-index:8}
 
 /* ========================================================= CHAPTER I PARCHMENT SPLIT (Book 1 Ch. I <-> Book 2 Ch. I) */
 .sheet-rift{position:absolute;inset:9% 11.5% 8.5% 11.5%}
@@ -917,15 +978,33 @@ html.cat-text .vp-copy,html.cat-text .vp-books{animation:catIn 1.6s ease both}
 .cast-rift > .rs-b div{border-top-color:rgba(242,132,86,.36)}
 .cast-rift > .rs-b h4{color:#f59c73}
 
-/* Mobile (< 760px): touch-swipeable Rift across all split stages, cleanly legible! */
+/* Mobile (< 760px): overlaid stages, spacious parchment scroll gutter + side bypass rail */
 @media (max-width:760px){
-  .reality-stage{min-height:540px}
-  .reality-layer{grid-template-columns:1fr;gap:18px;min-height:540px;padding:22px 16px}
-  .reality-dossier{display:none}
-  .stage-actions{grid-template-columns:1fr;gap:12px;padding:0}
-  .lanes .reality-stage{margin-top:clamp(140px,34vw,210px)}
+  .reality-stage{max-width:100%}
+  .reality-layer{padding:24px 18px}
+  .lanes .reality-stage{margin-top:clamp(170px,42vw,230px)}
   .loewen-rift{font-size:clamp(1.45rem,6vw,2rem)}
   .cast-rift > .castgrid{grid-template-columns:1fr 1fr;gap:16px}
+  .sheets{max-width:78vw;margin:0 auto}
+  .sheet-bypass{display:inline-flex}
+  .sheet-side-rail{
+    display:flex;
+    position:absolute;
+    right:-4px;
+    top:50%;
+    transform:translateY(-50%);
+    writing-mode:vertical-rl;
+    text-orientation:mixed;
+    font:600 10.5px/1 var(--sans);
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:rgba(243,220,160,.78);
+    text-decoration:none;
+    padding:12px 5px;
+    border-left:1px solid rgba(229,189,92,.28);
+    z-index:8;
+  }
+  .after-line-rift{width:min(100%,30ch)}
 }
 </style>
 <script>/* Hold the hero headline until the Voyd opens, so it types in with the burst. Desktop only (over 760px). Released by the portal; never later than 3.5s. */
@@ -956,16 +1035,16 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){wi
   function start(){if(started)return;started=true;
     var b=document.getElementById('vp-eyes');if(!b){end();return;}
     setTimeout(function(){if(done)return;b.classList.add('show');},600);
-    // First blink closes cleanly and reveals the forged-gold title & books!
+    // Cat lingers 1 full second longer in the Voyd, then its first blink cleanly reveals the forged-gold title & books!
     setTimeout(function(){
       if(done)return;
       b.classList.add('blink-out');
-    },2150);
+    },3150);
     setTimeout(function(){
       if(done)return;
       b.classList.add('gone');
       end();
-    },2500);}
+    },3500);}
   document.addEventListener('DOMContentLoaded',function(){
     var h=document.querySelector('.hero.vp');if(!h){end();return;}
     if(h.classList.contains('on'))start();
@@ -998,6 +1077,11 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){wi
 </div>
 <canvas id="rift-pulse-canvas" aria-hidden="true"></canvas>
 <canvas id="rift-seam-canvas" aria-hidden="true"></canvas>
+<div class="rift-reticle" id="rift-reticle" aria-hidden="true">
+  <span class="rift-arrows arr-l"><span class="a3">‹</span><span class="a2">‹</span><span class="a1">‹</span></span>
+  <span class="rift-orb"></span>
+  <span class="rift-arrows arr-r"><span class="a1">›</span><span class="a2">›</span><span class="a3">›</span></span>
+</div>
 <nav class="vp-nav" id="vp-nav" aria-label="Sections">
   <a class="vp-brand" href="#top">The Gate of Nyandor</a>
   <a href="#split">The books</a>
@@ -1041,14 +1125,14 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){wi
   </div>
 </header>
 
-<!-- THE SPLIT: Cursor-Driven Jagged Rift Reality Stage (Book One vs. Book Two) -->
+<!-- THE SPLIT: Overlaid Single-Stage Rift Showcase (Book One vs. Book Two — moving the Rift reveals either reality!) -->
 <section class="band split" id="split" aria-label="The two books">
   <div class="inner">
     <div class="reality-stage" id="split-stage" data-rift-split>
       <!-- LAYER 1: TIMESTREAM I — THE FURBIDDEN VOYD -->
       <div class="reality-layer layer-fv rs-a">
         <article class="book b1">
-          <a class="slot" href="https://www.amazon.com/dp/B0G5Z7HNQK" target="_blank" rel="noopener" data-cta="split-cover-book1" aria-label="The Furbidden Voyd on Amazon"><img src="assets/furbidden-voyd-720.webp" srcset="assets/furbidden-voyd-360.webp 360w, assets/furbidden-voyd-720.webp 720w" sizes="240px" width="720" height="1152" alt="Cover of The Furbidden Voyd: a black cat with golden eyes beside a black void" loading="lazy" decoding="async" /></a>
+          <a class="slot" href="https://www.amazon.com/dp/B0G5Z7HNQK" target="_blank" rel="noopener" data-cta="split-cover-book1" aria-label="The Furbidden Voyd on Amazon"><img src="assets/furbidden-voyd-720.webp" srcset="assets/furbidden-voyd-360.webp 360w, assets/furbidden-voyd-720.webp 720w" sizes="268px" width="720" height="1152" alt="Cover of The Furbidden Voyd: a black cat with golden eyes beside a black void" loading="lazy" decoding="async" /></a>
           <p class="label">Book One · Timestream I</p>
           <h3>The Furbidden Voyd</h3>
           <p>In Nyandor, magic is the privilege of the feline elite. Sory'n, the Archmage's golden daughter, fails her Assessment in front of everyone who mattered. Overnight she's a stray with a name that's now a punchline.</p>
@@ -1059,30 +1143,12 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){wi
           </div>
           <p class="fine">You don’t have to start here.</p>
         </article>
-        <div class="reality-dossier">
-          <p class="rd-kicker">Timestream I · The Reality Where She Fails</p>
-          <blockquote class="rd-quote">“Every cat stands at a fork in the road. It is the curse of our kind to remember the path not taken and to wonder, forever, if it led to a better place.”<cite>H.R. Nimblequick, Paws and Effect · Book One, Ch. I</cite></blockquote>
-          <ul class="rd-beats">
-            <li><strong>The Proving Ground</strong>Sory’n’s construct collapses before the Witness gallery on Mount Sylvest. No Guild robes. Public disgrace.</li>
-            <li><strong>The Forest Primeval</strong>Exiled beyond the walls, she joins Mother Ertree’s Strays and learns the forbidden truth of the Common Spark.</li>
-            <li><strong>Where This Branch Leads</strong>Follow this timestream down into Book Three, <em>Wellspring Incatporated</em>.</li>
-          </ul>
-        </div>
       </div>
 
       <!-- LAYER 2: TIMESTREAM II — THE DIVERGENT PATH -->
       <div class="reality-layer layer-dp rs-b">
-        <div class="reality-dossier">
-          <p class="rd-kicker">Timestream II · The Reality Where She Succeeds</p>
-          <blockquote class="rd-quote">“A telling begins not with a hero’s first step, but with their first stumble. It is in the flight from a settled fate that destiny is found.”<cite>Pret Ironclaw, The Notched Ear Manifesto · Book Two, Ch. I</cite></blockquote>
-          <ul class="rd-beats">
-            <li><strong>Guild Purple</strong>Sory’n passes her Assessment and steps straight into the Magical Guild of Voreath beside Archmage Orachys.</li>
-            <li><strong>The Fracture Bleeds</strong>Impossible memories from another life creep into her mind while the Event outside the Southwest Gate grows.</li>
-            <li><strong>Where This Branch Leads</strong>Follow this timestream down into Book Four, <em>The Jeweled Oculory</em>.</li>
-          </ul>
-        </div>
         <article class="book b2">
-          <a class="slot" href="https://www.amazon.com/dp/B0GDM8QB5H" target="_blank" rel="noopener" data-cta="split-cover-book2" aria-label="The Divergent Path on Amazon"><img src="assets/divergent-path-720.webp" srcset="assets/divergent-path-360.webp 360w, assets/divergent-path-720.webp 720w" sizes="240px" width="720" height="1152" alt="Cover of The Divergent Path: the same black cat, mirrored, beside the void" loading="lazy" decoding="async" /></a>
+          <a class="slot" href="https://www.amazon.com/dp/B0GDM8QB5H" target="_blank" rel="noopener" data-cta="split-cover-book2" aria-label="The Divergent Path on Amazon"><img src="assets/divergent-path-720.webp" srcset="assets/divergent-path-360.webp 360w, assets/divergent-path-720.webp 720w" sizes="268px" width="720" height="1152" alt="Cover of The Divergent Path: the same black cat, mirrored, beside the void" loading="lazy" decoding="async" /></a>
           <p class="label">Book Two · Timestream II</p>
           <h3>The Divergent Path</h3>
           <p>In this telling, Sory'n gets exactly what she wants. That becomes the problem.</p>
@@ -1097,7 +1163,7 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){wi
   </div>
 </section>
 
-<!-- COMING NEXT: Cursor-Driven Jagged Rift Reality Stage (Book Three vs. Book Four) + Water-Warped Timestream Helixes -->
+<!-- COMING NEXT: DNA-Helix Water-Warped Timestream Beams + Overlaid Single-Stage Sequel Showcase (Book Three vs. Book Four) -->
 <section class="band lanes" id="next" aria-label="The two sequels">
   <canvas class="beams" aria-hidden="true"></canvas>
   <div class="inner">
@@ -1106,7 +1172,7 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){wi
       <div class="reality-layer layer-fv rs-a">
         <article class="lane l1" style="--halo:rgba(98,162,255,.32)">
           <p class="from">The timestream opened in The Furbidden Voyd leads here.</p>
-          <figure class="cover" style="margin-left:auto;margin-right:auto"><img src="assets/wellspring-incatporated-720.webp" srcset="assets/wellspring-incatporated-360.webp 360w, assets/wellspring-incatporated-720.webp 720w" sizes="(max-width:760px) 66vw, 250px" width="720" height="1115" alt="Cover of Book Three, Wellspring Incatporated: a gold coin split by pink lightning" loading="lazy" decoding="async" /></figure>
+          <figure class="cover" style="margin-left:auto;margin-right:auto"><img src="assets/wellspring-incatporated-720.webp" srcset="assets/wellspring-incatporated-360.webp 360w, assets/wellspring-incatporated-720.webp 720w" sizes="(max-width:760px) 66vw, 268px" width="720" height="1115" alt="Cover of Book Three, Wellspring Incatporated: a gold coin split by pink lightning" loading="lazy" decoding="async" /></figure>
           <p class="label">Book Three · coming soon</p>
           <h3 data-scratch>Wellspring Incatporated</h3>
           <p class="hook">In this timestream, <em>magic</em> is a commodity</p>
@@ -1114,31 +1180,13 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){wi
           <p class="close">How many times can Sory’n rewrite existence before there is nothing left to save?</p>
           <a class="btn ghost" href="#signal" data-cta="next-book3-signal">Signal for Book Three</a>
         </article>
-        <div class="reality-dossier">
-          <p class="rd-kicker">Timestream I Continues · The Remade Faelspire</p>
-          <blockquote class="rd-quote">“We are the weavers and the thread, the singers and the song. In the silence of the Voyd, our shared breath is the only light.”<cite>P’thai Enta Ertree · Timestream +III</cite></blockquote>
-          <ul class="rd-beats">
-            <li><strong>Magic as Commerce</strong>Wellspring Incatporated fuels the city with Magicells—turning an ancient forbidden power into everyday currency.</li>
-            <li><strong>Our Eternal Matriarch</strong>Mother Ertree’s face gleams on 20 En’ta coins while prosperity blankets Faelspire, and almost no cat asks the price.</li>
-            <li><strong>The Loom’s Cost</strong>Every rewrite leaves a scar. Sory’n is about to learn how much of a world can be remade before it breaks.</li>
-          </ul>
-        </div>
       </div>
 
       <!-- LAYER 2: TIMESTREAM II CONTINUES — BOOK FOUR: THE JEWELED OCULORY -->
       <div class="reality-layer layer-dp rs-b">
-        <div class="reality-dossier">
-          <p class="rd-kicker">Timestream II Continues · Beyond the Voyd</p>
-          <blockquote class="rd-quote">“A single pawstep, a word unsaid or said too sharply, and the entire tapestry unmakes and reweaves.”<cite>C.A.T., Creator of All Tales · Book Two, Ch. I</cite></blockquote>
-          <ul class="rd-beats">
-            <li><strong>The Realm of Ruse</strong>Sory’n’s hole in the world drops her far beyond Faelspire into a shifting realm governed by the Whim.</li>
-            <li><strong>Whiskerthorn &amp; The Oculory</strong>Guided only by a sharp-tongued fox thief, every turn of the Jeweled Oculory remakes the ground beneath their paws.</li>
-            <li><strong>The Missing Line</strong>The prophecy names Sory’n as the one who can end the Whim’s rule—without ever saying what the Whim actually is.</li>
-          </ul>
-        </div>
         <article class="lane l2" style="--halo:rgba(228,114,76,.32)">
           <p class="from">The timestream opened in The Divergent Path leads here…</p>
-          <figure class="cover" style="margin-left:auto;margin-right:auto"><img src="assets/jeweled-oculory-720.webp" srcset="assets/jeweled-oculory-360.webp 360w, assets/jeweled-oculory-720.webp 720w" sizes="(max-width:760px) 66vw, 250px" width="720" height="1127" alt="Cover of Book Four, The Jeweled Oculory: a green cat's eye with a jewel for a pupil" loading="lazy" decoding="async" /></figure>
+          <figure class="cover" style="margin-left:auto;margin-right:auto"><img src="assets/jeweled-oculory-720.webp" srcset="assets/jeweled-oculory-360.webp 360w, assets/jeweled-oculory-720.webp 720w" sizes="(max-width:760px) 66vw, 268px" width="720" height="1127" alt="Cover of Book Four, The Jeweled Oculory: a green cat's eye with a jewel for a pupil" loading="lazy" decoding="async" /></figure>
           <p class="label">Book Four · coming soon</p>
           <h3 data-scratch>The Jeweled Oculory</h3>
           <p class="hook">A world beyond the Voyd, ruled by <em>the Whim</em></p>
@@ -1185,15 +1233,23 @@ addEventListener('pointermove',onPtrMove,{passive:true});
 addEventListener('pointerleave',function(){ptr.active=false;ptr.vx=0;ptr.vy=0;});
 function measure(){var sr=sec.getBoundingClientRect();if(!sr.width)return;W=sr.width;H=sr.height+UP;dpr=Math.min(window.devicePixelRatio||1,2);
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
-  var lanes=[].slice.call(sec.querySelectorAll('.lane')).filter(function(l){return l.getBoundingClientRect().width>0;});
-  if(!lanes.length){beams=[];return;}
-  var one=lanes.length===1||(lanes.length>1&&Math.abs(lanes[1].getBoundingClientRect().left-lanes[0].getBoundingClientRect().left)<20);beams=[];
-  var xs=lanes.map(function(l){var r=l.getBoundingClientRect();return r.left+r.width/2-sr.left;}),ys=lanes.map(function(l){return l.getBoundingClientRect().top-sr.top+UP;});
-  lanes.forEach(function(l,i){var P,y1=ys[i];
-    if(one){var y0=i?lanes[i-1].getBoundingClientRect().bottom-sr.top+UP:0,x=xs[i];if(y1-y0<30)return;var sa=Math.min(58,W*.15),sl=Math.min(36,(y1-y0)*.2),sz=y0+sl,se=y1-sl,sd=i?-1:1;P=path(function(y){if(y<=sz||y>=se)return x;var u=(y-sz)/(se-sz);return x+sd*sa*Math.sin(2*Math.PI*u)*Math.sin(Math.PI*u);},y0,y1);}
-    else{var mid=(xs[0]+xs[1])/2,A=(xs[1]-xs[0])/2,d=i?1:-1,x0=xs[i],lead=28,zy=lead,ze=y1-52,len=Math.max(80,ze-zy);
-      P=path(function(y){if(y<=zy)return x0;if(y>=ze)return x0;return mid+d*A*Math.cos(2*Math.PI*(y-zy)/len);},0,y1);}
-    var b={P:P,sh:0,p:[],disp:new Float32Array(P.n),vel:new Float32Array(P.n),rx:new Float32Array(P.n),ry:new Float32Array(P.n),glint:0,gx:0,gy:0},N=Math.max(80,Math.min(360,Math.round(P.L*.42)));
+  var st=document.getElementById('next-stage');if(!st){beams=[];return;}
+  var stR=st.getBoundingClientRect(),y1=Math.max(120,stR.top-sr.top+UP);
+  var mid=stR.left+stR.width/2-sr.left;
+  // Twin glowing white DNA-helix timestream strands braid cleanly twice down from #split onto the overlaid sequel showcase!
+  var A=Math.min(250,Math.max(66,W*(W<761?0.27:0.21)));
+  beams=[];
+  [-1,1].forEach(function(d){
+    var x0=mid+d*A*0.72,lead=18,zy=lead,ze=Math.max(zy+90,y1-36),len=ze-zy;
+    var P=path(function(y){
+      if(y<=zy)return x0;
+      if(y>=ze)return mid+d*A*0.42;
+      var u=(y-zy)/len;
+      // Two crisp DNA double-helix crossings tapering gracefully onto the overlaid stage!
+      var env=0.72+0.28*Math.sin(Math.PI*u)-0.30*u;
+      return mid+d*A*env*Math.cos(2.5*Math.PI*u);
+    },0,y1);
+    var b={P:P,sh:0,p:[],disp:new Float32Array(P.n),vel:new Float32Array(P.n),rx:new Float32Array(P.n),ry:new Float32Array(P.n),glint:0,gx:0,gy:0},N=Math.max(90,Math.min(360,Math.round(P.L*.45)));
     for(var k=0;k<N;k++)b.p.push({f:Math.random(),o:(Math.random()+Math.random()+Math.random()-1.5)/1.5,v:.04+Math.random()*.1,w:.8+Math.random()*1.6,ph:Math.random()*6.28,z:1.8+Math.random()*3.8,g:Math.random()<.35});
     b.sh=reduce?P.L:headIndex(P,targetY())*DS;beams.push(b);});
   draw(reduce?2.4:(performance.now()-t0)/1000,0.016);}
@@ -1271,15 +1327,18 @@ if('IntersectionObserver' in window&&!reduce){new IntersectionObserver(function(
         <blockquote class="loewen rs-b">“If you are looking for a rollicking adventure in a cat-fantasy world, this book your catnip. … the world she lives in is like nothing I've ever read before!”<cite>Amazon Customer · Amazon review · The Divergent Path</cite></blockquote>
       </div>
       <div class="ch-head-rift" id="first-h" data-rift-split>
-        <h2 class="rs-a">The Furbidden Voyd · <em>Chapter I</em></h2>
-        <p class="ch-h2 rs-b" aria-hidden="true">The Divergent Path · <em>Chapter I</em></p>
+        <h2 class="ch-h2 rs-a"><span class="ch-book">The Furbidden Voyd</span><span class="ch-num">Chapter I</span></h2>
+        <p class="ch-h2 rs-b" aria-hidden="true"><span class="ch-book">The Divergent Path</span><span class="ch-num">Chapter I</span></p>
       </div>
       <div class="subhead-rift ch-sub-rift" data-rift-split>
-        <p class="rs-a">See if you can stop.</p>
-        <p class="rs-b" aria-hidden="true">See if you can stop.</p>
+        <p class="ch-sub rs-a">See if you can stop.</p>
+        <p class="ch-sub rs-b" aria-hidden="true">See if you can stop.</p>
       </div>
       <p class="scrollhint-top">Scroll inside the page to keep reading. Sweep across to cross between both openings.</p>
+      <a class="sheet-bypass" href="#cast-anchor">Skip chapter ↓</a>
     </header>
+    <div class="sheets-wrap">
+    <a class="sheet-side-rail" href="#cast-anchor" aria-label="Skip past Chapter I">Skip chapter ↓</a>
     <div class="sheets" aria-label="The opening of Chapter I across both books">
       <article class="sheet" id="chapter-sheet">
         <div class="sheet-rift" data-rift-split>
@@ -1440,6 +1499,7 @@ if('IntersectionObserver' in window&&!reduce){new IntersectionObserver(function(
         </div>
       </article>
     </div>
+    </div>
     <div class="after">
       <div class="after-line-rift" data-rift-split>
         <p class="rs-a">She is about to find out how she destroyed the world.</p>
@@ -1458,16 +1518,16 @@ if('IntersectionObserver' in window&&!reduce){new IntersectionObserver(function(
   </div>
 </section>
 
-<!-- THE WORLD: Cast above the Map (all Rift-reactive), then the Rift terminates into the Faelspire Map! -->
+<!-- THE WORLD: Cast above the Map (all Rift-reactive with exact horizontal parity), then Rift passes cleanly behind the Faelspire Map! -->
 <section class="band world" aria-labelledby="map-h">
   <div class="inner">
-    <div class="cast">
+    <div class="cast" id="cast-anchor">
       <div class="fe-label-rift" data-rift-split>
         <p class="label rs-a">Dramatis Fursonae</p>
         <p class="label rs-b" aria-hidden="true">Dramatis Fursonae</p>
       </div>
       <div class="cast-head-rift" data-rift-split>
-        <h3 class="rs-a">Who you’ll spend 768 pages with</h3>
+        <h3 class="cast-h3 rs-a">Who you’ll spend <em>768 pages</em> with</h3>
         <p class="cast-h3 rs-b" aria-hidden="true">Who you’ll spend <em>768 pages</em> with</p>
       </div>
       <div class="cast-rift" data-rift-split aria-label="Cast of characters across both timestreams">
@@ -1492,7 +1552,7 @@ if('IntersectionObserver' in window&&!reduce){new IntersectionObserver(function(
         <p class="label rs-b" aria-hidden="true">From the front matter of Book One</p>
       </div>
       <div class="map-head-rift" id="map-h" data-rift-split>
-        <h2 class="rs-a">The Royal City of Faelspire</h2>
+        <h2 class="map-h2 rs-a">The Royal City of Faelspire</h2>
         <p class="map-h2 rs-b" aria-hidden="true">The Royal City of Faelspire</p>
       </div>
     </header>
@@ -1964,7 +2024,7 @@ if('IntersectionObserver' in window&&!reduce){new IntersectionObserver(function(
   (function(){var c=document.getElementById('vp-cue'),cf=document.getElementById('vp-cue-fe');if(!c)return;
     function showCue(){c.classList.add('go','breathe');if(cf)cf.classList.add('go','breathe');}
     if(still){showCue();return;}
-    function arm(){setTimeout(showCue,2750);}
+    function arm(){setTimeout(showCue,3650);}
     if(!(window.matchMedia&&matchMedia('(min-width:761px)').matches)){arm();return;}
     var heroEl=document.querySelector('.hero.vp');
     if(!heroEl||heroEl.classList.contains('on')){arm();return;}
@@ -2693,24 +2753,23 @@ if(!(window.matchMedia&&matchMedia('(min-width:761px)').matches)){
     set(copy,'visibility',co>0?'visible':'hidden');
     var cueDock=document.getElementById('vp-cue-dock');
     if(cueDock){var cdo=1-sstep(.86,.96,p);set(cueDock,'opacity',cdo.toFixed(3));set(cueDock,'visibility',cdo>0?'visible':'hidden');}
-    if(p>=.70&&window.__riftTriggerPulse)window.__riftTriggerPulse(false);
-    set(stage,'--scrim',(1-sstep(0,.20,p)).toFixed(3));
+    if(p>=.60&&window.__riftTriggerPulse)window.__riftTriggerPulse(false);
+    set(stage,'--scrim',(1-sstep(0,.22,p)).toFixed(3));
     // After the hero, the Voyd stays as the page's background: dimmer, slower, lower resolution.
     var dim=1-(1-(phone?.42:.55))*sstep(0,.8,q);set(vl,'opacity',dim.toFixed(3));
     var bg=q>.9;if(window.__vpBg!==bg){window.__vpBg=bg;vl.classList.toggle('bg',bg);}
     var vo=1-sstep(0,.6,q);set(cv,'opacity',vo.toFixed(3));
 
-    // THE BOOKS. Two separate books out of the core; they loop and braid round each other, join
-    // side by side for a beat (the pair), then part. First blink reveals them stirring in the Voyd!
-    var tz=0;if(!still&&sy<4&&T>2.35){var ph=((T-2.35)%6.0)/2.4;if(ph<1)tz=.14*Math.sin(Math.PI*ph);}
+    // THE BOOKS. One crisp finger swipe carries them from emergence into collision at p=0.60!
+    var tz=0;if(!still&&sy<4&&T>3.35){var ph=((T-3.35)%6.0)/2.4;if(ph<1)tz=.14*Math.sin(Math.PI*ph);}
     var pb=Math.max(p,tz);
-    var vis=still?sstep(.25,.55,p):sstep(.06,.12,pb),bw=M.bw,bh=M.bh,C=M.cx,Y=still?M.cy1:cy;
+    var vis=still?sstep(.2,.5,p):sstep(.06,.12,pb),bw=M.bw,bh=M.bh,C=M.cx,Y=still?M.cy1:cy;
     var x1,y1,x2,y2,s1,s2,r1,r2,front=1,gl=0;
-    if(still||p>=.74){var sp=still?1:sstep(.74,.95,p),off=bw/2+M.gap/2*sp;
-      x1=C-off;x2=C+off;y1=y2=Y;s1=s2=1;r1=-2.5*sp;r2=2.5*sp;gl=still?0:.9*(1-sstep(.74,.88,p));}
+    if(still||p>=.62){var sp=still?1:sstep(.68,.95,p),off=bw/2+M.gap/2*sp;
+      x1=C-off;x2=C+off;y1=y2=Y;s1=s2=1;r1=-2.5*sp;r2=2.5*sp;gl=still?0:.9*(1-sstep(.62,.82,p));}
     else{
-      var em=sstep(.06,.22,pb),k=tz>p?Math.max(0,(tz-.06)/.56)*.4:Math.max(0,Math.min(1,(p-.06)/.56)),kk=k*k*(3-2*k);   // the teaser stays inside the hole
-      var th=Math.PI-.875*6.2832*(1-kk),amp=Math.sin(Math.PI*k);
+      var em=sstep(.06,.20,pb),k=tz>p?Math.max(0,(tz-.06)/.48)*.35:Math.max(0,Math.min(1,(p-.06)/.54)),kk=k*k*(3-2*k);
+      var th=Math.PI-.52*6.2832*(1-kk),amp=Math.sin(Math.PI*k);
       var rx=M.Rx*amp+bw/2*sstep(.6,1,k)*(1-amp),ry=M.Ry*amp;
       var dx=M.Rx*.16*Math.sin(4*Math.PI*k)*amp; // the pair zigzags as it braids
       var d=Math.sin(th),s=(.06+.56*em)*(1+.6129*sstep(.55,1,k)); // .62 while looping, 1 when they join
@@ -2892,8 +2951,8 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
     set(copy,'visibility',co>0?'visible':'hidden');
     var cueDock=document.getElementById('vp-cue-dock');
     if(cueDock){var cdo=1-sstep(.86,.96,p);set(cueDock,'opacity',cdo.toFixed(3));set(cueDock,'visibility',cdo>0?'visible':'hidden');}
-    if(p>=.70&&window.__riftTriggerPulse)window.__riftTriggerPulse(false);
-    set(stage,'--scrim',(1-sstep(0,.20,p)).toFixed(3));
+    if(p>=.60&&window.__riftTriggerPulse)window.__riftTriggerPulse(false);
+    set(stage,'--scrim',(1-sstep(0,.22,p)).toFixed(3));
     // After the hero, the Voyd stays as the page's background: dimmer, slower, lower resolution.
     var dim=1-(1-(phone?.42:.55))*sstep(0,.8,q);set(vl,'opacity',dim.toFixed(3));
     var bg=q>.9;if(window.__vpBg!==bg){window.__vpBg=bg;vl.classList.toggle('bg',bg);}
@@ -2901,17 +2960,16 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
     // a quality step-down's lower resolution waits until the vortex has faded out, so it never visibly pops
     if(Q.pend&&vo<=.01){Q.pend=0;Q.l0=Q.lvl;measure();}
 
-    // THE BOOKS. Two separate books out of the core; they loop and braid round each other, join
-    // side by side for a beat (the pair), then part. First blink reveals them stirring in the Voyd!
-    var tz=0;if(!still&&sy<4&&T>2.35){var ph=((T-2.35)%6.0)/2.4;if(ph<1)tz=.14*Math.sin(Math.PI*ph);}
+    // THE BOOKS. One crisp swipe carries them from emergence into collision at p=0.60!
+    var tz=0;if(!still&&sy<4&&T>3.35){var ph=((T-3.35)%6.0)/2.4;if(ph<1)tz=.14*Math.sin(Math.PI*ph);}
     var pb=Math.max(p,tz);
-    var vis=still?sstep(.25,.55,p):sstep(.06,.12,pb),bw=M.bw,bh=M.bh,C=M.cx,Y=still?M.cy1:cy;
+    var vis=still?sstep(.2,.5,p):sstep(.06,.12,pb),bw=M.bw,bh=M.bh,C=M.cx,Y=still?M.cy1:cy;
     var x1,y1,x2,y2,s1,s2,r1,r2,front=1,gl=0;
-    if(still||p>=.74){var sp=still?1:sstep(.74,.95,p),off=bw/2+M.gap/2*sp;
-      x1=C-off;x2=C+off;y1=y2=Y;s1=s2=1;r1=-2.5*sp;r2=2.5*sp;gl=still?0:.9*(1-sstep(.74,.88,p));}
+    if(still||p>=.62){var sp=still?1:sstep(.68,.95,p),off=bw/2+M.gap/2*sp;
+      x1=C-off;x2=C+off;y1=y2=Y;s1=s2=1;r1=-2.5*sp;r2=2.5*sp;gl=still?0:.9*(1-sstep(.62,.82,p));}
     else{
-      var em=sstep(.06,.22,pb),k=tz>p?Math.max(0,(tz-.06)/.56)*.4:Math.max(0,Math.min(1,(p-.06)/.56)),kk=k*k*(3-2*k);   // the teaser stays inside the hole
-      var th=Math.PI-.875*6.2832*(1-kk),amp=Math.sin(Math.PI*k);
+      var em=sstep(.06,.20,pb),k=tz>p?Math.max(0,(tz-.06)/.48)*.35:Math.max(0,Math.min(1,(p-.06)/.54)),kk=k*k*(3-2*k);
+      var th=Math.PI-.52*6.2832*(1-kk),amp=Math.sin(Math.PI*k);
       var rx=M.Rx*amp+bw/2*sstep(.6,1,k)*(1-amp),ry=M.Ry*amp;
       var dx=M.Rx*.16*Math.sin(4*Math.PI*k)*amp; // the pair zigzags as it braids
       var d=Math.sin(th),s=(.06+.56*em)*(1+.6129*sstep(.55,1,k)); // .62 while looping, 1 when they join
@@ -3278,11 +3336,16 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
 
   var riftPct = 50;
   var targetRiftPct = 50;
+  var reticleY = null;
+  var targetReticleY = null;
+  var riftArmed = false;
+  var hasSwept = false;
   var hoverBias = null;
   var overAtlas = false;
   var energy = 0.24;
   var pulseStart = null;
   var pulseFast = false;
+  var reticleEl = document.getElementById('rift-reticle');
 
   // Gently dim the Rift line while exploring the Faelspire map with the brass magnifying glass
   var atlasStage = document.getElementById('atlas-stage');
@@ -3301,9 +3364,11 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
     card.addEventListener('pointerleave', function() { hoverBias = null; });
   });
 
-  // Desktop: cursor X drives the Voyd Rift directly with silky damping
+  // Desktop: cursor X drives the Voyd Rift ONLY AFTER the book-collision lightning strike spawns dead-center!
   addEventListener('pointermove', function(e) {
     if (e.pointerType === 'touch') return;
+    targetReticleY = Math.max(96, Math.min(window.innerHeight - 64, e.clientY));
+    if (!riftArmed) return;
     if (hoverBias !== null) return;
     var pct = Math.max(3, Math.min(97, (e.clientX / Math.max(1, window.innerWidth)) * 100));
     var delta = Math.abs(pct - targetRiftPct);
@@ -3311,7 +3376,7 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
     if (delta > 0.35) energy = Math.min(1.35, energy + delta * 0.025);
   }, { passive: true });
 
-  // Touch / Mobile: horizontal drag or tap anywhere on a split section steers the Rift without blocking vertical scroll
+  // Touch / Mobile: horizontal drag steers the Rift ONLY AFTER it has appeared!
   var touchTracking = false, touchStartX = 0, touchStartY = 0;
   addEventListener('touchstart', function(e) {
     if (!e.touches || !e.touches.length) return;
@@ -3320,10 +3385,11 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
     touchStartY = e.touches[0].clientY;
   }, { passive: true });
   addEventListener('touchmove', function(e) {
-    if (!touchTracking || !e.touches || !e.touches.length) return;
+    if (!riftArmed || !touchTracking || !e.touches || !e.touches.length) return;
     var tx = e.touches[0].clientX, ty = e.touches[0].clientY;
     if (Math.abs(tx - touchStartX) > Math.abs(ty - touchStartY) * 1.15) {
       targetRiftPct = Math.max(4, Math.min(96, (tx / Math.max(1, window.innerWidth)) * 100));
+      targetReticleY = Math.max(96, Math.min(window.innerHeight - 86, ty));
       energy = Math.min(1.35, energy + 0.08);
     }
   }, { passive: true });
@@ -3486,9 +3552,12 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
     if (pulseStart !== null) return;
     pulseStart = performance.now();
     pulseFast = !!fast || reduce;
+    riftPct = 50;
+    targetRiftPct = 50;
     energy = pulseFast ? 0.5 : 1.85;
     if (backdrop) backdrop.classList.add('on');
     if (cueSplit) cueSplit.classList.add('is-split');
+    if (pulseFast) riftArmed = true;
   };
   if (window.__riftPendingPulse) {
     window.__riftTriggerPulse(window.__riftPendingPulse === 'fast');
@@ -3760,12 +3829,17 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
   var heroClean = true, pulseClean = true, seamClean = true;
   function draw(now) {
     t += 0.028;
-    // Measure where the Faelspire Map (#atlas) sits in the viewport — the Rift terminates cleanly right into its top edge!
-    var atlasTop = atlasEl ? atlasEl.getBoundingClientRect().top : H * 2;
-    var targetBlend = atlasTop < H * 0.45 ? smoothstep(H * 0.45, -40, atlasTop) : 0;
+    // Let the Rift pass cleanly BEHIND the Faelspire Map (.atlas z-index: 8) and fade out only past the bottom of the map!
+    var atlasRect = atlasEl ? atlasEl.getBoundingClientRect() : { top: H * 2, bottom: H * 3 };
+    var atlasBottom = atlasRect.bottom;
+    var targetBlend = atlasBottom < H * 0.72 ? smoothstep(H * 0.72, -H * 0.05, atlasBottom) : 0;
     belowMapBlend += (targetBlend - belowMapBlend) * (reduce ? 1 : 0.12);
 
-    var rawDest = hoverBias !== null ? hoverBias : targetRiftPct;
+    if (pulseStart !== null && !riftArmed && (now - pulseStart) > 550) {
+      riftArmed = true;
+    }
+
+    var rawDest = !riftArmed ? 50 : (hoverBias !== null ? hoverBias : targetRiftPct);
     // Below the Faelspire Map, gently center and soften the Cobalt Blue & Rose-Copper nebula blend
     var dest = rawDest + (50 - rawDest) * belowMapBlend;
     var diff = dest - riftPct;
@@ -3773,29 +3847,52 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
     if (Math.abs(diff) < 0.02) riftPct = dest;
     energy = Math.max(0.22, energy * 0.945);
 
+    if (riftArmed && !hasSwept && Math.abs(riftPct - 50) > 8) {
+      hasSwept = true;
+      if (reticleEl) reticleEl.classList.add('swept');
+    }
+
     root.style.setProperty('--rift', riftPct.toFixed(2) + '%');
     root.style.setProperty('--sky-feather', (5 + belowMapBlend * 30).toFixed(2) + '%');
     var sx = (riftPct / 100) * W;
 
-    // Skip DOM clip-path writes completely when scrolled below the Faelspire Map (no split stages visible!)
-    if (atlasTop > -40) syncSplits(sx, t, energy);
+    // Skip DOM clip-path writes completely when scrolled well past the Faelspire Map (no split stages visible!)
+    if (atlasRect.top > -160) syncSplits(sx, t, energy);
 
     if (pulseStart !== null) {
       var elapsed = Math.max(0, (now - pulseStart) / 1000);
-      var extend = pulseFast ? 1 : (1 - Math.pow(1 - Math.min(1, elapsed / 0.55), 3));
-      var surge = pulseFast ? 0 : (elapsed < 0.16 ? elapsed / 0.16 : Math.max(0, 1 - smoothstep(0.24, 1.72, elapsed)));
+      var extend = pulseFast ? 1 : (1 - Math.pow(1 - Math.min(1, elapsed / 0.52), 3));
+      var surge = pulseFast ? 0 : (elapsed < 0.16 ? elapsed / 0.16 : Math.max(0, 1 - smoothstep(0.24, 1.68, elapsed)));
       var flash = pulseFast ? 0 : Math.pow(Math.max(0, 1 - elapsed / 0.42), 2);
 
       var sy = window.scrollY || pageYOffset;
       var runEl = document.getElementById('vp-run');
-      var runSpan = runEl ? Math.max(H, runEl.offsetHeight - H) : H * 2.3;
+      var runSpan = runEl ? Math.max(H * 0.5, runEl.offsetHeight - H) : H * 0.75;
       var heroFade = 1 - smoothstep(runSpan * 0.85, runSpan * 1.15, sy);
-      var seamAlpha = smoothstep(runSpan * 0.65, runSpan * 0.96, sy);
+      var seamAlpha = smoothstep(runSpan * 0.56, runSpan * 0.92, sy);
 
       var hole = window.__vpHole || { x: W / 2, y: H * 0.48, r: Math.min(W, H) * 0.22 };
       var originX = hole.x || W / 2;
       var originY = hole.y || H * 0.48;
       var rHole = Math.max(46, hole.r || Math.min(W, H) * 0.22);
+
+      // Update the Templu black Voyd reticle dot + 3-step gradated Cobalt/Copper arrows!
+      if (reticleEl) {
+        var defaultY = Math.min(H - 110, Math.max(H * 0.58, originY + Math.min(rHole * 0.92, 165)));
+        var wantY = (hasSwept && targetReticleY !== null && sy > runSpan * 0.85) ? targetReticleY : defaultY;
+        if (reticleY === null) reticleY = defaultY;
+        reticleY += (wantY - reticleY) * (reduce ? 1 : 0.14);
+        var retX = heroFade > 0.2 ? (originX + (sx - originX) * smoothstep(runSpan * 0.65, runSpan * 1.0, sy)) : sx;
+        var mfElRet = atlasEl ? atlasEl.querySelector('.mapframe') : null;
+        var mfR = mfElRet ? mfElRet.getBoundingClientRect() : null;
+        var retInsideMap = mfR && retX >= mfR.left - 24 && retX <= mfR.right + 24 && reticleY >= mfR.top - 24 && reticleY <= mfR.bottom + 24;
+        var retVis = 1 - belowMapBlend;
+        reticleEl.classList.toggle('hide-map', !!(overAtlas || retInsideMap));
+        reticleEl.classList.toggle('on', retVis > 0.08 && extend > 0.35);
+        reticleEl.style.left = (retX + riftWobble(reticleY, t, energy)).toFixed(1) + 'px';
+        reticleEl.style.top = reticleY.toFixed(1) + 'px';
+        reticleEl.style.opacity = (retVis > 0.08 && extend > 0.35 && !overAtlas && !retInsideMap) ? retVis.toFixed(3) : '0';
+      }
 
       // 1. HERO RIFT (skip clearing/redrawing completely once scrolled past hero!)
       if (heroFade > 0.01) {
@@ -3806,7 +3903,7 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
         var topEnd = topStart * (1 - extend);
         var botStart = Math.min(H, originY + rHole * 0.85);
         var botEnd = botStart + (H - botStart) * extend;
-        var heroX = originX + (sx - originX) * smoothstep(runSpan * 0.72, runSpan * 1.05, sy);
+        var heroX = originX + (sx - originX) * smoothstep(runSpan * 0.68, runSpan * 1.0, sy);
 
         var fogW = 36 + energy * 24 + surge * 28;
         var fog = cHero.createLinearGradient(heroX - fogW, 0, heroX + fogW, 0);
@@ -3843,13 +3940,25 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
         if (!pulseClean) { cPulse.setTransform(dpr, 0, 0, dpr, 0, 0); cPulse.clearRect(0, 0, W, H); pulseClean = true; }
       }
 
-      // 3. PAGE-WIDE SINGLE LIVING JAGGED RIFT SEAM — TERMINATES CLEANLY AT THE TOP OF THE FAELSPIRE MAP (#atlas)!
-      var riftBottomY = Math.max(0, Math.min(H, atlasTop));
-      var effectiveSeam = seamAlpha * (riftBottomY > 4 ? smoothstep(0, 64, riftBottomY) : 0);
-      if (effectiveSeam > 0.01 && riftBottomY > 4) {
+      // 3. PAGE-WIDE SINGLE LIVING JAGGED RIFT SEAM — EXTENDS CLEANLY PAST THE MAP (PASSES BEHIND .mapframe) WITH ZERO HORIZONTAL CUTOFF!
+      var mapFade = smoothstep(-H * 0.08, H * 0.62, atlasBottom);
+      var effectiveSeam = seamAlpha * mapFade;
+      if (effectiveSeam > 0.01) {
         cSeam.setTransform(dpr, 0, 0, dpr, 0, 0);
         cSeam.clearRect(0, 0, W, H);
         seamClean = false;
+        cSeam.save();
+        // Mask out ONLY the opaque Faelspire map box (.mapframe) so the Rift passes organically BEHIND the map instead of cutting off horizontally!
+        var mfEl = atlasEl ? atlasEl.querySelector('.mapframe') : null;
+        if (mfEl) {
+          var mr = mfEl.getBoundingClientRect();
+          if (mr.bottom > 0 && mr.top < H && mr.width > 0) {
+            cSeam.beginPath();
+            cSeam.rect(0, 0, W, H);
+            cSeam.rect(mr.left, mr.top, mr.width, mr.height);
+            cSeam.clip('evenodd');
+          }
+        }
         var sFogW = 30 + energy * 18;
         var sFog = cSeam.createLinearGradient(sx - sFogW, 0, sx + sFogW, 0);
         sFog.addColorStop(0, 'rgba(0,0,0,0)');
@@ -3858,24 +3967,9 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
         sFog.addColorStop(0.62, 'rgba(112,38,34,' + (0.18 * effectiveSeam) + ')');
         sFog.addColorStop(1, 'rgba(0,0,0,0)');
         cSeam.fillStyle = sFog;
-        cSeam.fillRect(sx - sFogW, 0, sFogW * 2, riftBottomY);
+        cSeam.fillRect(sx - sFogW, 0, sFogW * 2, H);
 
-        drawJaggedBolt(cSeam, sx, 0, riftBottomY, t, energy, effectiveSeam, 0, false);
-
-        if (atlasTop > 6 && atlasTop < H - 4) {
-          var tipX = sx + riftWobble(riftBottomY, t, energy);
-          cSeam.save();
-          cSeam.globalCompositeOperation = 'lighter';
-          var tg = cSeam.createRadialGradient(tipX, riftBottomY, 0, tipX, riftBottomY, 26);
-          tg.addColorStop(0, 'rgba(255,246,220,' + (0.85 * effectiveSeam) + ')');
-          tg.addColorStop(0.4, 'rgba(229,189,92,' + (0.42 * effectiveSeam) + ')');
-          tg.addColorStop(1, 'rgba(0,0,0,0)');
-          cSeam.fillStyle = tg;
-          cSeam.beginPath();
-          cSeam.arc(tipX, riftBottomY, 26, 0, 6.2832);
-          cSeam.fill();
-          cSeam.restore();
-        }
+        drawJaggedBolt(cSeam, sx, 0, H, t, energy, effectiveSeam, 0, false);
 
         if (!reduce) {
           cSeam.save();
@@ -3886,7 +3980,6 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
             m.y += m.vy;
             if (m.off < 3 || m.y < 0 || m.y > 1) { motes[i] = spawnMote(m.side); continue; }
             var py = m.y * H;
-            if (py > riftBottomY - 6) continue;
             var px = sx + riftWobble(py, t, energy) + m.side * m.off;
             var fade = Math.min(1, m.off / 22) * Math.min(1, (144 - m.off) / 42) * effectiveSeam;
             cSeam.globalAlpha = Math.max(0, m.a * fade * 0.85);
@@ -3897,6 +3990,7 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
           }
           cSeam.restore();
         }
+        cSeam.restore();
       } else if (!seamClean) {
         cSeam.setTransform(dpr, 0, 0, dpr, 0, 0);
         cSeam.clearRect(0, 0, W, H);
