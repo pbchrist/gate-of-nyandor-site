@@ -1,4 +1,4 @@
-import { CASE_COUNT, CLAIM_LABELS, CONTRADICTIONS, FLOORS, REDACTIONS } from "./data.js?v=10";
+import { CASE_COUNT, CLAIM_LABELS, CONTRADICTIONS, FLOORS, REDACTIONS } from "./data.js?v=11";
 import {
   isSoundOn,
   mountCandleFlame,
@@ -17,7 +17,7 @@ import {
   scratchHeading,
   setSound,
   startAtmosphere,
-} from "./fx.js?v=10";
+} from "./fx.js?v=11";
 
 const STORE_KEY = "templu-fractured-v5";
 // The author's tools (the Archivist's Keyring) show only with #draft or ?draft in the address.
@@ -2062,6 +2062,8 @@ loadSealed().then((opened) => {
 
 if (state.entered) {
   enterInterior(true);
+  // Returning visitors who never saw the card get it once too.
+  if (!state.briefed) setTimeout(openHelp, 600);
 } else {
   layoutDoor();
   scratchHeading(document.querySelector(".gate-title"));
