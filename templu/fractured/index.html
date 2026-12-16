@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Aard Voreath Templu — The Fractured Archive. Official Guild history, forbidden contraband, and diverging timestreams of The Gate of Nyandor.">
+<title>Aard Voreath Templu · The Fractured Archive</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./styles.css?v=10">
+<meta name="robots" content="noindex,nofollow">
+<style>
+.testcopy-ribbon { position: relative; z-index: 60; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: center;
+  padding: .25rem .6rem; font: .8rem/1.3 Cinzel, Palatino, serif; letter-spacing: .04em; color: #1c1208; background: #e7c27a; }
+.testcopy-ribbon button { min-height: 30px; padding: .1rem .6rem; font: inherit; color: #f4ead8; background: #2a1844; border: 1px solid #1c1208; border-radius: 4px; cursor: pointer; }
+</style>
+</head>
+<body data-floor="f1">
+<div class="testcopy-ribbon" role="note">Author’s test copy. The keeper runs inside this page, so progress stays in this browser. <button type="button" onclick="window.__templuForget && window.__templuForget()">Start over as a first-timer</button></div>
+
+<!-- Global ambient atmosphere canvas -->
+<canvas id="atmo-canvas" class="atmo-canvas" aria-hidden="true"></canvas>
+
+<!-- ========================================================= EXTERIOR GATE -->
+<section id="gate" class="gate" aria-label="Aard Voreath Templu exterior">
+  <div class="gate-paint" id="gate-paint" aria-hidden="true"></div>
+  <div class="gate-vignette" aria-hidden="true"></div>
+
+  <header class="gate-header">
+    <p class="eyebrow">Seat of the Magical Guild of Voreath</p>
+    <h1 class="gate-title" data-scratch>Aard Voreath Templu</h1>
+    <p class="gate-sub">One official history. Infinite forbidden timestreams.</p>
+    <p class="gate-how">A mystery in the Guild’s archive. Catch its records contradicting each other and descend. <strong>Click the glowing door to begin.</strong></p>
+  </header>
+
+  <button type="button" id="enter-door" class="door-hotspot" aria-label="Enter the Aard Voreath Templu">
+    <span class="door-aura" aria-hidden="true"></span>
+    <span class="door-label">Step Inside</span>
+  </button>
+
+  <!-- Door Guardian Dialog -->
+  <div id="guardian-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="guardian-ask" hidden>
+    <div class="modal-card guardian-card">
+      <p class="eyebrow">Templu Door Guardian</p>
+      <h2 id="guardian-ask" class="guardian-ask">State your business with the Magical Guild of Voreath.</h2>
+      <p class="guardian-sub">Newcomers may walk the upper Archive without spoilers. Those who have walked a telling may break the deeper seals.</p>
+      <div class="guardian-choices">
+        <button type="button" class="choice-btn is-primary" data-side="newcomer">
+          <strong>I come knowing nothing</strong>
+          <small>Begin cold on Floor One · zero book spoilers · playable mystery</small>
+        </button>
+        <button type="button" class="choice-btn" data-side="fv">
+          <strong>I walked <em>The Furbidden Voyd</em></strong>
+          <small>Book One · the reality where she fails</small>
+        </button>
+        <button type="button" class="choice-btn" data-side="dp">
+          <strong>I walked <em>The Divergent Path</em></strong>
+          <small>Book Two · the reality where she succeeds</small>
+        </button>
+        <button type="button" class="choice-btn" data-side="both">
+          <strong>I walked both timestreams</strong>
+          <small>Both tellings · full fracture resonance</small>
+        </button>
+      </div>
+      <div class="guardian-foot">
+        <button type="button" id="guardian-cancel" class="text-btn">Step back outside</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How to Play: shown on first entry, reopened from the topbar -->
+<div id="help-modal" class="modal help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+  <div class="modal-card help-card">
+    <p class="eyebrow">Before you read</p>
+    <h2 id="help-title" class="guardian-ask">How to Play the Archive</h2>
+    <p class="guardian-sub">The Guild keeps one official history. Its own archive disagrees with it. Your job is to catch the records contradicting each other, prove it, and go deeper.</p>
+    <ol class="help-steps">
+      <li><strong>Pin, then link.</strong> Underlined lines are evidence. Click one to pin it, then click the line that contradicts it. A true pair proves a case. A wrong pair raises the Guild Watch, and three wrong pairs bring the archivist’s lantern with a hint.</li>
+      <li><strong>The Candle</strong> <kbd data-mark="C"></kbd>. The Guild inked over what it didn’t want read. Light the candle and sweep it across the page to raise the hidden heat-ink. On a phone, tap or drag your finger. Lit lines can be pinned like any other.</li>
+      <li><strong>The Voyd Rift</strong> <kbd data-mark="R"></kbd>. Deeper down, some records differ between the two books. The rift tears the page between them. Where it refuses to open, the record is the same in both, and that is a clue too.</li>
+      <li><strong>Redactions.</strong> Black bars hide words. Click one and type what belongs there. The clues are in the archive around it.</li>
+      <li><strong>Descend.</strong> Prove a floor’s cases and the stair opens at the bottom of the page. The floor map shows where you are.</li>
+      <li><strong>The seal.</strong> Below the upper floors, the archive holds spoilers. Its seal opens only for readers who can answer questions from the book. Haven’t read them? The upper floors are yours, spoiler-free.</li>
+    </ol>
+    <p class="help-extras">Along the top: <strong>First Era Key</strong> for the old script, <strong>Guild Index &amp; Ties</strong> for every name in the archive, and <strong>Doorway</strong> to step back outside. Reopen this card any time with <strong>How to Play</strong>.</p>
+    <div class="help-foot">
+      <button type="button" id="help-begin" class="gold-btn">Begin</button>
+    </div>
+  </div>
+</div>
+
+<!-- Transition Veil (exterior entry) -->
+<div id="veil" class="veil" hidden aria-hidden="true"></div>
+
+<!-- Spiral-Stair Descent Overlay (floor-to-floor physical drop) -->
+<div id="descent-veil" class="descent-veil" hidden aria-hidden="true">
+  <div class="descent-inner">
+    <p class="eyebrow" id="descent-kicker">Descending the Spiral Stair</p>
+    <p class="descent-code" id="descent-code">B1</p>
+    <p class="descent-title" id="descent-title">Archivist K’aelen’s Stacks</p>
+  </div>
+</div>
+
+<!-- ========================================================= INTERIOR STAGE -->
+<div id="templu" class="templu" hidden>
+  <div class="chamber-bg" aria-hidden="true">
+    <div class="chamber-paint" id="chamber-paint"></div>
+    <div class="chamber-tint"></div>
+    <div class="chamber-vignette"></div>
+  </div>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" id="btn-door" class="pill-btn" title="Return to the Templu doorway">
+        <span class="pill-icon" aria-hidden="true">◈</span> Doorway
+      </button>
+      <span class="topbar-brand">Aard Voreath Templu</span>
+    </div>
+    <div class="topbar-center" id="floor-crumb">
+      <span class="crumb-code" id="crumb-code">F1</span>
+      <span class="crumb-name" id="crumb-name">Floor One · Public Reading Room</span>
+    </div>
+    <div class="topbar-right">
+      <button type="button" id="btn-help" class="pill-btn" title="How to play">
+        <span class="pill-icon" aria-hidden="true">?</span> How to Play
+      </button>
+      <button type="button" id="btn-cipher" class="pill-btn" title="P'taxx's First Era script crib">
+        <span class="pill-icon" aria-hidden="true">✦</span> First Era Key
+      </button>
+      <button type="button" id="btn-index" class="pill-btn" title="Open the full 149-entry Guild Index & Ties web">
+        <span class="pill-icon" aria-hidden="true">☰</span> Guild Index &amp; Ties
+      </button>
+      <button type="button" id="btn-sound" class="pill-btn icon-only" aria-pressed="true" title="Toggle Templu ambient sound">
+        <span id="sound-icon" aria-hidden="true">♪</span>
+      </button>
+      <!-- Author-only Archivist Keyring: shown with #draft or ?draft in the address (app.js) -->
+      <div class="keyring-wrap" id="keyring-wrap" hidden>
+        <button type="button" id="btn-keyring" class="pill-btn icon-only" aria-expanded="false" title="Archivist’s Keyring (jump floors or reset)">
+          <span aria-hidden="true">❖</span>
+        </button>
+        <div id="keyring-menu" class="keyring-menu" hidden>
+          <p class="eyebrow">Archivist’s Keyring</p>
+          <button type="button" data-jump-floor="f1">F1 · Public Reading Room</button>
+          <button type="button" data-jump-floor="b1">B1 · Archivist’s Stacks</button>
+          <button type="button" data-jump-floor="b2">B2 · The Rolls (Fracture #1)</button>
+          <button type="button" data-jump-floor="b3">B3 · The Chronicles (Faelspire Map)</button>
+          <button type="button" data-jump-floor="b4">B4 · Forbidden Stacks (Sol, Tol Deed &amp; 694,473)</button>
+          <button type="button" data-jump-floor="b5">B5 · The Nekonomicon (Fracture #2)</button>
+          <button type="button" data-jump-floor="b6">B6 · The Vault &amp; Timestream Loom</button>
+          <div class="keyring-sep"></div>
+          <button type="button" id="kr-unlock-all">Unlock All Chambers</button>
+          <button type="button" id="kr-reset">Reset &amp; Replay from Doorway</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace: Ziggurat Cross-Section Elevator + Focused Chamber Desk -->
+  <div class="stage">
+    <aside class="ziggurat-rail" aria-label="Templu floors">
+      <div class="ziggurat-crown" aria-hidden="true">
+        <div class="zig-tier t1"></div>
+        <div class="zig-tier t2"></div>
+        <div class="zig-tier t3"></div>
+        <div class="zig-peak-label">The Peak · Council Balcony</div>
+      </div>
+      <div class="ground-line" aria-hidden="true"><span>Ground Level</span></div>
+
+      <nav class="floor-nav" id="floor-nav" aria-label="Descend the Templu"></nav>
+
+      <div class="rail-status" id="rail-status"></div>
+    </aside>
+
+    <main class="chamber" id="chamber" tabindex="-1">
+      <header class="chamber-head" id="chamber-head"></header>
+      <div class="folio-tabs" id="folio-tabs" role="tablist" aria-label="Artifacts in this chamber"></div>
+      <section class="desk-stage" id="desk-stage" aria-live="polite"></section>
+      <footer class="descent-footer" id="descent-footer"></footer>
+    </main>
+  </div>
+</div>
+
+<!-- ========================================================= SLIDE-OVER: FIRST ERA CIPHER KEY -->
+<aside id="cipher-drawer" class="drawer drawer-narrow" role="dialog" aria-modal="true" aria-label="P'taxx's First Era Script Key" hidden>
+  <div class="drawer-head">
+    <div>
+      <p class="eyebrow">Smuggled from P’taxx’s cellar</p>
+      <h2>First Era Script Crib</h2>
+    </div>
+    <button type="button" class="close-x" data-close-drawer="cipher-drawer" aria-label="Close">✕</button>
+  </div>
+  <div class="drawer-body">
+    <p class="ptaxx-inline">“The Guild scrubbed First Era off every public plaque, then left it carved into their own lintels. Match the claws. Every seal in these stacks speaks if you know how to look.” — P’t.</p>
+    <div class="cipher-grid" id="cipher-grid"></div>
+    <div class="cipher-tester">
+      <label for="cipher-input" class="eyebrow">Test a word in First Era claws</label>
+      <input id="cipher-input" type="text" maxlength="24" placeholder="Type any word…" autocomplete="off">
+      <div id="cipher-preview" class="cipher-preview" aria-live="polite"></div>
+    </div>
+  </div>
+</aside>
+
+<!-- ========================================================= SLIDE-OVER: 149-ENTRY GUILD INDEX & TIES -->
+<aside id="index-drawer" class="drawer" role="dialog" aria-modal="true" aria-label="Guild Index and Ties" hidden>
+  <div class="drawer-head">
+    <div>
+      <p class="eyebrow">Floor One Reference Rolls</p>
+      <h2>Guild Index &amp; Ties</h2>
+    </div>
+    <button type="button" class="close-x" data-close-drawer="index-drawer" aria-label="Close">✕</button>
+  </div>
+  <div class="index-controls">
+    <input id="index-search" type="search" placeholder="Search 149 cats, places, and things…" autocomplete="off">
+    <div class="index-tabs" id="index-tabs" role="tablist"></div>
+  </div>
+  <div class="index-layout">
+    <ul class="index-list" id="index-list"></ul>
+    <article class="index-detail" id="index-detail">
+      <p class="muted-note">Select any cat, place, or relic to inspect its public Guild ledger and clickable Ties web.</p>
+    </article>
+  </div>
+</aside>
+
+<!-- ========================================================= MODAL: B4 CRIMSON WAX SEAL (SPOILER BOUNDARY) -->
+<div id="seal-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="seal-title" hidden>
+  <div class="modal-card seal-card">
+    <div class="wax-seal-emblem" id="wax-emblem" aria-hidden="true"><span data-mark="V"></span></div>
+    <p class="eyebrow" style="text-align:center">Edict of Concealment · Floor B4 Threshold</p>
+    <h2 id="seal-title" style="text-align:center">Beyond this stair lie the Forbidden Stacks.</h2>
+    <p class="seal-copy">Floors <strong>B4, B5, and B6</strong> hold contraband from the ends of both tellings. The keeper opens a timestream only to a cat who has walked it: name two moments from its final Part.</p>
+
+    <div class="seal-book-choice">
+      <button type="button" class="tab-chip is-active" data-seal-book="fv">I read <em>The Furbidden Voyd</em></button>
+      <button type="button" class="tab-chip" data-seal-book="dp">I read <em>The Divergent Path</em></button>
+    </div>
+
+    <form id="seal-form" class="seal-form">
+      <label for="seal-answer" id="seal-question" class="seal-question"></label>
+      <div class="input-row">
+        <input id="seal-answer" type="text" autocomplete="off" maxlength="100" placeholder="Your answer…">
+        <button type="submit" class="gold-btn" id="seal-submit">Break the Wax Seal</button>
+      </div>
+      <div class="seal-form-meta">
+        <button type="button" id="seal-other" class="text-btn">Ask a different moment</button>
+        <p id="seal-progress" class="fe-hint" aria-live="polite"></p>
+        <p id="seal-feedback" class="feedback" aria-live="polite"></p>
+      </div>
+    </form>
+
+    <div class="seal-divider"><span>Haven’t read the books yet?</span></div>
+
+    <div class="seal-alt-actions">
+      <a class="ghost-btn" href="https://www.amazon.com/dp/B0G5Z7HNQK" target="_blank" rel="noopener">Start Book One · Amazon →</a>
+      <a class="ghost-btn" href="https://www.thegateofnyandor.com/" target="_blank" rel="noopener">The Gate of Nyandor →</a>
+    </div>
+    <div class="guardian-foot">
+      <button type="button" id="seal-cancel" class="text-btn">Stay on B3 for now</button>
+    </div>
+  </div>
+</div>
+
+<div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+<script type="module" src="./keeper-local.js"></script>
+<script type="module" src="./app.js?v=10"></script>
+</body>
+</html>
