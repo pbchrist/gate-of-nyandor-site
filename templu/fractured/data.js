@@ -200,15 +200,15 @@ export const FLOORS = [
     "paragraphs": [
      "To Archivist K’aelen: Kiton informants confirm that the declaimed brother, P’taxx of Tol, continues operating a [[claim:b1-decoy-shop|cluttered bookshop in the Lower City smelling of squid ink and bergamot]].",
      "He tells anyone who will listen that the Guild’s monopoly is a fraud—that [[claim:b1-memo-spark|every feline in Nyandor is born with the Common Spark]], and that the Strays in the Forest Primeval have kept First Era truths alive for three thousand years.",
-     "More urgently: [[claim:b1-purge|purge every Initiate primer of references to wellsprings and Nyandic currents]] before Assessment Day. If a curious Initiate puts those two pieces together, we will not survive a second Severing."
+     "More urgently: before Assessment Day, [[claim:b1-purge|purge every Initiate primer of its references to wellsprings and Nyandic currents. They are folk superstition, and they waste an Initiate’s study]]."
     ],
     "contraband": {
      "stamp": "STRAY / P’TAXX REALITY · WHY M’OKTO IS TERRIFIED",
      "title": "The One Honest Cat on the Council",
      "paragraphs": [
       {
-       "struck": "Purge every Initiate primer of references to wellsprings and Nyandic currents.",
-       "truth": "Bless M’okto. He isn’t cruel—he’s a historian who knows what the endgame looks like. [[claim:b1-matches|The entire world was destroyed once; he’s trying to hide the matches from Orachys.]]"
+       "struck": "Wellsprings and Nyandic currents are folk superstition.",
+       "truth": "Superstition? M’okto knows exactly what they are. He’s a historian, and he knows how the last world ended. [[claim:b1-matches|The world was destroyed once. He’s hiding the matches from Orachys.]]"
       },
       {
        "struck": "Declaimed brother operates an unlicensed Lower City shop.",
@@ -525,7 +525,7 @@ export const CONTRADICTIONS = [
   "id": "b1-case-mokto",
   "floor": "b1",
   "title": "Why M’okto Scrubbed the Primers",
-  "hint": "On M’okto’s Private Memo, link his purge order on the Guild surface with the real reason burning underneath in Heat-Ink."
+  "hint": "On M’okto’s Private Memo, the Guild calls wellsprings superstition. Link that claim to the real reason burning underneath in heat-ink."
  },
  {
   "id": "b2-case-verdict",
@@ -554,7 +554,7 @@ export const CLAIM_LABELS = {
  "b1-truth-spark": "Heat-Ink: Every cat carries the Common Spark",
  "b1-decoy-shop": "Memo: Lower City squid-ink bookshop",
  "b1-memo-spark": "Memo: Every feline born with the Common Spark",
- "b1-purge": "Memo: Purge Initiate primers of wellsprings",
+ "b1-purge": "Memo: wellsprings are superstition, purge them",
  "b1-matches": "Heat-Ink: Hiding the matches from Orachys",
  "b2-fv-fail": "Book I (Guild): Sory’n FAILED Assessment",
  "b2-decoy-expel": "Book I (Guild): Expelled from Acatdemy",

@@ -2077,3 +2077,13 @@ body:has(.tool-dock:not([hidden])) .chamber { padding-bottom: 5.5rem; }
 /* Cold-read fixes 2026-12-16: the tool dock never covers the page's last lines, a modal or a drawer. */
 .chamber { padding-bottom: 8.5rem; }
 body:has(.modal:not([hidden])) .tool-dock, body:has(.drawer:not([hidden])) .tool-dock { display: none; }
+
+/* Cold-read fixes, round two (2026-12-16) */
+/* A sealed timestream is smoke: it shows, but clicks pass through to the record beneath (its button still works). */
+.fracture-layer.is-sealed-stream { pointer-events: none; }
+.fracture-layer.is-sealed-stream .sealed-stream-btn { pointer-events: auto; }
+/* The wax corner never sits on the folio's reference line. */
+.folio-sheet:has(.folio-wax-corner) .folio-meta { padding-right: 3.6rem; }
+/* A linked name with a gloss reads as a word you can learn. */
+.name-link[data-gloss="1"] { cursor: help; }
+.zig-peak-label { cursor: default; }

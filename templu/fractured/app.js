@@ -1,4 +1,4 @@
-import { CASE_COUNT, CLAIM_LABELS, CONTRADICTIONS, FLOORS, REDACTIONS } from "./data.js?v=17";
+import { CASE_COUNT, CLAIM_LABELS, CONTRADICTIONS, FLOORS, REDACTIONS } from "./data.js?v=18";
 import {
   isSoundOn,
   mountCandleFlame,
@@ -17,7 +17,7 @@ import {
   scratchHeading,
   setSound,
   startAtmosphere,
-} from "./fx.js?v=17";
+} from "./fx.js?v=18";
 
 const STORE_KEY = "templu-fractured-v5";
 // The author's tools (the Archivist's Keyring) show only with #draft or ?draft in the address.
@@ -1668,7 +1668,11 @@ function renderDescentFooter(floor) {
 let descending = false;
 function goFloor(floorId, { instant = false } = {}) {
   if (!isUnlocked(floorId)) {
-    if (floorId === "b4" && (isUnlocked("b3") || state.locusFound)) openSealModal();
+    if (floorId === "b4" && (isUnlocked("b3") || state.locusFound)) { openSealModal(); return; }
+    const above = FLOORS[FLOORS.findIndex((f) => f.id === floorId) - 1];
+    toolToast(floorId === "b4"
+      ? "B4 sits behind the Edict’s wax seal. Reach B3 and find what the Guild left off its map first."
+      : `${floorById(floorId)?.code || "That floor"} is locked. Prove the cases on ${above ? above.code : "the floor above"} to open the stair.`);
     return;
   }
   if (floorId === state.floor && !instant) return;
@@ -2093,7 +2097,10 @@ function linkifyNames(root) {
       btn.type = "button";
       btn.className = "name-link";
       btn.dataset.idxOpen = id;
-      btn.title = "Open in the Guild Index";
+      const known = indexEntries.find((x) => x.id === id);
+      const gloss = (known?.text?.[0] || "").replace(/⟦r:[a-z0-9-]+:[a-z]+⟧/g, "████");
+      btn.title = gloss ? `${known.title}: ${gloss.length > 150 ? `${gloss.slice(0, 149)}…` : gloss} (click for the full ledger)` : "Open in the Guild Index";
+      btn.dataset.gloss = gloss ? "1" : "";
       btn.textContent = m[1];
       frag.append(btn);
       last = m.index + m[1].length;
