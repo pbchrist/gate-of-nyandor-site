@@ -95,8 +95,8 @@ export const FLOORS = [
      "Once the contradiction is proven, decode the three First Era claws on the Survey and lift the black bar above."
     ],
     "ptaxxSolved": [
-     "There it is. Denidrata Sol. Not common cats—the last Archmage of the First Era, standing at the very peak of this ziggurat.",
-     "Hear that click at the far end of the practice hall? Take the spiral stair down to B1."
+     "There it is. Denidrata Sol. Not common cats. The last Archmage of the First Era, standing on top of this ziggurat when it blew.",
+     "Hear that click at the far end of the hall? The stair is open. Go down to B1."
     ]
    },
    {

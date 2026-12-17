@@ -1,4 +1,4 @@
-import { CASE_COUNT, CLAIM_LABELS, CONTRADICTIONS, FLOORS, REDACTIONS } from "./data.js?v=18";
+import { CASE_COUNT, CLAIM_LABELS, CONTRADICTIONS, FLOORS, REDACTIONS } from "./data.js?v=19";
 import {
   isSoundOn,
   mountCandleFlame,
@@ -17,7 +17,7 @@ import {
   scratchHeading,
   setSound,
   startAtmosphere,
-} from "./fx.js?v=18";
+} from "./fx.js?v=19";
 
 const STORE_KEY = "templu-fractured-v5";
 // The author's tools (the Archivist's Keyring) show only with #draft or ?draft in the address.
@@ -46,6 +46,7 @@ const DEFAULT_STATE = {
   diceCast: false,
   selectedLoomNode: "open-branch",
   writtenMargins: {},
+  learned: {},
   reveals: {},
   verdicts: {},
   provenClaims: {},
@@ -91,6 +92,8 @@ function loadState() {
       solved: raw.solved || {},
       proven: raw.proven || {},
       writtenMargins: raw.writtenMargins || {},
+      // Anyone who played before the room taught by doing already knows the tools.
+      learned: raw.learned || (raw.entered || raw.briefed || Object.keys(raw.provenClaims || {}).length ? allLearned() : {}),
       reveals: raw.reveals || {},
       verdicts: raw.verdicts || {},
       webStage: raw.webStage || {},
@@ -317,6 +320,214 @@ function quillWords(html) {
   });
 }
 
+/* ------------------------------------------------------------------ Teaching by doing
+   Nobody reads a rules card. Floor One teaches the loop one move at a time, through P'taxx's margin,
+   and every tool stays hidden until the room hands it over. Returning players get everything. */
+function learnKeys() {
+  return ["arrived", "candle", "key", "tabs", "footer", "modes", "index", "watch", "rift"];
+}
+function allLearned() {
+  return Object.fromEntries(learnKeys().map((k) => [k, true]));
+}
+function learn(key, { pulse = null, toast = null } = {}) {
+  if (state.learned[key]) return false;
+  state.learned[key] = true;
+  saveState();
+  syncLearned();
+  if (pulse) {
+    const el = document.querySelector(pulse);
+    if (el) {
+      el.classList.add("just-arrived", "tut-target");
+      el.addEventListener("click", () => el.classList.remove("tut-target"), { once: true });
+      setTimeout(() => el.classList.remove("just-arrived"), 1200);
+    }
+  }
+  if (toast) toolToast(toast);
+  return true;
+}
+function syncLearned() {
+  const b = document.body.classList;
+  for (const k of learnKeys()) b.toggle(`no-${k}`, !state.learned[k]);
+  b.toggle("tut-f1", !!tutStep());
+}
+// Where the newcomer stands on Floor One, read straight from what they have done.
+function tutStep() {
+  if (state.learned.footer || state.floor !== "f1") return null;
+  if (!state.proven["f1-case-severing"]) return pinnedClaimId === "f1-blame" ? "heat" : "lie";
+  if (!state.solved["sol-name"]) return "name";
+  return "descend";
+}
+const TUT_LINES = {
+  lie: [
+    "Keep your voice down. K’aelen is still on the stair.",
+    "This is the Guild’s record of the Severing. Every kitten in Nyand learns it by heart.",
+    "One line in it is a lie. The glowing one. Touch it.",
+  ],
+  heat: [
+    "Got it. You’re holding their lie.",
+    "Now the candle. It’s lit. Sweep it over the page. My ink only shows under heat.",
+    "Find the line that breaks theirs. Touch it.",
+  ],
+  name: [
+    "Proven. Three thousand years of slander, broken by one candle.",
+    "Now the name they struck out. The priests scrubbed it. The masons forgot to.",
+    "Open their Survey. The tab above the page.",
+  ],
+  "name:f1-survey": [
+    "Three claws cut in the stone. First Era script. Nobody reads it anymore.",
+    "Except me. My Key is up top. The First Era Key. Three claws, three letters, one surname.",
+    "Carry it back to the Vulgate and lift the black bar.",
+  ],
+  "name:back": [
+    "You have the name. Click the black bar on the Vulgate and write it in.",
+  ],
+};
+let tutSawSurvey = false;
+let lastTutKey = null;
+function tutorialMargin(art) {
+  const step = tutStep();
+  if (!step || step === "descend") return null;
+  let key = step;
+  if (step === "name" && art.id === "f1-survey") key = "name:f1-survey";
+  else if (step === "name" && tutSawSurvey) key = "name:back";
+  return { key: `tut:${key}`, lines: TUT_LINES[key] };
+}
+function tutorialMode(art) {
+  const step = tutStep();
+  if (step === "lie") return "guild";
+  if (step === "heat") return "candle";
+  if (step === "name") return art.id === "f1-vulgate" ? "guild" : state.truthMode;
+  return null;
+}
+function markTutorial(art) {
+  document.querySelectorAll(".tut-target:not(.just-arrived)").forEach((el) => {
+    if (el.closest("#desk-stage, #folio-tabs, #descent-footer")) el.classList.remove("tut-target");
+  });
+  const step = tutStep();
+  syncLearned();
+  if (!step) return;
+  if (step === "heat") learn("candle", { pulse: '#tool-dock .is-candle' });
+  if (step === "name") {
+    learn("tabs");
+    if (art.id === "f1-survey") {
+      tutSawSurvey = true;
+      learn("key", { pulse: "#btn-cipher" });
+    }
+  }
+  if (step === "descend") {
+    learn("footer");
+    learn("modes");
+  }
+  const sel = {
+    lie: '[data-claim="f1-blame"]',
+    heat: '[data-claim="f1-blast-heat"]',
+    name: art.id === "f1-survey" ? '[data-artifact="f1-vulgate"]' : tutSawSurvey ? ".redaction-bar" : '[data-artifact="f1-survey"]',
+    descend: "#descent-footer [data-go-floor]",
+  }[step];
+  // The descent footer renders after the folio, so mark on the next frame.
+  requestAnimationFrame(() => {
+    if (tutStep() === null && step !== "descend") return;
+    document.querySelectorAll(sel).forEach((el) => el.classList.add("tut-target"));
+    if (step !== "descend") document.querySelector("#desk-stage .ptaxx-margin")?.classList.add("is-tutor");
+    // On a phone the margin sits above the page. Once P'taxx finishes writing, bring the target into view.
+    const stepKey = `${step}:${art.id}`;
+    if (stepKey !== lastTutKey && window.innerWidth <= 860) {
+      setTimeout(() => {
+        if (tutStep() === step) document.querySelector(sel)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 2800);
+    }
+    lastTutKey = stepKey;
+  });
+}
+
+/* A proof lands like a stamp on the whole room. */
+function proofStamp(title) {
+  const el = document.createElement("div");
+  el.className = "proof-stamp";
+  el.innerHTML = `PROVEN<small>${esc(title || "")}</small>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2400);
+}
+
+/* ------------------------------------------------------------------ Arrival
+   The first walk into Floor One. The hall, the sconces, a lantern on the far stair, four lines. */
+function playArrival(done) {
+  const el = $("arrival");
+  if (!el) return done();
+  el.hidden = false;
+  el.classList.remove("is-leaving");
+  const lines = [...el.querySelectorAll(".arr-line")];
+  const go = $("arr-go");
+  const timers = [];
+  const at = [700, 2600, 6200, 8600, 11000];
+  lines.forEach((ln, i) =>
+    timers.push(setTimeout(() => {
+      lines.slice(0, i).forEach((p) => p.classList.add("is-past"));
+      ln.classList.add("is-on");
+    }, at[i] ?? 700 + i * 2400))
+  );
+  timers.push(setTimeout(() => go.classList.add("is-on"), 12400));
+  const stopDust = arrivalDust($("arr-dust"));
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    timers.forEach(clearTimeout);
+    learn("arrived");
+    playCandleWhoosh();
+    el.classList.add("is-leaving");
+    done();
+    setTimeout(() => {
+      el.hidden = true;
+      stopDust();
+      lines.forEach((p) => p.classList.remove("is-on", "is-past"));
+      go.classList.remove("is-on");
+    }, 1150);
+  };
+  go.onclick = finish;
+  $("arr-skip").onclick = finish;
+}
+function arrivalDust(canvas) {
+  if (!canvas || matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
+  const c = canvas.getContext("2d");
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  let w, h, raf = 0;
+  const size = () => {
+    w = canvas.clientWidth; h = canvas.clientHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  size();
+  window.addEventListener("resize", size);
+  const motes = Array.from({ length: 140 }, () => ({
+    x: Math.random(), y: Math.random(), z: 0.3 + Math.random() * 0.7,
+    vx: (Math.random() - 0.3) * 0.00012, vy: -(0.00004 + Math.random() * 0.00016), p: Math.random() * 6.28,
+    warm: Math.random() < 0.78,
+  }));
+  const t0 = performance.now();
+  const frame = (t) => {
+    const k = Math.min(1, (t - t0) / 3000);
+    c.clearRect(0, 0, w, h);
+    for (const m of motes) {
+      m.x += m.vx * 16 + Math.sin(t / 1900 + m.p) * 0.00008;
+      m.y += m.vy * 16;
+      if (m.y < -0.02) { m.y = 1.02; m.x = Math.random(); }
+      if (m.x > 1.02) m.x = -0.02;
+      // Brighter inside the shaft of light falling from the upper left.
+      const shaft = Math.max(0, 1 - Math.abs(m.x - (0.36 + (m.y - 0.2) * 0.32)) / 0.16);
+      const a = k * (0.12 + 0.5 * shaft) * (0.6 + 0.4 * Math.sin(t / 700 + m.p)) * m.z;
+      const r = (0.6 + m.z * 1.9) * (1 + shaft * 0.5);
+      c.fillStyle = m.warm ? `rgba(255,214,150,${a})` : `rgba(196,168,255,${a})`;
+      c.beginPath();
+      c.arc(m.x * w, m.y * h, r, 0, 6.283);
+      c.fill();
+    }
+    raf = requestAnimationFrame(frame);
+  };
+  raf = requestAnimationFrame(frame);
+  return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", size); };
+}
+
 function ptaxxMarginHtml(marginKey, paragraphs) {
   const firstTime = !state.writtenMargins[marginKey];
   if (firstTime) {
@@ -416,6 +627,7 @@ async function handleClaimClick(claimId) {
     floorWatch = Math.max(0, floorWatch - 1);
     lastClaspMsg = { text: `${match.verdict} — P’taxx: “${match.ptaxxReact}”`, isError: false };
     playContradictionSeal();
+    proofStamp(casesForFloor(state.floor).find((c) => c.id === match.id)?.title);
     checkFloorUnlocks();
     saveState();
     renderAll();
@@ -425,6 +637,7 @@ async function handleClaimClick(claimId) {
   // Mismatch -> Guild Watch tension!
   floorWatch += 1;
   state.watchAlerts += 1;
+  state.learned.watch = true;
   playLanternThud();
   const nextCase = casesForFloor(state.floor).find((c) => !state.proven[c.id]);
   if (floorWatch >= 3) {
@@ -471,10 +684,10 @@ function renderCaseLedger(floor) {
     ? `<div class="clasp-row">
         <span>Pinned:</span>
         <span class="clasp-chip">${esc(pinnedLabel)} <button type="button" class="clasp-clear" data-clear-pin aria-label="Unpin evidence">×</button></span>
-        <span>→ Now click the contradicting claim (use the Heat-Ink flame or Voyd Rift).</span>
+        <span>→ Now click the contradicting claim (${state.learned.rift ? "use the candle or the Voyd Rift" : "the candle brings up the hidden ink"}).</span>
       </div>`
     : !allDone
-      ? `<div class="clasp-row"><span>Click any underlined claim below to pin it, then link it to the contradicting truth.</span></div>`
+      ? `<div class="clasp-row is-idle"><span>Click any underlined claim below to pin it, then link it to the contradicting truth.</span></div>`
       : "";
 
   const fbHtml = lastClaspMsg
@@ -633,6 +846,7 @@ function renderRedactionPrompt(redactionId) {
 function renderArtifact(floor, art) {
   renderArtifactBody(floor, art);
   linkifyNames($("desk-stage"));
+  markTutorial(art);
 }
 
 function renderArtifactBody(floor, art) {
@@ -663,8 +877,11 @@ function renderArtifactBody(floor, art) {
 
     const restricted = art.stamp.includes("RESTRICTED") || art.stamp.includes("COUNCIL");
     const solvedThisFloor = floorSolved(floor);
-    const marginLines = solvedThisFloor && art.ptaxxSolved ? art.ptaxxSolved : art.ptaxx;
-    const marginKey = `${art.id}:${solvedThisFloor ? "solved" : "open"}`;
+    const tutor = floor.id === "f1" ? tutorialMargin(art) : null;
+    const marginLines = tutor ? tutor.lines : solvedThisFloor && art.ptaxxSolved ? art.ptaxxSolved : art.ptaxx;
+    const marginKey = tutor ? tutor.key : `${art.id}:${solvedThisFloor ? "solved" : "open"}`;
+    const tutMode = floor.id === "f1" ? tutorialMode(art) : null;
+    if (tutMode) state.truthMode = tutMode;
     const hasUnsolvedRedaction = art.paragraphs.some((p) => {
       if (typeof p !== "string") return false;
       const m = p.match(/\[\[redact:([a-z0-9-]+)\]\]/g);
@@ -1726,6 +1943,22 @@ function renderAll() {
   renderRail();
   renderChamber();
   syncToolDock();
+  teachFloor();
+}
+
+// Each new floor hands over one more tool, and says so once.
+function teachFloor() {
+  if (!state.entered) return;
+  const at = FLOORS.findIndex((f) => f.id === state.floor);
+  if (at >= 1) {
+    learn("footer");
+    learn("modes");
+    learn("index", { pulse: "#btn-index", toast: "The Guild Index, top right. Every name in these pages is filed there. Click a name to open it." });
+  }
+  if (at >= 2) {
+    learn("rift", { pulse: "#tool-dock .is-rift", toast: "The Voyd Rift. R, or the button. It tears the page into the other telling." });
+  }
+  syncLearned();
 }
 
 /* ------------------------------------------------------------------ Wax Seal Modal (B4 Gate) */
@@ -2115,6 +2348,7 @@ function linkifyNames(root) {
 function openIndexAt(id) {
   const found = indexEntries.find((x) => x.id === id);
   if (!found) return;
+  learn("index");
   indexShown = id;
   indexCat = found.cat;
   $("index-search").value = "";
@@ -2159,7 +2393,7 @@ function bindEvents() {
     saveState();
     $("guardian-modal").hidden = true;
     enterInterior(false);
-    if (!state.briefed) setTimeout(openHelp, 900);
+    if (!state.learned.arrived) setTimeout(() => playArrival(() => {}), 380);
   });
   $("btn-help")?.addEventListener("click", openHelp);
   // The newcomer's door at the seal: the run ends here, with what they proved and the way into the books.
@@ -2181,7 +2415,10 @@ function bindEvents() {
   });
 
   $("btn-door")?.addEventListener("click", returnToDoor);
-  $("btn-cipher")?.addEventListener("click", () => openDrawer("cipher-drawer"));
+  $("btn-cipher")?.addEventListener("click", () => {
+    $("btn-cipher").classList.remove("tut-target");
+    openDrawer("cipher-drawer");
+  });
   $("btn-index")?.addEventListener("click", () => openDrawer("index-drawer"));
   $("btn-sound")?.addEventListener("click", (e) => {
     setSound(!isSoundOn());
@@ -2402,8 +2639,8 @@ function mountToolDock() {
     if (!state.entered || e.metaKey || e.ctrlKey || e.altKey || !$("help-modal").hidden) return;
     if (e.target.closest("input, textarea, select, [contenteditable]")) return;
     const k = e.key.toLowerCase();
-    if (k === "c") useTool("candle");
-    if (k === "r") useTool("rift");
+    if (k === "c" && state.learned.candle) useTool("candle");
+    if (k === "r" && state.learned.rift) useTool("rift");
   });
 }
 
@@ -2508,8 +2745,7 @@ loadSealed().then((opened) => {
 
 if (state.entered) {
   enterInterior(true);
-  // Returning visitors who never saw the card get it once too.
-  if (!state.briefed) setTimeout(openHelp, 600);
+  if (!state.learned.arrived) playArrival(() => {});
 } else {
   layoutDoor();
   scratchHeading(document.querySelector(".gate-title"));
