@@ -80,6 +80,11 @@
         "title": "C.A.T.’s dice"
       },
       {
+        "kind": "ledger",
+        "id": "timestreams",
+        "title": "Timestreams"
+      },
+      {
         "kind": "leaf",
         "id": "the-constant",
         "title": "The failed Assessment"
@@ -174,6 +179,26 @@
         "kind": "ledger",
         "id": "registus",
         "title": "King Registus"
+      },
+      {
+        "kind": "ledger",
+        "id": "irlandia",
+        "title": "Irlandia"
+      },
+      {
+        "kind": "ledger",
+        "id": "tol-dominion",
+        "title": "The Tol Dominion"
+      },
+      {
+        "kind": "ledger",
+        "id": "the-voyd",
+        "title": "The Voyd"
+      },
+      {
+        "kind": "ledger",
+        "id": "sols-diary",
+        "title": "Sol’s Diary"
       },
       {
         "kind": "leaf",
@@ -445,6 +470,11 @@
         "kind": "ledger",
         "id": "axmar",
         "title": "Professor Axmar"
+      },
+      {
+        "kind": "ledger",
+        "id": "tol-dominion",
+        "title": "The Tol Dominion"
       },
       {
         "kind": "ledger",
@@ -737,6 +767,11 @@
         "kind": "ledger",
         "id": "guild",
         "title": "The Magical Guild of Voreath"
+      },
+      {
+        "kind": "ledger",
+        "id": "sols-diary",
+        "title": "Sol’s Diary"
       },
       {
         "kind": "leaf",
@@ -1342,8 +1377,18 @@
       },
       {
         "kind": "ledger",
+        "id": "archives",
+        "title": "The Archives"
+      },
+      {
+        "kind": "ledger",
         "id": "sanctity-oath",
         "title": "The Sanctity Oath"
+      },
+      {
+        "kind": "ledger",
+        "id": "common-spark",
+        "title": "The Common Spark"
       },
       {
         "kind": "leaf",
@@ -1757,6 +1802,11 @@
       },
       {
         "kind": "ledger",
+        "id": "archives",
+        "title": "The Archives"
+      },
+      {
+        "kind": "ledger",
         "id": "chorus-of-truths",
         "title": "The Chorus of Truths"
       }
@@ -1888,6 +1938,11 @@
         "kind": "ledger",
         "id": "kaelen",
         "title": "K’aelen"
+      },
+      {
+        "kind": "ledger",
+        "id": "archmages-vault",
+        "title": "The Vault"
       },
       {
         "kind": "ledger",
@@ -2037,6 +2092,11 @@
         "kind": "ledger",
         "id": "jito",
         "title": "Jito D’ren"
+      },
+      {
+        "kind": "ledger",
+        "id": "udorria",
+        "title": "Udorria"
       },
       {
         "kind": "ledger",
@@ -2838,6 +2898,11 @@
         "kind": "ledger",
         "id": "soryn",
         "title": "Sory’n of Tol"
+      },
+      {
+        "kind": "ledger",
+        "id": "irlandia",
+        "title": "Irlandia"
       }
     ]
   },
@@ -3212,6 +3277,16 @@
         "kind": "ledger",
         "id": "guild",
         "title": "The Magical Guild of Voreath"
+      },
+      {
+        "kind": "ledger",
+        "id": "council-chamber",
+        "title": "The High Council Chamber"
+      },
+      {
+        "kind": "ledger",
+        "id": "common-spark",
+        "title": "The Common Spark"
       }
     ]
   },
@@ -3271,6 +3346,16 @@
         "kind": "ledger",
         "id": "aard-voreath-templu",
         "title": "Aard Voreath Templu"
+      },
+      {
+        "kind": "ledger",
+        "id": "archives",
+        "title": "The Archives"
+      },
+      {
+        "kind": "ledger",
+        "id": "archmages-vault",
+        "title": "The Vault"
       }
     ]
   },
@@ -4241,6 +4326,11 @@
         "kind": "ledger",
         "id": "strays",
         "title": "The Strays"
+      },
+      {
+        "kind": "ledger",
+        "id": "common-spark",
+        "title": "The Common Spark"
       },
       {
         "kind": "leaf",
@@ -5404,6 +5494,16 @@
         "kind": "ledger",
         "id": "great-severing",
         "title": "The Great Severing"
+      },
+      {
+        "kind": "ledger",
+        "id": "irlandia",
+        "title": "Irlandia"
+      },
+      {
+        "kind": "ledger",
+        "id": "tol-dominion",
+        "title": "The Tol Dominion"
       }
     ]
   },
@@ -5721,6 +5821,16 @@
       },
       {
         "kind": "ledger",
+        "id": "archives",
+        "title": "The Archives"
+      },
+      {
+        "kind": "ledger",
+        "id": "council-chamber",
+        "title": "The High Council Chamber"
+      },
+      {
+        "kind": "ledger",
         "id": "nekonomicon",
         "title": "The Nekonomicon"
       },
@@ -5947,6 +6057,11 @@
       },
       {
         "kind": "ledger",
+        "id": "golden-stairway",
+        "title": "The Golden Stairway"
+      },
+      {
+        "kind": "ledger",
         "id": "construct",
         "title": "The Construct"
       },
@@ -5964,6 +6079,11 @@
         "kind": "ledger",
         "id": "the-assessment",
         "title": "The Assessment"
+      },
+      {
+        "kind": "ledger",
+        "id": "lingams",
+        "title": "The Lingams"
       },
       {
         "kind": "leaf",
@@ -6026,6 +6146,11 @@
         "kind": "ledger",
         "id": "proving-ground",
         "title": "The Proving Ground"
+      },
+      {
+        "kind": "ledger",
+        "id": "golden-stairway",
+        "title": "The Golden Stairway"
       },
       {
         "kind": "ledger",
@@ -6390,6 +6515,11 @@
         "kind": "ledger",
         "id": "ebon-heights",
         "title": "Ebon Heights"
+      },
+      {
+        "kind": "ledger",
+        "id": "tol-dominion",
+        "title": "The Tol Dominion"
       }
     ]
   },
@@ -7910,6 +8040,11 @@
       },
       {
         "kind": "ledger",
+        "id": "udorria",
+        "title": "Udorria"
+      },
+      {
+        "kind": "ledger",
         "id": "strays",
         "title": "The Strays"
       }
@@ -8074,6 +8209,474 @@
     ]
   },
   {
+    "cat": "Places",
+    "id": "irlandia",
+    "title": "Irlandia",
+    "text": [
+      "Faelspire’s neighbour across the Headwaters. The two have never been friends."
+    ],
+    "tags": {
+      "record": "FOREIGN RECORD",
+      "stream": "Both tellings",
+      "earned": "Open to every reader",
+      "pages": "The Faelspire atlas"
+    },
+    "leaf": {
+      "id": "places-irlandia",
+      "sealed": [
+        {
+          "id": "fv-1",
+          "book": "fv",
+          "bead": 1,
+          "floor": 3,
+          "heading": "The Furbidden Voyd · the first bead",
+          "earned": "The Furbidden Voyd, bead 1"
+        },
+        {
+          "id": "fv-2",
+          "book": "fv",
+          "bead": 2,
+          "floor": 3,
+          "heading": "The Furbidden Voyd · the second bead",
+          "earned": "The Furbidden Voyd, bead 2"
+        },
+        {
+          "id": "dp-2",
+          "book": "dp",
+          "bead": 2,
+          "floor": 3,
+          "heading": "The Divergent Path · the second bead",
+          "earned": "The Divergent Path, bead 2"
+        },
+        {
+          "id": "dp-3",
+          "book": "dp",
+          "bead": 3,
+          "floor": 3,
+          "heading": "The Divergent Path · the third bead",
+          "earned": "The Divergent Path, bead 3"
+        }
+      ]
+    },
+    "links": [
+      {
+        "kind": "ledger",
+        "id": "registus",
+        "title": "King Registus"
+      },
+      {
+        "kind": "ledger",
+        "id": "denidrata-sol",
+        "title": "Denidrata Sol"
+      },
+      {
+        "kind": "ledger",
+        "id": "reeti",
+        "title": "Reet’i"
+      },
+      {
+        "kind": "ledger",
+        "id": "council-chamber",
+        "title": "The High Council Chamber"
+      },
+      {
+        "kind": "ledger",
+        "id": "tol-dominion",
+        "title": "The Tol Dominion"
+      },
+      {
+        "kind": "ledger",
+        "id": "udorria",
+        "title": "Udorria"
+      }
+    ]
+  },
+  {
+    "cat": "Places",
+    "id": "tol-dominion",
+    "title": "The Tol Dominion",
+    "text": [
+      "Mineral-rich, and the gateway to the North, below the Shard-Tooth Peaks."
+    ],
+    "tags": {
+      "record": "FOREIGN RECORD",
+      "stream": "Both tellings",
+      "earned": "Open to every reader",
+      "pages": "The Faelspire atlas"
+    },
+    "leaf": {
+      "id": "places-tol-dominion",
+      "sealed": [
+        {
+          "id": "fv-2",
+          "book": "fv",
+          "bead": 2,
+          "floor": 3,
+          "heading": "The Furbidden Voyd · the second bead",
+          "earned": "The Furbidden Voyd, bead 2"
+        },
+        {
+          "id": "dp-2",
+          "book": "dp",
+          "bead": 2,
+          "floor": 3,
+          "heading": "The Divergent Path · the second bead",
+          "earned": "The Divergent Path, bead 2"
+        },
+        {
+          "id": "dp-3",
+          "book": "dp",
+          "bead": 3,
+          "floor": 3,
+          "heading": "The Divergent Path · the third bead",
+          "earned": "The Divergent Path, bead 3"
+        }
+      ]
+    },
+    "links": [
+      {
+        "kind": "ledger",
+        "id": "irlandia",
+        "title": "Irlandia"
+      },
+      {
+        "kind": "ledger",
+        "id": "tol-manor",
+        "title": "Tol Manor"
+      },
+      {
+        "kind": "ledger",
+        "id": "soryn",
+        "title": "Sory’n of Tol"
+      },
+      {
+        "kind": "ledger",
+        "id": "denidrata-sol",
+        "title": "Denidrata Sol"
+      },
+      {
+        "kind": "ledger",
+        "id": "sols-diary",
+        "title": "Sol’s Diary"
+      },
+      {
+        "kind": "ledger",
+        "id": "registus",
+        "title": "King Registus"
+      },
+      {
+        "kind": "ledger",
+        "id": "udorria",
+        "title": "Udorria"
+      }
+    ]
+  },
+  {
+    "cat": "Places",
+    "id": "udorria",
+    "title": "Udorria",
+    "text": [
+      "The western lands past the Forest Primeval. Home of the silk trade.",
+      "If she ever had to flee Faelspire, Sory’n would go to Udorria. They don’t hate Faelspire as much."
+    ],
+    "tags": {
+      "record": "FOREIGN RECORD",
+      "stream": "Both tellings",
+      "earned": "Open to every reader",
+      "knownBy": "Sory'n, Doye",
+      "pages": "The Faelspire atlas · FV p. 18"
+    },
+    "leaf": {
+      "id": "places-udorria",
+      "sealed": [
+        {
+          "id": "dp-3",
+          "book": "dp",
+          "bead": 3,
+          "floor": 3,
+          "heading": "The Divergent Path · the third bead",
+          "earned": "The Divergent Path, bead 3"
+        }
+      ]
+    },
+    "links": [
+      {
+        "kind": "ledger",
+        "id": "irlandia",
+        "title": "Irlandia"
+      },
+      {
+        "kind": "ledger",
+        "id": "tol-dominion",
+        "title": "The Tol Dominion"
+      },
+      {
+        "kind": "ledger",
+        "id": "forest-primeval",
+        "title": "The Forest Primeval"
+      },
+      {
+        "kind": "ledger",
+        "id": "greytails",
+        "title": "King Catophilus and Queen M’areta Greytail"
+      }
+    ]
+  },
+  {
+    "cat": "Places",
+    "id": "archives",
+    "title": "The Archives",
+    "text": [
+      "The Guild’s library, buried beneath the Templu. Scrolls, tapestries and sacred texts, stacked to the ceiling."
+    ],
+    "tags": {
+      "record": "GUILD RECORD — RESTRICTED",
+      "stream": "Both tellings",
+      "earned": "Open to every reader",
+      "pages": "The Faelspire atlas"
+    },
+    "leaf": {
+      "id": "places-archives",
+      "sealed": [
+        {
+          "id": "fv-2",
+          "book": "fv",
+          "bead": 2,
+          "floor": 3,
+          "heading": "The Furbidden Voyd · the second bead",
+          "earned": "The Furbidden Voyd, bead 2"
+        },
+        {
+          "id": "dp-2",
+          "book": "dp",
+          "bead": 2,
+          "floor": 3,
+          "heading": "The Divergent Path · the second bead",
+          "earned": "The Divergent Path, bead 2"
+        },
+        {
+          "id": "dp-3",
+          "book": "dp",
+          "bead": 3,
+          "floor": 3,
+          "heading": "The Divergent Path · the third bead",
+          "earned": "The Divergent Path, bead 3"
+        }
+      ]
+    },
+    "links": [
+      {
+        "kind": "ledger",
+        "id": "aard-voreath-templu",
+        "title": "Aard Voreath Templu"
+      },
+      {
+        "kind": "ledger",
+        "id": "nekonomicon",
+        "title": "The Nekonomicon"
+      },
+      {
+        "kind": "ledger",
+        "id": "archmages-vault",
+        "title": "The Vault"
+      },
+      {
+        "kind": "ledger",
+        "id": "kaelen",
+        "title": "K’aelen"
+      },
+      {
+        "kind": "ledger",
+        "id": "doye",
+        "title": "Doye Spottedlegs"
+      },
+      {
+        "kind": "ledger",
+        "id": "ptaxx",
+        "title": "P’taxx of Tol"
+      },
+      {
+        "kind": "ledger",
+        "id": "sols-diary",
+        "title": "Sol’s Diary"
+      }
+    ]
+  },
+  {
+    "cat": "Places",
+    "id": "archmages-vault",
+    "title": "The Vault",
+    "text": [],
+    "tags": null,
+    "leaf": {
+      "id": "places-archmages-vault",
+      "sealed": [
+        {
+          "id": "fv-2",
+          "book": "fv",
+          "bead": 2,
+          "floor": 3,
+          "heading": "The Furbidden Voyd · the second bead",
+          "earned": "The Furbidden Voyd, bead 2"
+        },
+        {
+          "id": "fv-3",
+          "book": "fv",
+          "bead": 3,
+          "floor": 3,
+          "heading": "The Furbidden Voyd · the third bead",
+          "earned": "The Furbidden Voyd, bead 3"
+        },
+        {
+          "id": "dp-2",
+          "book": "dp",
+          "bead": 2,
+          "floor": 3,
+          "heading": "The Divergent Path · the second bead",
+          "earned": "The Divergent Path, bead 2"
+        }
+      ]
+    },
+    "links": [
+      {
+        "kind": "ledger",
+        "id": "archives",
+        "title": "The Archives"
+      },
+      {
+        "kind": "ledger",
+        "id": "sols-diary",
+        "title": "Sol’s Diary"
+      },
+      {
+        "kind": "ledger",
+        "id": "nekonomicon",
+        "title": "The Nekonomicon"
+      },
+      {
+        "kind": "ledger",
+        "id": "mokto",
+        "title": "M’okto Spottedlegs"
+      },
+      {
+        "kind": "ledger",
+        "id": "kaelen",
+        "title": "K’aelen"
+      }
+    ]
+  },
+  {
+    "cat": "Places",
+    "id": "council-chamber",
+    "title": "The High Council Chamber",
+    "text": [],
+    "tags": null,
+    "leaf": {
+      "id": "places-council-chamber",
+      "sealed": [
+        {
+          "id": "fv-3",
+          "book": "fv",
+          "bead": 3,
+          "floor": 3,
+          "heading": "The Furbidden Voyd · the third bead",
+          "earned": "The Furbidden Voyd, bead 3"
+        },
+        {
+          "id": "dp-2",
+          "book": "dp",
+          "bead": 2,
+          "floor": 3,
+          "heading": "The Divergent Path · the second bead",
+          "earned": "The Divergent Path, bead 2"
+        },
+        {
+          "id": "dp-3",
+          "book": "dp",
+          "bead": 3,
+          "floor": 3,
+          "heading": "The Divergent Path · the third bead",
+          "earned": "The Divergent Path, bead 3"
+        }
+      ]
+    },
+    "links": [
+      {
+        "kind": "ledger",
+        "id": "irlandia",
+        "title": "Irlandia"
+      },
+      {
+        "kind": "ledger",
+        "id": "council",
+        "title": "The Guild Council"
+      },
+      {
+        "kind": "ledger",
+        "id": "aard-voreath-templu",
+        "title": "Aard Voreath Templu"
+      },
+      {
+        "kind": "ledger",
+        "id": "timestreams",
+        "title": "Timestreams"
+      },
+      {
+        "kind": "ledger",
+        "id": "edict-of-concealment",
+        "title": "The Edict of Concealment"
+      }
+    ]
+  },
+  {
+    "cat": "Places",
+    "id": "golden-stairway",
+    "title": "The Golden Stairway",
+    "text": [
+      "It climbs from the back of the Templu to the Proving Ground. Initiates go up on all fours. A bell rings every ninth step.",
+      "Every riser is carved with First Era script. The claw marks of everyone who climbed before.",
+      "In C.A.T.’s smoke, Sory’n runs back down it after the Assessment. Too fast. Stumbling."
+    ],
+    "tags": {
+      "record": "ASSESSMENT SITE",
+      "stream": "Both tellings",
+      "earned": "Open to every reader",
+      "knownBy": "Sory'n, C.A.T.",
+      "pages": "FV p. 30 · DP p. 6"
+    },
+    "leaf": {
+      "id": "places-golden-stairway",
+      "sealed": []
+    },
+    "links": [
+      {
+        "kind": "ledger",
+        "id": "proving-ground",
+        "title": "The Proving Ground"
+      },
+      {
+        "kind": "ledger",
+        "id": "script",
+        "title": "First Era script"
+      },
+      {
+        "kind": "ledger",
+        "id": "the-assessment",
+        "title": "The Assessment"
+      },
+      {
+        "kind": "ledger",
+        "id": "mount-sylvest",
+        "title": "Mount Sylvest"
+      },
+      {
+        "kind": "ledger",
+        "id": "lingams",
+        "title": "The Lingams"
+      }
+    ]
+  },
+  {
     "cat": "Things",
     "id": "voreath",
     "title": "Voreath",
@@ -8144,6 +8747,11 @@
         "kind": "ledger",
         "id": "pact",
         "title": "The Pact of the Nine"
+      },
+      {
+        "kind": "ledger",
+        "id": "the-voyd",
+        "title": "The Voyd"
       },
       {
         "kind": "leaf",
@@ -8284,6 +8892,11 @@
         "kind": "ledger",
         "id": "baubles",
         "title": "Infusibles"
+      },
+      {
+        "kind": "ledger",
+        "id": "lingams",
+        "title": "The Lingams"
       }
     ]
   },
@@ -8440,6 +9053,11 @@
         "title": "Wellspring Incatporated"
       },
       {
+        "kind": "ledger",
+        "id": "the-voyd",
+        "title": "The Voyd"
+      },
+      {
         "kind": "leaf",
         "id": "the-nyand",
         "title": "The Nyand"
@@ -8580,6 +9198,11 @@
     "links": [
       {
         "kind": "ledger",
+        "id": "golden-stairway",
+        "title": "The Golden Stairway"
+      },
+      {
+        "kind": "ledger",
         "id": "proving-ground",
         "title": "The Proving Ground"
       },
@@ -8597,6 +9220,11 @@
         "kind": "ledger",
         "id": "tuftwallow",
         "title": "“Arcane” Arthur Tuftwallow"
+      },
+      {
+        "kind": "ledger",
+        "id": "lingams",
+        "title": "The Lingams"
       }
     ]
   },
@@ -8655,6 +9283,16 @@
         "kind": "ledger",
         "id": "kaelen",
         "title": "K’aelen"
+      },
+      {
+        "kind": "ledger",
+        "id": "archives",
+        "title": "The Archives"
+      },
+      {
+        "kind": "ledger",
+        "id": "archmages-vault",
+        "title": "The Vault"
       },
       {
         "kind": "ledger",
@@ -8846,6 +9484,11 @@
     "links": [
       {
         "kind": "ledger",
+        "id": "golden-stairway",
+        "title": "The Golden Stairway"
+      },
+      {
+        "kind": "ledger",
         "id": "construct",
         "title": "The Construct"
       },
@@ -8888,6 +9531,11 @@
         "kind": "ledger",
         "id": "sanctity-oath",
         "title": "The Sanctity Oath"
+      },
+      {
+        "kind": "ledger",
+        "id": "lingams",
+        "title": "The Lingams"
       },
       {
         "kind": "leaf",
@@ -8971,6 +9619,11 @@
     "links": [
       {
         "kind": "ledger",
+        "id": "council-chamber",
+        "title": "The High Council Chamber"
+      },
+      {
+        "kind": "ledger",
         "id": "guild",
         "title": "The Magical Guild of Voreath"
       },
@@ -8988,6 +9641,11 @@
         "kind": "ledger",
         "id": "strays",
         "title": "The Strays"
+      },
+      {
+        "kind": "ledger",
+        "id": "common-spark",
+        "title": "The Common Spark"
       }
     ]
   },
@@ -9149,6 +9807,16 @@
         "title": "C.A.T., Creator of All Tales"
       },
       {
+        "kind": "ledger",
+        "id": "the-voyd",
+        "title": "The Voyd"
+      },
+      {
+        "kind": "ledger",
+        "id": "timestreams",
+        "title": "Timestreams"
+      },
+      {
         "kind": "leaf",
         "id": "voyd",
         "title": "The Voyd"
@@ -9225,6 +9893,11 @@
         "kind": "ledger",
         "id": "leoran",
         "title": "Leoran"
+      },
+      {
+        "kind": "ledger",
+        "id": "timestreams",
+        "title": "Timestreams"
       },
       {
         "kind": "leaf",
@@ -9919,6 +10592,11 @@
         "kind": "ledger",
         "id": "leba",
         "title": "Leba Whitebelly"
+      },
+      {
+        "kind": "ledger",
+        "id": "common-spark",
+        "title": "The Common Spark"
       }
     ]
   },
@@ -10213,6 +10891,11 @@
         "kind": "ledger",
         "id": "forest-primeval",
         "title": "The Forest Primeval"
+      },
+      {
+        "kind": "ledger",
+        "id": "common-spark",
+        "title": "The Common Spark"
       }
     ]
   },
@@ -10306,6 +10989,11 @@
         "kind": "ledger",
         "id": "warped-ashai",
         "title": "The Warped Ashai"
+      },
+      {
+        "kind": "ledger",
+        "id": "the-voyd",
+        "title": "The Voyd"
       }
     ]
   },
@@ -10418,6 +11106,11 @@
         "kind": "ledger",
         "id": "warped-ashai",
         "title": "The Warped Ashai"
+      },
+      {
+        "kind": "ledger",
+        "id": "the-voyd",
+        "title": "The Voyd"
       },
       {
         "kind": "leaf",
@@ -10569,6 +11262,376 @@
         "kind": "ledger",
         "id": "aard-voreath-templu",
         "title": "Aard Voreath Templu"
+      }
+    ]
+  },
+  {
+    "cat": "Things",
+    "id": "the-voyd",
+    "title": "The Voyd",
+    "text": [
+      "The magic the Guild won’t name."
+    ],
+    "tags": {
+      "stream": "Both tellings",
+      "earned": "Open to every reader",
+      "pages": "Series reference"
+    },
+    "group": "The art",
+    "leaf": {
+      "id": "things-the-voyd",
+      "sealed": [
+        {
+          "id": "fv-1",
+          "book": "fv",
+          "bead": 1,
+          "floor": 3,
+          "heading": "The Furbidden Voyd · the first bead",
+          "earned": "The Furbidden Voyd, bead 1"
+        },
+        {
+          "id": "fv-2",
+          "book": "fv",
+          "bead": 2,
+          "floor": 3,
+          "heading": "The Furbidden Voyd · the second bead",
+          "earned": "The Furbidden Voyd, bead 2"
+        },
+        {
+          "id": "dp-1",
+          "book": "dp",
+          "bead": 1,
+          "floor": 3,
+          "heading": "The Divergent Path · the first bead",
+          "earned": "The Divergent Path, bead 1"
+        },
+        {
+          "id": "dp-3",
+          "book": "dp",
+          "bead": 3,
+          "floor": 3,
+          "heading": "The Divergent Path · the third bead",
+          "earned": "The Divergent Path, bead 3"
+        }
+      ]
+    },
+    "links": [
+      {
+        "kind": "ledger",
+        "id": "voreath",
+        "title": "Voreath"
+      },
+      {
+        "kind": "ledger",
+        "id": "leoran",
+        "title": "Leoran"
+      },
+      {
+        "kind": "ledger",
+        "id": "timestreams",
+        "title": "Timestreams"
+      },
+      {
+        "kind": "ledger",
+        "id": "denidrata-sol",
+        "title": "Denidrata Sol"
+      },
+      {
+        "kind": "ledger",
+        "id": "sols-diary",
+        "title": "Sol’s Diary"
+      },
+      {
+        "kind": "ledger",
+        "id": "wellsprings",
+        "title": "Wellsprings"
+      },
+      {
+        "kind": "ledger",
+        "id": "the-event",
+        "title": "The Event"
+      },
+      {
+        "kind": "ledger",
+        "id": "voyd-adherents",
+        "title": "The Voyd Adherents"
+      },
+      {
+        "kind": "leaf",
+        "id": "voyd",
+        "title": "The Voyd"
+      }
+    ]
+  },
+  {
+    "cat": "Things",
+    "id": "common-spark",
+    "title": "The Common Spark",
+    "text": [
+      "A heresy. The Guild declaimed a Councilmember for it."
+    ],
+    "tags": {
+      "stream": "The Divergent Path",
+      "earned": "Open to every reader",
+      "pages": "Dramatis Fursonae"
+    },
+    "group": "Rites and laws",
+    "leaf": {
+      "id": "things-common-spark",
+      "sealed": [
+        {
+          "id": "fv-2",
+          "book": "fv",
+          "bead": 2,
+          "floor": 3,
+          "heading": "The Furbidden Voyd · the second bead",
+          "earned": "The Furbidden Voyd, bead 2"
+        },
+        {
+          "id": "fv-3",
+          "book": "fv",
+          "bead": 3,
+          "floor": 3,
+          "heading": "The Furbidden Voyd · the third bead",
+          "earned": "The Furbidden Voyd, bead 3"
+        }
+      ]
+    },
+    "links": [
+      {
+        "kind": "ledger",
+        "id": "ptaxx",
+        "title": "P’taxx of Tol"
+      },
+      {
+        "kind": "ledger",
+        "id": "ertree",
+        "title": "Mother Ertree"
+      },
+      {
+        "kind": "ledger",
+        "id": "felix-magistrae",
+        "title": "The Felix Magistrae"
+      },
+      {
+        "kind": "ledger",
+        "id": "edict-of-concealment",
+        "title": "The Edict of Concealment"
+      },
+      {
+        "kind": "ledger",
+        "id": "strays",
+        "title": "The Strays"
+      },
+      {
+        "kind": "ledger",
+        "id": "council",
+        "title": "The Guild Council"
+      }
+    ]
+  },
+  {
+    "cat": "Things",
+    "id": "sols-diary",
+    "title": "Sol’s Diary",
+    "text": [
+      "The diary of Denidrata Sol. The last Archmage of the First Era."
+    ],
+    "tags": {
+      "stream": "Both tellings",
+      "earned": "Open to every reader",
+      "pages": "Series reference"
+    },
+    "group": "What the tellings make",
+    "leaf": {
+      "id": "things-sols-diary",
+      "sealed": [
+        {
+          "id": "fv-2",
+          "book": "fv",
+          "bead": 2,
+          "floor": 3,
+          "heading": "The Furbidden Voyd · the second bead",
+          "earned": "The Furbidden Voyd, bead 2"
+        },
+        {
+          "id": "dp-2",
+          "book": "dp",
+          "bead": 2,
+          "floor": 3,
+          "heading": "The Divergent Path · the second bead",
+          "earned": "The Divergent Path, bead 2"
+        }
+      ]
+    },
+    "links": [
+      {
+        "kind": "ledger",
+        "id": "tol-dominion",
+        "title": "The Tol Dominion"
+      },
+      {
+        "kind": "ledger",
+        "id": "archives",
+        "title": "The Archives"
+      },
+      {
+        "kind": "ledger",
+        "id": "archmages-vault",
+        "title": "The Vault"
+      },
+      {
+        "kind": "ledger",
+        "id": "the-voyd",
+        "title": "The Voyd"
+      },
+      {
+        "kind": "ledger",
+        "id": "denidrata-sol",
+        "title": "Denidrata Sol"
+      },
+      {
+        "kind": "ledger",
+        "id": "orachys",
+        "title": "Esteemed Archmage Orachys of Tol"
+      },
+      {
+        "kind": "leaf",
+        "id": "sol-diary",
+        "title": "Denidrata Sol's diary"
+      }
+    ]
+  },
+  {
+    "cat": "Things",
+    "id": "timestreams",
+    "title": "Timestreams",
+    "text": [
+      "Every tale, lived and unlived, running through the mind of Leoran."
+    ],
+    "tags": {
+      "stream": "Both tellings",
+      "earned": "Open to every reader",
+      "pages": "Series reference"
+    },
+    "group": "The art",
+    "leaf": {
+      "id": "things-timestreams",
+      "sealed": [
+        {
+          "id": "fv-3",
+          "book": "fv",
+          "bead": 3,
+          "floor": 3,
+          "heading": "The Furbidden Voyd · the third bead",
+          "earned": "The Furbidden Voyd, bead 3"
+        },
+        {
+          "id": "dp-2",
+          "book": "dp",
+          "bead": 2,
+          "floor": 3,
+          "heading": "The Divergent Path · the second bead",
+          "earned": "The Divergent Path, bead 2"
+        },
+        {
+          "id": "dp-3",
+          "book": "dp",
+          "bead": 3,
+          "floor": 3,
+          "heading": "The Divergent Path · the third bead",
+          "earned": "The Divergent Path, bead 3"
+        }
+      ]
+    },
+    "links": [
+      {
+        "kind": "ledger",
+        "id": "council-chamber",
+        "title": "The High Council Chamber"
+      },
+      {
+        "kind": "ledger",
+        "id": "the-voyd",
+        "title": "The Voyd"
+      },
+      {
+        "kind": "ledger",
+        "id": "leoran",
+        "title": "Leoran"
+      },
+      {
+        "kind": "ledger",
+        "id": "great-severing",
+        "title": "The Great Severing"
+      },
+      {
+        "kind": "ledger",
+        "id": "cat",
+        "title": "C.A.T., Creator of All Tales"
+      }
+    ]
+  },
+  {
+    "cat": "Things",
+    "id": "lingams",
+    "title": "The Lingams",
+    "text": [
+      "Four amethyst giants on the Proving Ground, ringed with First Era script. Nobody knows how they got there."
+    ],
+    "tags": {
+      "stream": "The Furbidden Voyd",
+      "earned": "Open to every reader",
+      "knownBy": "Sory'n",
+      "pages": "FV p. 32"
+    },
+    "group": "The art",
+    "leaf": {
+      "id": "things-lingams",
+      "sealed": [
+        {
+          "id": "dp-1",
+          "book": "dp",
+          "bead": 1,
+          "floor": 3,
+          "heading": "The Divergent Path · the first bead",
+          "earned": "The Divergent Path, bead 1"
+        },
+        {
+          "id": "dp-3",
+          "book": "dp",
+          "bead": 3,
+          "floor": 3,
+          "heading": "The Divergent Path · the third bead",
+          "earned": "The Divergent Path, bead 3"
+        }
+      ]
+    },
+    "links": [
+      {
+        "kind": "ledger",
+        "id": "golden-stairway",
+        "title": "The Golden Stairway"
+      },
+      {
+        "kind": "ledger",
+        "id": "proving-ground",
+        "title": "The Proving Ground"
+      },
+      {
+        "kind": "ledger",
+        "id": "script",
+        "title": "First Era script"
+      },
+      {
+        "kind": "ledger",
+        "id": "the-assessment",
+        "title": "The Assessment"
+      },
+      {
+        "kind": "ledger",
+        "id": "tetrad",
+        "title": "The Tetrad"
       }
     ]
   }

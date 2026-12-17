@@ -6,7 +6,7 @@ export const FLOORS = [
   "code": "F1",
   "railName": "Public Reading Room",
   "name": "The Public Reading Room",
-  "subtitle": "Ground Floor · Axis I Unlocked: Guild Doctrine vs. Stray Heat-Ink",
+  "subtitle": "Ground Floor · Guild Doctrine vs. Stray Heat-Ink",
   "desc": "Every folio on Floor One is officially sanctioned by the Guild. Pin a Guild claim, then sweep the flickering Heat-Ink flame (or check the Survey) to link the contradicting proof.",
   "goalOpen": "Prove the Great Severing Contradiction using the Heat-Ink flame, then decode the 3 First Era claws to name the erased Archmage.",
   "goalDone": "The Guild’s lie is exposed and Denidrata Sol stands unredacted. The stone door to B1 stands open.",
@@ -14,6 +14,48 @@ export const FLOORS = [
   "nextCta": "Descend the spiral stair to B1 · Archivist’s Stacks →",
   "spoilerFree": true,
   "artifacts": [
+   {
+    "id": "f1-edict",
+    "draft": true,
+    "tab": "The Edict of Concealment",
+    "badge": "Heat-Ink",
+    "kind": "dossier",
+    "stamp": "SANCTIONED LAW · PUBLIC",
+    "ref": "Ratified by the High Council of Faelspire",
+    "title": "The Edict of Concealment",
+    "ptaxx": [
+     "Every word of this was ratified upstairs. Read it once. Then read it again under the candle."
+    ],
+    "paragraphs": [
+     "I. At the Great Severing, Leoran withdrew the spark from the common cat. He restored it to the Felix Magistrae alone, to be held in trust.",
+     "II. No cat outside the Magical Guild of Voreath shall practise Voreath, teach it, or seek it.",
+     "III. What survived the First Era belongs to the Guild. It shall be kept, and it shall not be spoken of.",
+     "IV. A Magician who teaches that the spark lives in common cats breaks the Sanctity Oath, and shall be declaimed.",
+     "V. One art shall not be named, written or sought. The Council will not say which. Neither will you."
+    ],
+    "contraband": {
+     "stamp": "STRAY / P’TAXX REALITY · HEAT-INK REVEAL",
+     "title": "What the Edict Is For",
+     "paragraphs": [
+      {
+       "struck": "Leoran withdrew the spark from the common cat.",
+       "truth": "Nobody withdrew anything. The survivors hid it, and kept it for their own."
+      },
+      {
+       "struck": "It shall be kept, and it shall not be spoken of.",
+       "truth": "Kept where? Under the Templu. In a vault. Behind soldiers."
+      },
+      {
+       "struck": "A Magician who teaches it shall be declaimed.",
+       "truth": "Declaimed. Or drowned. They let you pick."
+      },
+      {
+       "struck": "One art shall not be named.",
+       "truth": "The Voyd. There. Now it has a name."
+      }
+     ]
+    }
+   },
    {
     "id": "f1-vulgate",
     "tab": "Unified Vulgate · Decree",
@@ -108,7 +150,7 @@ export const FLOORS = [
   "goalOpen": "Prove 2 Contradictions across House of Tol & M’okto’s Memo (no typing required—link the conflicting claims directly) to unlock B2.",
   "goalDone": "Both contradictions proven and the Guild’s redactions lifted. B2: The First Fracture awaits below.",
   "nextId": "b2",
-  "nextCta": "Descend to B2 · The Guild Rolls (Unlock Axis II) →",
+  "nextCta": "Descend to B2 · The Guild Rolls, where the Voyd Rift wakes →",
   "spoilerFree": true,
   "artifacts": [
    {
@@ -185,8 +227,8 @@ export const FLOORS = [
   "code": "B2",
   "railName": "The Guild Rolls",
   "name": "The Guild Rolls · First Fracture",
-  "subtitle": "Two Floors Below · Axis II Unlocked: The Voyd Timestream Rift",
-  "desc": "Now both axes collide in a real 2×2 Contradiction Hunt. Tear the Voyd Rift between Book One (Cobalt Blue) and Book Two (Rose-Copper), and sweep the Heat-Ink flame to link two impossible facts across realities.",
+  "subtitle": "Two Floors Below · The Voyd Rift Wakes",
+  "desc": "The rift opens. Tear it between Book One (blue) and Book Two (copper), then sweep the heat-ink flame and link two impossible facts across the two realities.",
   "goalOpen": "Tear the rift and prove the Same Afternoon contradiction to unlock B3. Readers of the books will find a second case in the heat-ink.",
   "goalDone": "The first fracture is proven across the timestreams. B3: The Chronicles & Faelspire Map is open below.",
   "nextId": "b3",
@@ -196,7 +238,7 @@ export const FLOORS = [
    {
     "id": "b2-fracture-assessment",
     "tab": "Sory’n’s Assessment Roll",
-    "badge": "2×2 Core Artifact",
+    "badge": "Rift + Heat-Ink",
     "badgeClass": "is-fracture",
     "kind": "quadrant",
     "title": "Proving Ground Roll: Sory’n of Tol",
@@ -305,13 +347,13 @@ export const FLOORS = [
      },
      {
       "id": "locus",
-      "x": 7.4,
+      "x": 10.5,
       "y": 90.2,
       "isLocus": true,
       "name": "The Warped Ashai · Wellspring Locus",
       "stamp": "UNMARKED ANOMALY · BEYOND SOUTHWEST GATE",
       "body": "Outside the Southwest Gate stands a bare rock outcropping crowned by a violently spiraled Ashai tree—scarred three thousand years ago where Denidrata Sol opened the first Voyd portal over a raw wellspring.",
-      "ptaxx": "You found it. The exact configuration from Sol’s sketch. Below this floor sits the real contraband from both tellings—break the crimson wax seal when you’re ready to go down into B4."
+      "ptaxx": "You found it. A bare rock, a twisted tree, and the Guild’s silence. Remember the shape of it. Below this floor sits the real contraband from both tellings—break the crimson wax seal when you’re ready to go down into B4."
      }
     ],
     "ptaxx": [
@@ -374,7 +416,7 @@ export const FLOORS = [
    {
     "id": "b4-tol-deed",
     "tab": "Tol Manor · Household Deed",
-    "badge": "2×2 Reality Rewrite",
+    "badge": "Reality Rewrite",
     "badgeClass": "is-fracture",
     "kind": "quadrant",
     "telling": "both"
@@ -402,7 +444,7 @@ export const FLOORS = [
    {
     "id": "b5-nekonomicon",
     "tab": "The Nekonomicon · Final Page",
-    "badge": "2×2 Core Artifact",
+    "badge": "Rift + Heat-Ink",
     "badgeClass": "is-fracture",
     "kind": "quadrant",
     "telling": "both"
@@ -433,6 +475,14 @@ export const FLOORS = [
     "badge": "The Climax",
     "badgeClass": "is-fracture",
     "kind": "vault-loom",
+    "telling": "fv"
+   },
+   {
+    "id": "b6-severing",
+    "tab": "The Edge of the Web",
+    "badge": "The Furbidden Voyd",
+    "badgeClass": "is-fracture",
+    "kind": "severing-web",
     "telling": "fv"
    }
   ]
@@ -481,7 +531,7 @@ export const CONTRADICTIONS = [
   "id": "b2-case-verdict",
   "floor": "b2",
   "title": "Same Afternoon, Opposite Verdicts",
-  "hint": "Tear the Voyd Rift between Book I (Blue) and Book II (Rose-Copper) to link Sory’n’s Failed roll against her Passed roll."
+  "hint": "Tear the Voyd Rift between Book I (blue) and Book II (copper) to link Sory’n’s Failed roll against her Passed roll."
  },
  {
   "id": "b2-case-hand",

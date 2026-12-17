@@ -782,7 +782,7 @@ body[data-floor="b6"] .chamber-paint { background-image: url("./assets/chamber-b
   gap: 0.8rem;
   flex-wrap: wrap;
 }
-.fe-glyphs { font-family: var(--fe); font-size: 1.65rem; letter-spacing: 0.14em; color: #e8dafc; user-select: none; }
+.fe-glyphs { font-family: var(--fe); font-size: 2.9rem; letter-spacing: 0.14em; color: #e8dafc; user-select: none; }
 .fe-hint { font: 400 0.72rem/1.3 var(--caps); letter-spacing: 0.12em; color: var(--muted); }
 
 /* Thick Brushed Redaction Ink */
@@ -2009,3 +2009,71 @@ body:has(.tool-dock:not([hidden])) .chamber { padding-bottom: 5.5rem; }
   .help-steps { font-size: 0.94rem; }
 }
 .help-steps kbd[data-mark]::after { content: attr(data-mark); }
+
+/* ========================================================= THE PLAYABLE INDEX */
+.ink-bar { background: #050308; color: #e5bd64; padding: 0 0.3em; }
+.index-proven { margin: 0.8rem 0; padding: 0.65rem 0.8rem; border-left: 3px solid var(--gold); background: rgba(229, 189, 100, 0.09); font-size: 0.94rem; line-height: 1.45; }
+.proven-stamp { display: block; margin-bottom: 0.25rem; font: 400 0.68rem/1 var(--caps); letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+.index-proven strong { color: #f7eedb; font-weight: 600; }
+.index-margin { position: relative; margin: 1rem 0; padding: 0.75rem 0.9rem; border: 1px dashed rgba(229, 140, 90, 0.35); background: rgba(30, 14, 8, 0.35); --mx: 50%; --my: 50%; }
+.index-margin .margin-ink { margin: 0.2rem 0 0.35rem; font: italic 1.08rem/1.45 var(--book, Georgia, serif); color: #ffb37a; opacity: 0.04; filter: blur(2px); transition: opacity 1.4s ease, filter 1.4s ease; text-shadow: 0 0 10px rgba(255, 120, 40, 0.55); }
+.index-margin.is-warm .margin-ink { opacity: 1; filter: none; transition: opacity 0.35s ease, filter 0.35s ease; }
+.index-margin.can-warm { cursor: crosshair; }
+.index-margin.is-warm { background: radial-gradient(160px circle at var(--mx) var(--my), rgba(255, 140, 50, 0.22), rgba(30, 14, 8, 0.35) 70%); }
+.margin-sig { font-style: normal; color: #ffcf9e; }
+.margin-hint { margin: 0; font-size: 0.78rem; color: var(--muted); font-style: italic; }
+.index-sealed { margin: 1rem 0; }
+.sealed-row { margin: 0.45rem 0; padding: 0.5rem 0.7rem; background: rgba(12, 8, 22, 0.55); border: 1px solid rgba(186, 156, 232, 0.18); }
+.sealed-row .smoke-bars { display: block; color: rgba(186, 156, 232, 0.28); letter-spacing: 0.05em; filter: blur(1.5px); user-select: none; }
+.sealed-row small { color: var(--muted); font-size: 0.8rem; }
+.sealed-row.is-open { border-color: rgba(229, 189, 100, 0.4); background: rgba(229, 189, 100, 0.06); }
+.sealed-row.is-open p { margin: 0.3rem 0; }
+.sealed-row .pages { color: var(--gold-soft); }
+.index-web { margin-top: 1.2rem; padding-top: 0.9rem; border-top: 1px solid rgba(208, 174, 110, 0.22); }
+.constellation { display: block; width: 100%; max-width: 30rem; height: auto; margin: 0.3rem auto 0.6rem; }
+.constellation .tie { stroke: rgba(186, 156, 232, 0.35); stroke-width: 1; }
+.constellation .tie.is-proven { stroke: var(--gold); stroke-width: 1.8; }
+.constellation .node { fill: #b9a3e6; }
+.constellation .node.is-proven { fill: var(--gold); }
+.constellation .node.is-here { fill: #f7eedb; }
+.constellation .hit { fill: transparent; }
+.constellation .node-g { cursor: pointer; outline: none; }
+.constellation .node-g:hover .node, .constellation .node-g:focus .node { fill: #fff; }
+.constellation .node-g:hover .node-label, .constellation .node-g:focus .node-label { fill: #fff; }
+.constellation .node-label { fill: #cdbfe6; font: 10px/1 var(--book, Georgia, serif); pointer-events: none; }
+.constellation .node-label.is-here { fill: var(--gold-soft); font-size: 11px; }
+.constellation .node-more { fill: var(--muted); font: italic 9.5px/1 var(--book, Georgia, serif); }
+.index-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.index-chips button { padding: 0.22rem 0.55rem; background: rgba(42, 24, 72, 0.55); border: 1px solid rgba(186, 156, 232, 0.35); cursor: pointer; color: var(--text); font-size: 0.86rem; }
+.index-chips button:hover { border-color: var(--gold); color: #fff; }
+.index-chips button.is-proven { border-color: var(--gold); color: var(--gold-soft); }
+.name-link { display: inline; padding: 0; margin: 0; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted rgba(229, 189, 100, 0.55); text-underline-offset: 0.18em; }
+.name-link:hover, .name-link:focus-visible { color: var(--gold-soft); text-decoration-color: var(--gold); outline: none; }
+.severing { display: block; width: 100%; grid-column: 1 / -1; }
+.severing .web-frame { width: 100%; }
+
+/* ========================================================= THE EDGE OF THE WEB (B6, Book One) */
+.severing .web-frame { position: relative; margin: 0.8rem 0; border: 1px solid rgba(186, 156, 232, 0.25); background: #06040e; box-shadow: 0 0 40px rgba(110, 70, 200, 0.18) inset; }
+.severing canvas { display: block; width: 100%; height: clamp(440px, 72vh, 760px); }
+.web-line { min-height: 3.2em; font: italic 1.12rem/1.5 var(--book, Georgia, serif); color: #efe4cf; max-width: 46rem; }
+.web-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
+
+/* ========================================================= THE NEWCOMER'S ENDING (B4 seal) */
+.ending-modal { z-index: 60; }
+.ending-card { width: min(100%, 40rem); max-height: calc(100vh - 2.4rem); overflow-y: auto; }
+.ending-tally { color: var(--gold-soft); font-size: 1rem; }
+.ending-margin { margin: 1rem 0; padding: 0.7rem 0.9rem; border: 1px dashed rgba(229, 140, 90, 0.4); background: rgba(30, 14, 8, 0.4); }
+.ending-margin .margin-ink { margin: 0.25rem 0 0; font: italic 1.08rem/1.45 var(--book, Georgia, serif); color: #ffb37a; text-shadow: 0 0 10px rgba(255, 120, 40, 0.5); }
+.ending-cat { margin: 1rem 0; padding-left: 0.9rem; border-left: 2px solid rgba(186, 156, 232, 0.5); }
+.ending-cat p:not(.eyebrow) { margin: 0.35rem 0; font: italic 1.04rem/1.5 var(--book, Georgia, serif); color: #efe4cf; }
+.ending-hook { margin: 1.1rem 0 0.6rem; text-align: center; font: 400 1.2rem/1.3 var(--display); letter-spacing: 0.04em; color: #f7eedb; }
+.ending-books { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.6rem; }
+.ending-book { display: grid; gap: 0.2rem; padding: 0.75rem 0.9rem; border: 1px solid rgba(229, 189, 100, 0.45); background: rgba(229, 189, 100, 0.07); text-decoration: none; color: var(--text); }
+.ending-book:hover, .ending-book:focus-visible { border-color: var(--gold); background: rgba(229, 189, 100, 0.14); }
+.ending-book strong { font: 400 1.15rem/1.25 var(--display); color: #f7eedb; }
+.ending-book small { color: var(--muted); }
+.ending-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 1.1rem; }
+
+/* Cold-read fixes 2026-12-16: the tool dock never covers the page's last lines, a modal or a drawer. */
+.chamber { padding-bottom: 8.5rem; }
+body:has(.modal:not([hidden])) .tool-dock, body:has(.drawer:not([hidden])) .tool-dock { display: none; }

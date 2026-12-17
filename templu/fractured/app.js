@@ -1,4 +1,4 @@
-import { CASE_COUNT, CLAIM_LABELS, CONTRADICTIONS, FLOORS, REDACTIONS } from "./data.js?v=11";
+import { CASE_COUNT, CLAIM_LABELS, CONTRADICTIONS, FLOORS, REDACTIONS } from "./data.js?v=16";
 import {
   isSoundOn,
   mountCandleFlame,
@@ -17,7 +17,7 @@ import {
   scratchHeading,
   setSound,
   startAtmosphere,
-} from "./fx.js?v=11";
+} from "./fx.js?v=16";
 
 const STORE_KEY = "templu-fractured-v5";
 // The author's tools (the Archivist's Keyring) show only with #draft or ?draft in the address.
@@ -67,6 +67,12 @@ let sealQIdx = 0;
 let activeSketch = null;
 let activeSeam = null;
 let activeLoom = null;
+let activeWeb = null;
+// Draft folios (new canon awaiting Patrick's approval) show only with #draft in the address (DRAFT).
+const folios = (floor) => {
+  const list = (floor.artifacts || []).filter((a) => !a.draft || DRAFT);
+  return [...list.filter((a) => !a.draft), ...list.filter((a) => a.draft)];
+};
 let activeFlame = null;
 let indexEntries = [];
 let indexCat = "Cats";
@@ -87,6 +93,7 @@ function loadState() {
       writtenMargins: raw.writtenMargins || {},
       reveals: raw.reveals || {},
       verdicts: raw.verdicts || {},
+      webStage: raw.webStage || {},
       provenClaims: raw.provenClaims || {},
       tellings: Array.isArray(raw.tellings) ? raw.tellings : [],
       fractureSplit: { ...DEFAULT_STATE.fractureSplit, ...(raw.fractureSplit || {}) },
@@ -193,6 +200,10 @@ function cleanupCanvases() {
   if (activeLoom) {
     activeLoom.destroy();
     activeLoom = null;
+  }
+  if (activeWeb) {
+    activeWeb.destroy();
+    activeWeb = null;
   }
   if (activeFlame) {
     activeFlame.destroy();
@@ -536,12 +547,12 @@ function renderChamber() {
   `;
   scratchHeading($("chamber-title"));
 
-  if (!floor.artifacts.some((a) => a.id === activeArtifactId)) {
-    activeArtifactId = floor.artifacts[0].id;
+  if (!folios(floor).some((a) => a.id === activeArtifactId)) {
+    activeArtifactId = folios(floor)[0].id;
     openRedactionId = null;
   }
 
-  $("folio-tabs").innerHTML = floor.artifacts
+  $("folio-tabs").innerHTML = folios(floor)
     .map(
       (a) => `
       <button type="button" role="tab" class="folio-tab" data-artifact="${esc(a.id)}" aria-selected="${a.id === activeArtifactId}">
@@ -551,7 +562,7 @@ function renderChamber() {
     )
     .join("");
 
-  const art = floor.artifacts.find((a) => a.id === activeArtifactId) || floor.artifacts[0];
+  const art = folios(floor).find((a) => a.id === activeArtifactId) || folios(floor)[0];
   renderArtifact(floor, art);
   renderDescentFooter(floor);
 }
@@ -620,6 +631,11 @@ function renderRedactionPrompt(redactionId) {
 }
 
 function renderArtifact(floor, art) {
+  renderArtifactBody(floor, art);
+  linkifyNames($("desk-stage"));
+}
+
+function renderArtifactBody(floor, art) {
   cleanupCanvases();
   const stage = $("desk-stage");
   if (art.sealedTelling) {
@@ -671,9 +687,9 @@ function renderArtifact(floor, art) {
     const leftColumnHtml = art.contraband
       ? `
         <div>
-          <div class="axis-bar" role="group" aria-label="Axis I: Perspective lens">
+          <div class="axis-bar" role="group" aria-label="Read the page as">
             <div class="axis-group">
-              <span class="axis-tag">Axis I · Perspective</span>
+              <span class="axis-tag">Read it as</span>
               <button type="button" class="axis-btn${mode === "guild" ? " is-active" : ""}" data-truth-mode="guild">Guild Doctrine</button>
               <button type="button" class="axis-btn is-candle${mode === "candle" ? " is-active" : ""}" data-truth-mode="candle">Candle Heat-Ink</button>
               <button type="button" class="axis-btn${mode === "stray" ? " is-active" : ""}" data-truth-mode="stray">Pin Stray Reality</button>
@@ -751,13 +767,13 @@ function renderArtifact(floor, art) {
       <div class="fracture-wrap">
         <div class="axis-bar" role="group" aria-label="Two-Axis Core Loop Controls">
           <div class="axis-group">
-            <span class="axis-tag">Axis I · Perspective</span>
+            <span class="axis-tag">Read it as</span>
             <button type="button" class="axis-btn${mode === "guild" ? " is-active" : ""}" data-truth-mode="guild">Guild Doctrine</button>
             <button type="button" class="axis-btn is-candle${mode === "candle" ? " is-active" : ""}" data-truth-mode="candle">Candle Heat-Ink</button>
             <button type="button" class="axis-btn${mode === "stray" ? " is-active" : ""}" data-truth-mode="stray">Stray / P’taxx</button>
           </div>
           <div class="axis-group">
-            <span class="axis-tag">Axis II · Timestream</span>
+            <span class="axis-tag">Which telling</span>
             <button type="button" class="axis-btn is-fv${split >= 85 ? " is-active" : ""}" data-snap="96">Book I · Furbidden Voyd</button>
             <button type="button" class="axis-btn${split > 15 && split < 85 ? " is-active" : ""}" data-snap="50">50 / 50</button>
             <button type="button" class="axis-btn is-dp${split <= 15 ? " is-active" : ""}" data-snap="4">Book II · Divergent Path</button>
@@ -1065,6 +1081,162 @@ function renderArtifact(floor, art) {
   if (art.kind === "vault-loom") {
     renderVaultAndLoom(stage, art);
   }
+
+  if (art.kind === "severing-web") {
+    const at = Math.min(state.webStage?.[art.id] || 0, art.stages.length - 1);
+    stage.innerHTML = `
+      <section class="severing">
+        <p class="eyebrow">${esc(art.cite || "")}</p>
+        <h2 class="folio-title">${esc(art.title)}</h2>
+        <div class="web-frame"><canvas id="web-canvas" aria-label="The web of timestreams"></canvas></div>
+        <p class="web-line" id="web-line" aria-live="polite">${esc(art.stages[at])}</p>
+        <div class="web-controls">
+          <button type="button" class="gold-btn" id="btn-web-next">${at < art.stages.length - 1 ? "Follow the thread" : "Watch it again"}</button>
+          <span class="fe-hint">Or press R: the rift takes you further.</span>
+        </div>
+      </section>`;
+    activeWeb = mountSeveringWeb($("web-canvas"));
+    activeWeb.setStage(at);
+    $("btn-web-next").addEventListener("click", () => advanceWeb(art));
+  }
+}
+
+function advanceWeb(art) {
+  state.webStage = state.webStage || {};
+  const now = state.webStage[art.id] || 0;
+  const next = now >= art.stages.length - 1 ? 0 : now + 1;
+  state.webStage[art.id] = next;
+  saveState();
+  $("web-line").textContent = art.stages[next];
+  $("btn-web-next").textContent = next < art.stages.length - 1 ? "Follow the thread" : "Watch it again";
+  activeWeb?.setStage(next);
+}
+
+/** The web of timestreams from Book One's climax, drawn the way the website draws a timestream:
+ *  a helix of white light in four glow layers, with particles dancing around it. Six of them run to
+ *  the cut of the Great Severing; one is followed; it bucks, and a crack runs through everything. */
+function mountSeveringWeb(canvas) {
+  const ctx = canvas.getContext("2d");
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  let W = 0, H = 0, dpr = 1, raf = 0, stage = 0, cut = 1, cutGoal = 1, shake = 0, crack = 0, buck = 0, focusAmt = 0;
+  const t0 = performance.now();
+  let last = t0;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const sprite = (rgb, n, mid = 0.3) => {
+    const c = document.createElement("canvas");
+    c.width = c.height = n;
+    const g = c.getContext("2d"), r = n / 2, gr = g.createRadialGradient(r, r, 0, r, r, r);
+    gr.addColorStop(0, `rgba(${rgb},1)`); gr.addColorStop(mid, `rgba(${rgb},.45)`); gr.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = gr; g.fillRect(0, 0, n, n);
+    return c;
+  };
+  const SW = sprite("255,255,255", 48), SO = sprite("255,214,150", 48), SG = sprite("255,196,110", 128, 0.22);
+  const LAY = [[56, "255,160,60", 0.07], [28, "255,195,105", 0.15], [12, "255,232,190", 0.3], [3.6, "255,255,255", 0.95]];
+  const BEAMS = 6, CHOSEN = 2;
+  const beams = Array.from({ length: BEAMS }, (_, i) => ({
+    y: (i + 0.5) / BEAMS, ph: rnd(0, 6.28), spin: rnd(0.35, 0.6) * (i % 2 ? 1 : -1), period: rnd(0.42, 0.62),
+    p: Array.from({ length: 230 }, () => ({ f: Math.random(), o: (Math.random() + Math.random() + Math.random() - 1.5) / 1.5, v: 0.03 + Math.random() * 0.08, w: 0.8 + Math.random() * 1.6, ph: Math.random() * 6.28, z: 2.4 + Math.random() * 3.4, g: Math.random() < 0.35 })),
+  }));
+  const size = () => {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  };
+  requestAnimationFrame(size);
+  const ro = new ResizeObserver(size); ro.observe(canvas);
+  // y of strand s (0 or 1) of beam b at x: a twin helix that turns as time passes.
+  const strandY = (b, x, s, t, sc, bk) => {
+    const lane = H / BEAMS, A = lane * 0.24;
+    const turn = (2 * Math.PI * x) / (W * b.period) + b.ph + t * b.spin;
+    const kick = bk ? Math.sin((x / W) * 9 - t * 14) * bk * lane * 0.35 * Math.exp(-((x / W - 0.45) ** 2) * 6) : 0;
+    return b.y * H + (s ? -1 : 1) * A * Math.cos(turn) + kick;
+  };
+  function frame(now) {
+    const t = (now - t0) / 1000, dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (!W) { raf = requestAnimationFrame(frame); return; }
+    const sc = Math.max(0.45, Math.min(1, H / 640));
+    cut += (cutGoal - cut) * Math.min(1, dt * 2.2);
+    focusAmt += ((stage >= 2 ? 1 : 0) - focusAmt) * Math.min(1, dt * 2.5);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#05030c"; ctx.fillRect(0, 0, W, H);
+    if (shake > 0) { ctx.translate(rnd(-1, 1) * shake * 10, rnd(-1, 1) * shake * 6); shake *= Math.exp(-dt * 3.2); if (shake < 0.02) shake = 0; }
+    buck *= Math.exp(-dt * 1.4);
+    const edge = W * cut;
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    beams.forEach((b, bi) => {
+      const lit = bi === CHOSEN ? 1 : 1 - 0.82 * focusAmt;
+      const bk = bi === CHOSEN ? buck : buck * 0.35;
+      for (let s = 0; s < 2; s++) {
+        ctx.beginPath();
+        for (let x = 0; x <= edge; x += 4) {
+          const y = strandY(b, x, s, t, sc, bk);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        for (const [w, rgb, a] of LAY) { ctx.strokeStyle = `rgb(${rgb})`; ctx.lineWidth = w * 0.62 * sc; ctx.globalAlpha = a * lit; ctx.stroke(); }
+      }
+      // dancing particles around the helix
+      for (const q of b.p) {
+        q.f = (q.f + q.v * dt * 0.35) % 1;
+        const x = q.f * W;
+        if (x > edge) continue;
+        const mid = (strandY(b, x, 0, t, sc, bk) + strandY(b, x, 1, t, sc, bk)) / 2;
+        const spread = Math.abs(strandY(b, x, 0, t, sc, bk) - mid) + 16 * sc;
+        const y = mid + q.o * spread + Math.sin(t * q.w + q.ph) * 3 * sc;
+        const z = q.z * sc;
+        ctx.globalAlpha = 0.8 * lit;
+        ctx.drawImage(q.g ? SO : SW, x - z, y - z, z * 2, z * 2);
+      }
+      // where a strand ends at the cut, it burns
+      if (cut < 0.995) {
+        const pu = 0.85 + 0.15 * Math.sin(t * 3.2 + bi);
+        for (let s = 0; s < 2; s++) {
+          const hy = strandY(b, edge, s, t, sc, bk);
+          ctx.globalAlpha = 0.9 * pu * lit; ctx.drawImage(SG, edge - 48 * sc, hy - 48 * sc, 96 * sc, 96 * sc);
+          ctx.globalAlpha = lit; ctx.drawImage(SW, edge - 11 * sc, hy - 11 * sc, 22 * sc, 22 * sc);
+        }
+      }
+    });
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    if (cut < 0.995) {
+      // past the cut there is nothing at all
+      ctx.fillStyle = "#000"; ctx.fillRect(edge + 2, -20, W - edge + 20, H + 40);
+      const g = ctx.createLinearGradient(edge - 6, 0, edge + 14, 0);
+      g.addColorStop(0, "rgba(255,240,210,0)"); g.addColorStop(0.3, "rgba(255,240,210,0.55)"); g.addColorStop(1, "rgba(255,240,210,0)");
+      ctx.fillStyle = g; ctx.fillRect(edge - 6, 0, 20, H);
+      ctx.fillStyle = `rgba(229,189,100,${0.85 * Math.min(1, (1 - cut) * 4)})`;
+      ctx.font = `italic ${Math.round(16 * sc + 4)}px Georgia, serif`; ctx.textAlign = "center";
+      ctx.fillText("the Great Severing", edge + (W - edge) / 2, H / 2);
+    }
+    if (crack > 0.03) {
+      ctx.globalCompositeOperation = "lighter";
+      ctx.lineWidth = 2.4; ctx.strokeStyle = `rgba(255,255,255,${crack})`;
+      ctx.shadowColor = "rgba(180,200,255,0.9)"; ctx.shadowBlur = reduce ? 0 : 16;
+      ctx.beginPath();
+      let x = W * 0.45; ctx.moveTo(x, 0);
+      for (let y = 0; y <= H; y += 16) { x += rnd(-12, 12); ctx.lineTo(x, y); }
+      ctx.stroke();
+      ctx.shadowBlur = 0; ctx.globalCompositeOperation = "source-over";
+      crack *= Math.exp(-dt * 0.9);
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  return {
+    setStage(n) {
+      stage = n;
+      cutGoal = n >= 1 ? 0.72 : 1;
+      if (n === 3) { shake = reduce ? 0 : 1; crack = 1; buck = reduce ? 0 : 1; }
+      if (n === 0) { crack = 0; buck = 0; }
+    },
+    destroy() { cancelAnimationFrame(raf); ro.disconnect(); },
+  };
 }
 
 function bindMapCandle() {
@@ -1486,9 +1658,10 @@ function renderDescentFooter(floor) {
       <button type="button" class="gold-btn" data-go-floor="${esc(floor.nextId)}">${esc(floor.nextCta)}</button>`;
     return;
   }
+  const unlifted = folios(floor).some((a) => [...JSON.stringify(a).matchAll(/\[\[redact:([a-z0-9-]+)\]\]/g)].some((m) => !state.solved[m[1]]));
   foot.innerHTML = `
-    <span class="descent-hint">The stair downward is barred until you lift the redaction on this floor.</span>
-    <span class="fe-hint">Need a clue? Check the second tab above.</span>`;
+    <span class="descent-hint">${unlifted ? "The stair downward is barred. Prove this floor’s cases and lift its black bars." : "The stair downward is barred until you prove this floor’s cases."}</span>
+    ${folios(floor).length > 1 ? `<span class="fe-hint">Need a clue? Check the other folios above.</span>` : ""}`;
 }
 
 /* ------------------------------------------------------------------ Spiral-Stair Descent Drop */
@@ -1676,7 +1849,9 @@ async function loadGuildIndex() {
     const res = await fetch("../entries.json");
     if (!res.ok) return;
     indexEntries = await res.json();
+    nameMatcher = null;
     renderIndexDrawer();
+    linkifyNames($("desk-stage"));
   } catch {
     /* optional */
   }
@@ -1703,22 +1878,242 @@ function renderIndexDrawer() {
   if (indexShown) {
     const entry = indexEntries.find((e) => e.id === indexShown);
     if (entry) {
-      const cleanText = (entry.text || []).map((t) =>
-        esc(t).replace(/⟦r:[a-z0-9-]+:[a-z]+⟧/g, '<span style="background:#050308;color:#e5bd64;padding:0 0.3em">████</span>')
-      );
+      const cleanText = (entry.text || []).map(inkText);
       const ties = (entry.ties || []).length
         ? `<div class="index-ties">
-            <p class="eyebrow">Ties</p>
+            <p class="eyebrow">Named ties</p>
             <ul>${entry.ties.map((t) => `<li><em>${esc(t.label)}</em> <button type="button" data-idx-id="${esc(t.id)}">${esc(t.title)}</button></li>`).join("")}</ul>
           </div>`
         : "";
+      const proven = provenFor(entry.id);
+      const margin = MARGINS[entry.id];
+      const links = linksOf(entry);
       $("index-detail").innerHTML = `
-        <p class="eyebrow">${esc(entry.cat)}${entry.group ? ` · ${esc(entry.group)}` : ""}</p>
+        <p class="eyebrow">${esc(entry.cat)}${entry.group ? ` · ${esc(entry.group)}` : ""}${entry.tags?.record ? ` · ${esc(entry.tags.record)}` : ""}</p>
         <h3>${esc(entry.title)}</h3>
         ${cleanText.length ? cleanText.map((p) => `<p>${p}</p>`).join("") : `<p class="muted-note">Sealed by order of the Guild.</p>`}
+        ${proven.map((c) => `<div class="index-proven"><span class="proven-stamp">Proven in the Archive</span><strong>${esc(c.title)}.</strong> ${esc((c.verdict || "").replace(/^PROVEN:\s*/, ""))}</div>`).join("")}
+        ${margin ? `<div class="index-margin${state.truthMode === "candle" ? " can-warm" : ""}" data-margin>
+            <p class="eyebrow">In the margin</p>
+            <p class="margin-ink">${esc(margin)} <span class="margin-sig">P.</span></p>
+            <p class="margin-hint">${state.truthMode === "candle" ? "Heat-ink. Sweep the candle over it." : "Something is written here in heat-ink. Light the candle (C)."}</p>
+          </div>` : ""}
+        <div class="index-sealed" id="index-sealed">${sealedSmoke(entry)}</div>
+        ${links.length ? `<div class="index-web">
+            <p class="eyebrow">Ties · ${links.length}</p>
+            ${constellation(entry, links)}
+            <ul class="index-chips">${links.map((l) => `<li><button type="button" data-idx-id="${esc(l.id)}" class="${tieProven(entry.id, l.id) ? "is-proven" : ""}">${esc(l.title)}</button></li>`).join("")}</ul>
+          </div>` : ""}
         ${ties}`;
+      openSealedSections(entry);
     }
   }
+}
+
+/* ------------------------------------------------------------------ The playable Index
+   The Guild's own ledgers, played against themselves. P'taxx corrected them in heat-ink, the
+   reader's proven cases stamp them, sealed sections open to readers the keeper has seen walk a
+   telling, and every name in a folio opens its ledger. */
+const MARGINS = {
+  "great-severing": "Not common cats. Not Leoran. Look up. It came from the top of the ziggurat.",
+  "vulgate": "Eighteen thousand pages, and not one word about the places where the Nyand breathes. Ask why.",
+  "edict-of-concealment": "Concealment. At least they named it honestly.",
+  "felix-magistrae": "Chosen by Leoran. Chosen by their fathers, more like.",
+  "guild": "The Guild didn’t save magic after the Severing. It hid it.",
+  "voreath": "They took the energy of creation, gave it a new name, and sold it to the King as defense.",
+  "nekonomicon": "Three thousand years of entries. Count what’s missing.",
+  "leoran": "He took nothing back. We broke it ourselves.",
+  "council": "Every vote in that chamber keeps one door shut.",
+  "the-voyd": "The word they won’t say. Say it.",
+  "common-spark": "Every cat. Every single one.",
+  "denidrata-sol": "The Vulgate seals his name. Now you know why.",
+  "archives": "I joined the Council for a library card. Worth it.",
+  "the-assessment": "It doesn’t test what you can do. It tests where you break. Their words, not mine.",
+  "wellsprings": "Magic was never in the Templu. It’s in the ground.",
+  "strays": "Hunted for being living proof.",
+  "aard-voreath-templu": "Purple, big, and built on top of the thing it was made to hide.",
+};
+
+/** Which proven cases each ledger carries. Keyed by ledger, so ids stay keys. */
+const CASES_OF = {
+  "great-severing": ["f1-case-severing"],
+  "denidrata-sol": ["f1-case-severing"],
+  "vulgate": ["f1-case-severing"],
+  "aard-voreath-templu": ["f1-case-severing"],
+  "ptaxx": ["b1-case-heresy"],
+  "common-spark": ["b1-case-heresy"],
+  "council": ["b1-case-heresy"],
+  "mokto": ["b1-case-mokto"],
+  "nekonomicon": ["b1-case-mokto", "b5-case-paws", "b5-case-censored"],
+  "the-assessment": ["b2-case-verdict"],
+  "soryn": ["b2-case-verdict", "b5-case-paws"],
+  "orachys": ["b2-case-hand"],
+  "the-voyd": ["b2-case-hand"],
+  "hort": ["b4-case-hort"],
+  "kolso": ["b4-case-hort"],
+  "tol-manor": ["b4-case-hort"],
+  "leba": ["b5-case-paws"],
+  "wellsprings": ["b5-case-censored", "locus"],
+  "warped-ashai": ["locus"],
+};
+const LOCUS_CASE = { id: "locus", title: "The Locus Off the Map", verdict: "The Guild’s survey leaves out the outcrop beyond the Southwest Gate. The candle found it." };
+
+function caseProven(id) {
+  return id === "locus" ? !!state.locusFound : !!state.proven[id];
+}
+
+function inkText(t) {
+  return esc(t).replace(/⟦r:[a-z0-9-]+:[a-z]+⟧/g, '<span class="ink-bar" title="Struck by the Guild. It lifts as you prove you have read further.">████</span>');
+}
+
+function provenFor(id) {
+  return (CASES_OF[id] || []).filter(caseProven).map((cid) => {
+    if (cid === "locus") return LOCUS_CASE;
+    const c = CONTRADICTIONS.find((x) => x.id === cid);
+    return c ? { title: c.title, verdict: state.verdicts[cid]?.verdict || "" } : null;
+  }).filter(Boolean);
+}
+
+function tieProven(a, b) {
+  const theirs = CASES_OF[b] || [];
+  return (CASES_OF[a] || []).some((cid) => theirs.includes(cid) && caseProven(cid));
+}
+
+function linksOf(entry) {
+  const seen = new Set();
+  return (entry.links || []).filter((l) => l.kind !== "leaf" && !seen.has(l.id) && seen.add(l.id) && indexEntries.some((x) => x.id === l.id));
+}
+
+function constellation(entry, links) {
+  const W = 360, H = 236, cx = W / 2, cy = H / 2;
+  const shown = links.slice(0, 12);
+  const nodes = shown.map((l, i) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / shown.length;
+    return { ...l, x: cx + Math.cos(a) * 138, y: cy + Math.sin(a) * 86 };
+  });
+  const label = (t) => (t.length > 22 ? `${t.slice(0, 21)}…` : t);
+  return `<svg class="constellation" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ties of ${esc(entry.title)}">
+    ${nodes.map((n) => `<line x1="${cx}" y1="${cy}" x2="${n.x.toFixed(1)}" y2="${n.y.toFixed(1)}" class="${tieProven(entry.id, n.id) ? "tie is-proven" : "tie"}"/>`).join("")}
+    <circle cx="${cx}" cy="${cy}" r="7" class="node is-here"/>
+    <text x="${cx}" y="${cy + 22}" class="node-label is-here" text-anchor="middle">${esc(label(entry.title))}</text>
+    ${nodes.map((n) => `<g class="node-g" data-idx-id="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.title)}">
+        <circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="10" class="hit"/>
+        <circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="4.5" class="node${tieProven(entry.id, n.id) ? " is-proven" : ""}"/>
+        <text x="${n.x.toFixed(1)}" y="${(n.y + (n.y < cy ? -9 : 15)).toFixed(1)}" class="node-label" text-anchor="middle">${esc(label(n.title))}</text>
+      </g>`).join("")}
+    ${links.length > shown.length ? `<text x="${W - 6}" y="${H - 6}" class="node-more" text-anchor="end">+${links.length - shown.length} more below</text>` : ""}
+  </svg>`;
+}
+
+const TELLING = { fv: "The Furbidden Voyd", dp: "The Divergent Path" };
+
+function sealedSmoke(entry) {
+  const sealed = entry.leaf?.sealed || [];
+  if (!sealed.length) return "";
+  return `<p class="eyebrow">Sealed sections · ${sealed.length}</p>` + sealed.map((s) => `
+    <div class="sealed-row" data-section="${esc(s.id)}">
+      <span class="smoke-bars" aria-hidden="true">████ ██ ███████ ████ ██</span>
+      <small>${esc(s.heading || "Sealed")}. Opens to a reader who has walked ${esc(TELLING[s.book] || "that telling")}.</small>
+    </div>`).join("");
+}
+
+async function openSealedSections(entry) {
+  if (!entry.leaf?.id || !(entry.leaf.sealed || []).length || !state.marks) return;
+  const res = await ask("leaf", { id: entry.leaf.id });
+  if (indexShown !== entry.id || !Array.isArray(res.sections)) return;
+  const box = $("index-sealed");
+  if (!box) return;
+  for (const sec of res.sections) {
+    if (sec.id === "open") continue;
+    const row = box.querySelector(`[data-section="${CSS.escape(sec.id)}"]`);
+    if (!row) continue;
+    if (sec.sealed === false) {
+      row.classList.add("is-open");
+      row.innerHTML = `<p class="eyebrow">${esc(sec.heading || "")}</p>${(sec.blocks || []).map((b) => `<p>${inkText(b.text || "")}</p>`).join("")}${sec.tags?.pages ? `<small class="pages">${esc(sec.tags.pages)}</small>` : ""}`;
+    } else if (sec.why === "floor") {
+      row.querySelector("small").textContent = `${row.querySelector("small").textContent.split(".")[0]}. You have walked it. Go deeper into the Archive to open it.`;
+    }
+  }
+}
+
+/* Names in the folios open their ledgers. */
+let nameMatcher = null;
+const HONORIFIC = /^(The|Esteemed|Archmage|Archivist|Mother|Father|King|Queen|Professor|Commander|Uncle|Captain|Lord|Lady|Brother|Sister|Arcane)\s+/;
+
+function buildNameMatcher() {
+  const names = new Map();
+  const add = (name, id) => {
+    const n = name.trim();
+    if (n.length < 4) return;
+    names.set(n, names.has(n) && names.get(n) !== id ? null : id);
+  };
+  for (const e of indexEntries) {
+    const t = e.title.replace(/'/g, "’");
+    add(t, e.id);
+    let core = t;
+    while (HONORIFIC.test(core)) core = core.replace(HONORIFIC, "");
+    add(core, e.id);
+    const head = core.split(/,| of | a’ |\(/)[0].trim();
+    add(head, e.id);
+    if (e.cat === "Cats") add(head.split(" ")[0], e.id);
+  }
+  for (const generic of ["Guild", "Royal", "Great", "Council", "Strays", "Ember", "City"]) names.delete(generic);
+  const list = [...names].filter(([, id]) => id).sort((a, b) => b[0].length - a[0].length);
+  if (!list.length) return null;
+  const rx = new RegExp(`(?<![\\p{L}’'])(${list.map(([n]) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/’/g, "['’]")).join("|")})(?![\\p{L}’'])`, "gu");
+  const byName = new Map(list.map(([n, id]) => [n.toLowerCase(), id]));
+  return { rx, idOf: (m) => byName.get(m.replace(/'/g, "’").toLowerCase()) };
+}
+
+function linkifyNames(root) {
+  if (!root || !indexEntries.length) return;
+  if (!nameMatcher) nameMatcher = buildNameMatcher();
+  if (!nameMatcher) return;
+  const done = new Set();
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      const el = node.parentElement;
+      if (!el || el.closest("button, a, input, textarea, svg, canvas, script, style, [data-claim], [data-open-redact], .redaction, .heat-layer, .heat-layer-stray, .name-link, .fe-hint, .eyebrow, .folio-title, h1, h2, h3")) return NodeFilter.FILTER_REJECT;
+      return node.nodeValue.trim().length > 3 ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    },
+  });
+  const nodes = [];
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) nodes.push(n);
+  for (const node of nodes) {
+    const text = node.nodeValue;
+    nameMatcher.rx.lastIndex = 0;
+    let m, last = 0, frag = null;
+    while ((m = nameMatcher.rx.exec(text))) {
+      const id = nameMatcher.idOf(m[1]);
+      if (!id || done.has(id)) continue;
+      done.add(id);
+      frag ||= document.createDocumentFragment();
+      frag.append(text.slice(last, m.index));
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "name-link";
+      btn.dataset.idxOpen = id;
+      btn.title = "Open in the Guild Index";
+      btn.textContent = m[1];
+      frag.append(btn);
+      last = m.index + m[1].length;
+    }
+    if (frag) {
+      frag.append(text.slice(last));
+      node.replaceWith(frag);
+    }
+  }
+}
+
+function openIndexAt(id) {
+  const found = indexEntries.find((x) => x.id === id);
+  if (!found) return;
+  indexShown = id;
+  indexCat = found.cat;
+  $("index-search").value = "";
+  renderIndexDrawer();
+  openDrawer("index-drawer");
+  $("index-list").querySelector(`[aria-current="true"]`)?.scrollIntoView({ block: "nearest" });
 }
 
 /* ------------------------------------------------------------------ Global Event Wiring */
@@ -1760,6 +2155,19 @@ function bindEvents() {
     if (!state.briefed) setTimeout(openHelp, 900);
   });
   $("btn-help")?.addEventListener("click", openHelp);
+  // The newcomer's door at the seal: the run ends here, with what they proved and the way into the books.
+  $("seal-modal")?.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-seal-newcomer]")) return;
+    $("seal-modal").hidden = true;
+    const proven = Object.keys(state.proven || {}).filter((k) => state.proven[k]).length;
+    $("ending-tally").textContent = `${proven} ${proven === 1 ? "contradiction" : "contradictions"} proven.${state.locusFound ? " One place the Guild left off its map, found." : ""}`;
+    state.endingSeen = true;
+    saveState();
+    $("ending-modal").hidden = false;
+    $("ending-stay")?.focus();
+  });
+  $("ending-stay")?.addEventListener("click", () => { $("ending-modal").hidden = true; });
+  $("ending-index")?.addEventListener("click", () => { $("ending-modal").hidden = true; openDrawer("index-drawer"); });
   $("help-begin")?.addEventListener("click", closeHelp);
   $("help-modal")?.addEventListener("click", (e) => {
     if (e.target === e.currentTarget) closeHelp();
@@ -1868,6 +2276,14 @@ function bindEvents() {
       renderIndexDrawer();
     }
 
+    const nameLink = e.target.closest("[data-idx-open]");
+    if (nameLink) {
+      e.preventDefault();
+      e.stopPropagation();
+      openIndexAt(nameLink.dataset.idxOpen);
+      return;
+    }
+
     const idxId = e.target.closest("[data-idx-id]");
     if (idxId) {
       indexShown = idxId.dataset.idxId;
@@ -1878,6 +2294,23 @@ function bindEvents() {
   });
 
   $("drawer-backdrop")?.addEventListener("click", closeAllDrawers);
+  // The Index's heat-ink: in candle mode the margin warms where the pointer passes, then cools.
+  const warm = (e) => {
+    const m = e.target.closest?.("[data-margin]");
+    if (!m || state.truthMode !== "candle") return;
+    const r = m.getBoundingClientRect();
+    m.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    m.style.setProperty("--my", `${e.clientY - r.top}px`);
+    m.classList.add("is-warm");
+    clearTimeout(m._cool);
+    m._cool = setTimeout(() => m.classList.remove("is-warm"), 2600);
+  };
+  $("index-detail")?.addEventListener("pointermove", warm);
+  $("index-detail")?.addEventListener("pointerdown", warm);
+  $("index-detail")?.addEventListener("keydown", (e) => {
+    const g = e.target.closest?.(".node-g");
+    if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); g.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
+  });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       closeAllDrawers();
@@ -1885,6 +2318,7 @@ function bindEvents() {
       $("guardian-modal").hidden = true;
       $("seal-modal").hidden = true;
       if (!$("help-modal").hidden) closeHelp();
+      $("ending-modal").hidden = true;
     }
   });
 
@@ -1988,7 +2422,7 @@ function toolToast(text) {
 
 function currentArtifact() {
   const floor = floorById(state.floor);
-  return { floor, art: floor.artifacts?.find((a) => a.id === activeArtifactId) || floor.artifacts?.[0] };
+  return { floor, art: folios(floor).find((a) => a.id === activeArtifactId) || folios(floor)[0] };
 }
 
 function useTool(tool) {
@@ -2026,6 +2460,11 @@ function useTool(tool) {
     document.querySelector(`[data-snap="${next}"]`)?.click();
     $("fracture-stage")?.scrollIntoView({ behavior: "smooth", block: "center" });
     toolToast(next === 96 ? "Rift torn toward Book One: the reality where she fails." : next === 4 ? "Rift torn toward Book Two: the reality where she succeeds." : "The rift sits open between both tellings.");
+    return;
+  }
+  if (art.kind === "severing-web") {
+    advanceWeb(art);
+    toolToast("The rift pulls you further along the thread.");
     return;
   }
   if (art.kind === "vault-loom") {

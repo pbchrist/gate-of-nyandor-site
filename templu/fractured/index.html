@@ -7,7 +7,7 @@
 <meta name="description" content="Aard Voreath Templu — The Fractured Archive. Official Guild history, forbidden contraband, and diverging timestreams of The Gate of Nyandor.">
 <title>Aard Voreath Templu · The Fractured Archive</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./styles.css?v=11">
+<link rel="stylesheet" href="./styles.css?v=16">
 <meta name="robots" content="noindex,nofollow">
 <style>
 .testcopy-ribbon { position: relative; z-index: 60; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: center;
@@ -16,7 +16,6 @@
 </style>
 </head>
 <body data-floor="f1">
-<div class="testcopy-ribbon" role="note">Author’s test copy. The keeper runs inside this page, so progress stays in this browser. <button type="button" onclick="window.__templuForget && window.__templuForget()">Start over as a first-timer</button></div>
 
 <!-- Global ambient atmosphere canvas -->
 <canvas id="atmo-canvas" class="atmo-canvas" aria-hidden="true"></canvas>
@@ -69,6 +68,33 @@
   </div>
 </section>
 
+<!-- The newcomer's ending: at the B4 seal, a reader who has not read the books is let go with a reward -->
+<div id="ending-modal" class="modal ending-modal" role="dialog" aria-modal="true" aria-labelledby="ending-title" hidden>
+  <div class="modal-card ending-card">
+    <p class="eyebrow">The Guardian lets you go</p>
+    <h2 id="ending-title" class="guardian-ask">You found the lie on every floor above.</h2>
+    <p class="ending-tally" id="ending-tally"></p>
+    <div class="ending-margin">
+      <p class="eyebrow">In the margin · P’taxx’s hand</p>
+      <p class="margin-ink">Below this stair is what the lie was hiding. It’s in the books. Read them, then come back down. <span class="margin-sig">P.</span></p>
+    </div>
+    <div class="ending-cat">
+      <p class="eyebrow">C.A.T., Creator of All Tales · one for free</p>
+      <p>Every choice you made. Every one you didn’t. The Voyd keeps them all.</p>
+      <p>Here’s the part the Guild can’t stamp out. There are two of her. In one telling she fails, and lives with it. In the other she rewrites it. Both are real, and they’re bleeding into each other.</p>
+    </div>
+    <p class="ending-hook">Two books. Two timestreams. One Voyd.</p>
+    <div class="ending-books">
+      <a class="ending-book" href="https://www.amazon.com/dp/B0G5Z7HNQK" target="_blank" rel="noopener"><span class="eyebrow">Book One</span><strong>The Furbidden Voyd</strong><small>Start here, but you don’t have to.</small></a>
+      <a class="ending-book" href="https://www.amazon.com/dp/B0GDM8QB5H" target="_blank" rel="noopener"><span class="eyebrow">Book Two</span><strong>The Divergent Path</strong><small>Reads on its own. Hits harder after Book One.</small></a>
+    </div>
+    <div class="ending-foot">
+      <button type="button" class="gold-btn" id="ending-stay">Keep exploring the upper floors</button>
+      <button type="button" class="pill-btn" id="ending-index">Open the Guild Index</button>
+    </div>
+  </div>
+</div>
+
 <!-- How to Play: shown on first entry, reopened from the topbar -->
 <div id="help-modal" class="modal help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
   <div class="modal-card help-card">
@@ -77,7 +103,7 @@
     <p class="guardian-sub">The Guild keeps one official history. Its own archive disagrees with it. Your job is to catch the records contradicting each other, prove it, and go deeper.</p>
     <ol class="help-steps">
       <li><strong>Pin, then link.</strong> Underlined lines are evidence. Click one to pin it, then click the line that contradicts it. A true pair proves a case. A wrong pair raises the Guild Watch, and three wrong pairs bring the archivist’s lantern with a hint.</li>
-      <li><strong>The Candle</strong> <kbd data-mark="C"></kbd>. The Guild inked over what it didn’t want read. Light the candle and sweep it across the page to raise the hidden heat-ink. On a phone, tap or drag your finger. Lit lines can be pinned like any other.</li>
+      <li><strong>The Candle</strong> <kbd data-mark="C"></kbd>. The Guild inked over what it didn’t want read. The candle starts lit: sweep it across the page and the hidden heat-ink rises under it. On a phone, tap or drag your finger. Lit lines can be pinned like any other. Press C to put it out and read the Guild’s clean surface.</li>
       <li><strong>The Voyd Rift</strong> <kbd data-mark="R"></kbd>. Deeper down, some records differ between the two books. The rift tears the page between them. Where it refuses to open, the record is the same in both, and that is a clue too.</li>
       <li><strong>Redactions.</strong> Black bars hide words. Click one and type what belongs there. The clues are in the archive around it.</li>
       <li><strong>Descend.</strong> Prove a floor’s cases and the stair opens at the bottom of the page. The floor map shows where you are.</li>
@@ -234,6 +260,7 @@
     <div class="seal-book-choice">
       <button type="button" class="tab-chip is-active" data-seal-book="fv">I read <em>The Furbidden Voyd</em></button>
       <button type="button" class="tab-chip" data-seal-book="dp">I read <em>The Divergent Path</em></button>
+      <button type="button" class="tab-chip" data-seal-newcomer>I haven’t read them yet</button>
     </div>
 
     <form id="seal-form" class="seal-form">
@@ -264,6 +291,6 @@
 <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
 
 <script type="module" src="./keeper-local.js"></script>
-<script type="module" src="./app.js?v=11"></script>
+<script type="module" src="./app.js?v=16"></script>
 </body>
 </html>
