@@ -1,4 +1,4 @@
-import { CASE_COUNT, CLAIM_LABELS, CONTRADICTIONS, FLOORS, REDACTIONS } from "./data.js?v=16";
+import { CASE_COUNT, CLAIM_LABELS, CONTRADICTIONS, FLOORS, REDACTIONS } from "./data.js?v=17";
 import {
   isSoundOn,
   mountCandleFlame,
@@ -17,7 +17,7 @@ import {
   scratchHeading,
   setSound,
   startAtmosphere,
-} from "./fx.js?v=16";
+} from "./fx.js?v=17";
 
 const STORE_KEY = "templu-fractured-v5";
 // The author's tools (the Archivist's Keyring) show only with #draft or ?draft in the address.
@@ -1818,7 +1818,7 @@ async function answerSeal() {
   setTimeout(renderSealQuestion, 700);
 }
 
-/* ------------------------------------------------------------------ Drawers: First Era Key & 149-Entry Guild Index */
+/* ------------------------------------------------------------------ Drawers: First Era Key & Guild Index */
 function openDrawer(id) {
   closeAllDrawers();
   $(id).hidden = false;
@@ -2073,7 +2073,7 @@ function linkifyNames(root) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       const el = node.parentElement;
-      if (!el || el.closest("button, a, input, textarea, svg, canvas, script, style, [data-claim], [data-open-redact], .redaction, .heat-layer, .heat-layer-stray, .name-link, .fe-hint, .eyebrow, .folio-title, h1, h2, h3")) return NodeFilter.FILTER_REJECT;
+      if (!el || el.closest("button, a, input, textarea, svg, canvas, script, style, [data-claim], [data-open-redact], .redaction, .heat-layer, .heat-layer-stray, .name-link, .fe-hint, .eyebrow, .folio-title, .case-ledger, h1, h2, h3")) return NodeFilter.FILTER_REJECT;
       return node.nodeValue.trim().length > 3 ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
     },
   });
