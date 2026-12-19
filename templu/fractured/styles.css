@@ -2261,3 +2261,9 @@ body.tut-f1 .chamber-desc, body.tut-f1 .chamber-goal, body.tut-f1 .clasp-row.is-
 body.tut-f1 .chamber-paint { opacity: .78; filter: saturate(1.25); }
 body.tut-f1 .chamber-sconces { opacity: .85; }
 @media (max-width: 860px) { body.tut-f1 .ziggurat-rail { display: none; } }
+/* Under the candle, P'taxx's sheet is solid parchment. The Guild print never shows through it. */
+.heat-layer-stray { background-color: #ead7ad; }
+.heat-layer-stray .claim-btn.tut-target {
+  pointer-events: auto; background: rgba(255, 190, 80, .45) !important; border-bottom: 2px solid #9c1f14;
+  box-shadow: 0 0 0 3px rgba(255, 200, 110, .5), 0 0 26px rgba(255, 150, 50, .7);
+}

@@ -1,4 +1,4 @@
-import { CASE_COUNT, CLAIM_LABELS, CONTRADICTIONS, FLOORS, REDACTIONS } from "./data.js?v=19";
+import { CASE_COUNT, CLAIM_LABELS, CONTRADICTIONS, FLOORS, REDACTIONS } from "./data.js?v=20";
 import {
   isSoundOn,
   mountCandleFlame,
@@ -17,7 +17,7 @@ import {
   scratchHeading,
   setSound,
   startAtmosphere,
-} from "./fx.js?v=19";
+} from "./fx.js?v=20";
 
 const STORE_KEY = "templu-fractured-v5";
 // The author's tools (the Archivist's Keyring) show only with #draft or ?draft in the address.
@@ -365,8 +365,8 @@ const TUT_LINES = {
   ],
   heat: [
     "Got it. You’re holding their lie.",
-    "Now the candle. It’s lit. Sweep it over the page. My ink only shows under heat.",
-    "Find the line that breaks theirs. Touch it.",
+    "Now the candle. Move it over the page. My handwriting comes up under the heat.",
+    "Find my line about where the Severing really started. Touch it.",
   ],
   name: [
     "Proven. Three thousand years of slander, broken by one candle.",
@@ -406,7 +406,10 @@ function markTutorial(art) {
   const step = tutStep();
   syncLearned();
   if (!step) return;
-  if (step === "heat") learn("candle", { pulse: '#tool-dock .is-candle' });
+  if (step === "heat") {
+    learn("candle", { pulse: '#tool-dock .is-candle' });
+    scheduleGuide();
+  }
   if (step === "name") {
     learn("tabs");
     if (art.id === "f1-survey") {
@@ -438,6 +441,39 @@ function markTutorial(art) {
     }
     lastTutKey = stepKey;
   });
+}
+
+/* Show, then let them do it: the candle drifts to P'taxx's line by itself, holds there,
+   and hands the flame back the moment the mouse moves. It comes back if they stall. */
+let guideTimers = [];
+function scheduleGuide() {
+  guideTimers.forEach(clearTimeout);
+  guideTimers = [setTimeout(guideCandle, 3000), setTimeout(guideCandle, 22000)];
+}
+function guideCandle() {
+  if (tutStep() !== "heat" || !activeFlame) return;
+  const stage = document.querySelector("#desk-stage .heat-stage");
+  const tgt = stage?.querySelector('.heat-layer-stray [data-claim="f1-blast-heat"]');
+  if (!stage || !tgt) return;
+  const sr = stage.getBoundingClientRect();
+  const tr = tgt.getBoundingClientRect();
+  const to = { x: tr.left - sr.left + Math.min(tr.width / 2, 160), y: tr.top - sr.top + tr.height / 2 + 22 };
+  const from = { x: sr.width * 0.15, y: sr.height * 0.7 };
+  stage.scrollIntoView({ behavior: "smooth", block: "center" });
+  const t0 = performance.now();
+  let handed = false;
+  const takeOver = () => { handed = true; };
+  stage.addEventListener("pointermove", takeOver, { once: true });
+  const step = (t) => {
+    if (handed || tutStep() !== "heat") return;
+    const k = Math.min(1, (t - t0) / 1600);
+    const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    activeFlame.setPointer(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);
+    stage.classList.add("is-hovering");
+    if (k < 1) requestAnimationFrame(step);
+    else tgt.classList.add("is-lit", "tut-target");
+  };
+  requestAnimationFrame(step);
 }
 
 /* A proof lands like a stamp on the whole room. */
@@ -639,6 +675,12 @@ async function handleClaimClick(claimId) {
   state.watchAlerts += 1;
   state.learned.watch = true;
   playLanternThud();
+  // On the first floor a miss keeps the lie in hand and the candle walks you back to the right line.
+  if (state.floor === "f1" && !state.learned.footer && !state.proven["f1-case-severing"] && state.learned.candle) {
+    pinnedClaimId = "f1-blame";
+    toolToast("Wrong line. Still holding their lie. Look for my handwriting, the line about where it started.");
+    setTimeout(guideCandle, 900);
+  }
   const nextCase = casesForFloor(state.floor).find((c) => !state.proven[c.id]);
   if (floorWatch >= 3) {
     floorWatch = 0;
