@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aard Voreath Templu · 3D First-Person Walkthrough (All 13 Tiers)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="viewport"></canvas>
+  <div id="fade-veil"></div>
+
+  <header class="hud-top-left">
+    <div id="floor-badge" class="floor-badge">EXTERIOR</div>
+    <h1 id="floor-name" class="floor-name">Threshold &amp; Cyclopean Door Guardians</h1>
+    <p id="floor-sub" class="floor-sub"></p>
+    <div id="floor-cite" class="floor-cite"></div>
+    <div class="resonance-row">
+      <span id="resonance-label" class="resonance-label">WALL VOREATH</span>
+      <span class="resonance-track"><span id="resonance-fill" class="resonance-fill"></span></span>
+    </div>
+  </header>
+
+  <nav class="hud-top-right">
+    <button id="btn-step-up" class="hud-btn" title="Ascend one tier">▲ F1</button>
+    <button id="btn-step-down" class="hud-btn" title="Descend one tier">▼ —</button>
+    <button id="btn-diamond" class="hud-btn" title="Toggle 3D Amethyst Diamond Cutaway (M)">◆ Diamond View</button>
+    <button id="btn-audio" class="hud-btn" title="Toggle subtle amethyst gnotic-well hum">♪ Gnotic Hum</button>
+  </nav>
+
+  <aside id="diamond-rail" aria-label="Templu Diamond Floor Map"></aside>
+
+  <div class="hud-bottom-hint">
+    <strong>DRAG / ←→</strong> Look &nbsp;·&nbsp;
+    <strong>↑↓ / CLICK FLOOR / SCROLL</strong> Walk &nbsp;·&nbsp;
+    <strong>CLICK STAIRS / RELICS</strong> Traverse &amp; Inspect &nbsp;·&nbsp;
+    <strong>M</strong> Diamond Cutaway
+  </div>
+
+  <div id="hover-tooltip"></div>
+
+  <section id="lore-card" aria-live="polite">
+    <div class="lore-head">
+      <h2 id="lore-title"></h2>
+      <button id="lore-close" aria-label="Close">×</button>
+    </div>
+    <div id="lore-cite"></div>
+    <p id="lore-body"></p>
+  </section>
+
+  <script type="module" src="./js/main.js?v=5"></script>
+</body>
+</html>
