@@ -83,6 +83,34 @@ html, body {
   font-size: 12px;
   color: #bba2e3;
 }
+.resonance-row {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.resonance-label {
+  font: 600 9.5px/1 "Cinzel", serif;
+  letter-spacing: 0.14em;
+  color: #d6b6ff;
+  white-space: nowrap;
+}
+.resonance-track {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.resonance-fill {
+  display: block;
+  height: 100%;
+  width: 30%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7c3aed, #60a5fa, #f6c453);
+  box-shadow: 0 0 10px rgba(176, 114, 255, 0.85);
+  transition: width 0.35s ease;
+}
 
 /* Top-right Controls */
 .hud-top-right {

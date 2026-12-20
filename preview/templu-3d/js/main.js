@@ -1,6 +1,7 @@
 import * as THREE from '../vendor/three.module.js';
-import { FLOORS, FLOOR_BY_ID } from './floors-data.js?v=3';
-import { buildFloorScene, buildDiamondOverview } from './room-builder.js?v=3';
+import { FLOORS, FLOOR_BY_ID } from './floors-data.js?v=4';
+import { buildFloorScene, buildDiamondOverview } from './room-builder.js?v=4';
+import { MAGIC_UNIFORMS, FLOOR_MAGIC_LEVEL } from './magic-shader.js?v=4';
 
 // =========================================================================
 // RENDERER & SCENE SETUP
@@ -147,6 +148,21 @@ function updateRailUI() {
     btn.classList.toggle('active', btn.dataset.floor === state.floorId && state.mode === 'pov');
   });
   const f = FLOOR_BY_ID[state.floorId];
+  MAGIC_UNIFORMS.uMagicLevel.value = state.mode === 'diamond' ? 0.72 : (FLOOR_MAGIC_LEVEL[state.floorId] ?? 0.45);
+  MAGIC_UNIFORMS.uNekoBoost.value = state.mode === 'diamond' ? 0.25 : (state.floorId === 'B5' ? 1.0 : state.floorId === 'B6' ? 0.45 : state.floorId === 'B4' ? 0.30 : 0.0);
+
+  const elResBar = document.getElementById('resonance-fill');
+  const elResLbl = document.getElementById('resonance-label');
+  if (elResBar && elResLbl) {
+    const pct = Math.min(100, Math.round((MAGIC_UNIFORMS.uMagicLevel.value / 1.08) * 100));
+    elResBar.style.width = `${pct}%`;
+    elResLbl.textContent = state.floorId === 'B5'
+      ? 'WALL VOREATH · PEAK (NEKONOMICON)'
+      : state.floorId === 'B6'
+      ? 'WALL VOREATH · DEEP VAULT ECHO'
+      : `WALL VOREATH · ${pct}%`;
+  }
+
   elFloorBadge.textContent = state.mode === 'diamond' ? 'DIAMOND CUTAWAY' : `${f.short} · ${f.tier > 0 ? (f.tier === 1 ? 'GROUND TIER' : `+${f.tier - 1} ABOVE`) : f.id === 'EXT' ? 'EXTERIOR' : `${Math.abs(f.tier)} BELOW`}`;
   elFloorName.textContent = state.mode === 'diamond' ? 'The Aard Voreath Templu — Full Amethyst Diamond' : f.name;
   elFloorSub.textContent = state.mode === 'diamond'
@@ -528,6 +544,16 @@ function tick(now) {
   const dt = Math.min(0.05, (now - prevTime) / 1000);
   prevTime = now;
   const t = now / 1000;
+
+  // Drive live GLSL translucent amethyst wall magic shader!
+  MAGIC_UNIFORMS.uTime.value = t;
+  MAGIC_UNIFORMS.uPlayerPos.value.copy(camera.position);
+  if (state.mode === 'pov' && state.floorId === 'B5') {
+    // Dynamically ramp internal wall magic even hotter the closer you stand to the Nekonomicon pedestal!
+    const distToNeko = Math.hypot(state.pos.x, state.pos.z);
+    const prox = THREE.MathUtils.clamp(1.0 - distToNeko / 16.0, 0, 1);
+    MAGIC_UNIFORMS.uNekoBoost.value = 0.75 + prox * 0.95;
+  }
 
   if (state.mode === 'diamond') {
     if (!state.dragging) state.orbitYaw += dt * 0.14;

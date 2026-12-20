@@ -1,37 +1,46 @@
 // =========================================================================
 // ART & MATERIAL MANIFEST — TWEAK EVERYTHING HERE
 // =========================================================================
-// Drop any custom .webp / .png / .jpg into ./assets/ and set its path below
-// to override the procedural texture for that surface or artwork!
-// Set any entry to `null` to use the built-in procedural fallback.
+// Drop any custom .webp / .png / .jpg into ./assets/ and set its path below.
+// Set any entry to `null` to fall back to the built-in procedural canvas texture.
 
 export const ART_MANIFEST = {
-  // Architectural surface texture overrides (tileable images)
+  // Architectural surface PBR textures (albedo + optional normal/roughness maps)
   surfaces: {
-    amethyst_polished: null, // e.g. './assets/my-amethyst-wall.webp'
-    amethyst_geode: null,
-    amethyst_scorched: null,
-    amethyst_ancient: null,
-    amethyst_exterior: null,
-    floor_amethyst: null,
-    floor_vault: null,
+    amethyst_polished: './assets/tex-amethyst-wall.webp',
+    amethyst_geode: './assets/tex-amethyst-geode.webp',
+    amethyst_scorched: './assets/tex-amethyst-scorched.webp',
+    amethyst_ancient: './assets/tex-amethyst-wall.webp',
+    amethyst_exterior: './assets/tex-amethyst-wall.webp',
+    amethyst_normal: './assets/tex-amethyst-wall-normal.webp',
+    amethyst_rough: './assets/tex-amethyst-wall-rough.webp',
+
+    floor_amethyst: './assets/tex-amethyst-floor.webp',
+    floor_vault: './assets/tex-amethyst-floor.webp',
+    floor_normal: './assets/tex-amethyst-floor-normal.webp',
+    floor_rough: './assets/tex-amethyst-floor-rough.webp',
     floor_wood: null,
+
     stacks_scrolls: null,
     stacks_forbidden: null,
     stacks_diaries: null,
-    oak_door: null,
+
+    oak_door: './assets/tex-oak-door.webp',
+    oak_door_normal: './assets/tex-oak-door-normal.webp',
   },
 
   // Wall reliefs, frescoes, tapestries & archival plates
   artwork: {
-    frieze_illumination: null,  // F1: Illumination of the First Magicians
-    frieze_binding: null,       // F1: Binding of Crown and Guild
-    frieze_pact: null,          // F1: Pact of the Nine
-    fresco_ascension: null,     // F1 East Refectory: Ascension of Leoran
-    ceiling_shavetail: null,    // F6 Apex Ceiling: Battle of Shavetail Gorge
-    frieze_battles: null,       // F3 Gallery: Ancient Battles
-    archmage_portrait: null,    // F2/F3: Former Archmages
-    eye_banner: null,           // F5: Seeing Feline Eye Banner
+    frieze_illumination: './assets/art-frieze-illumination.webp',
+    frieze_binding: './assets/art-frieze-binding.webp',
+    frieze_pact: './assets/art-frieze-pact.webp',
+    fresco_ascension: './assets/art-fresco-ascension.webp',
+    ceiling_shavetail: './assets/art-ceiling-shavetail.webp',
+    ceiling_shavetail_normal: './assets/art-ceiling-shavetail-normal.webp',
+    frieze_battles: './assets/art-frieze-binding.webp',
+    archmage_portrait: './assets/art-archmage-portrait-1.webp',
+    archmage_portrait_2: './assets/art-archmage-portrait-2.webp',
+    eye_banner: null,
     faelspire_map: './assets/faelspire-map.webp',
     sol_sketch: './assets/sol-sketch.webp',
     voyd_rift: './assets/voyd-rift.webp',
@@ -41,7 +50,6 @@ export const ART_MANIFEST = {
     chamber_b6: './assets/chamber-b6.webp',
   },
 
-  // Global lighting & mood knobs (tweak freely!)
   lighting: {
     exposure: 1.24,
     ambientIntensity: 1.05,
@@ -51,7 +59,6 @@ export const ART_MANIFEST = {
     goldTrimColor: 0xe6be68,
   },
 
-  // Camera & movement feel
   navigation: {
     eyeHeight: 1.65,
     fov: 64,

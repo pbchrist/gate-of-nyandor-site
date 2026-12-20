@@ -1,6 +1,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { FLOORS } from './floors-data.js';
 import { ART_MANIFEST } from '../config/art-manifest.js';
+import { applyMagicWallShader } from './magic-shader.js?v=4';
 import {
   getAmethystTexture,
   getFloorTileTexture,
@@ -12,28 +13,48 @@ import {
   loadImageTexture,
 } from './textures.js';
 
+function cloneRepeat(tex, rx, ry) {
+  if (!tex) return null;
+  const c = tex.clone();
+  c.needsUpdate = true;
+  c.wrapS = c.wrapT = THREE.RepeatWrapping;
+  c.repeat.set(rx, ry);
+  return c;
+}
+
 function matAmethyst(variant = 'polished', rx = 2, ry = 1, emissive = 0x160a2a, emissiveInt = 0.22) {
-  const tex = getAmethystTexture(variant).clone();
-  tex.needsUpdate = true;
-  tex.repeat.set(rx, ry);
-  return new THREE.MeshStandardMaterial({
+  const tex = cloneRepeat(getAmethystTexture(variant), rx, ry);
+  const nrm = cloneRepeat(loadImageTexture(ART_MANIFEST.surfaces.amethyst_normal, true, true), rx, ry);
+  const rgh = cloneRepeat(loadImageTexture(ART_MANIFEST.surfaces.amethyst_rough, true, true), rx, ry);
+  const mat = new THREE.MeshStandardMaterial({
     map: tex,
-    roughness: variant === 'geode' ? 0.34 : variant === 'scorched' ? 0.85 : 0.46,
-    metalness: 0.18,
+    normalMap: nrm || undefined,
+    normalScale: new THREE.Vector2(1.15, 1.15),
+    roughnessMap: rgh || undefined,
+    roughness: variant === 'geode' ? 0.30 : variant === 'scorched' ? 0.82 : 0.44,
+    metalness: variant === 'geode' ? 0.24 : 0.18,
     emissive: new THREE.Color(emissive),
     emissiveIntensity: emissiveInt,
   });
+  // Inject live translucent subsurface + zooming internal Voreath magic shader!
+  const magicScale = variant === 'scorched' ? 0.25 : variant === 'geode' ? 1.15 : variant === 'ancient' ? 0.72 : 0.85;
+  return applyMagicWallShader(mat, magicScale);
 }
 
 function matFloor(variant = 'amethyst', rx = 4, ry = 4) {
-  const tex = getFloorTileTexture(variant).clone();
-  tex.needsUpdate = true;
-  tex.repeat.set(rx, ry);
-  return new THREE.MeshStandardMaterial({
+  const tex = cloneRepeat(getFloorTileTexture(variant), rx, ry);
+  const isStone = variant !== 'wood';
+  const nrm = isStone ? cloneRepeat(loadImageTexture(ART_MANIFEST.surfaces.floor_normal, true, true), rx, ry) : null;
+  const rgh = isStone ? cloneRepeat(loadImageTexture(ART_MANIFEST.surfaces.floor_rough, true, true), rx, ry) : null;
+  const mat = new THREE.MeshStandardMaterial({
     map: tex,
-    roughness: variant === 'wood' ? 0.55 : 0.38,
-    metalness: 0.15,
+    normalMap: nrm || undefined,
+    normalScale: new THREE.Vector2(0.85, 0.85),
+    roughnessMap: rgh || undefined,
+    roughness: variant === 'wood' ? 0.56 : 0.34,
+    metalness: variant === 'wood' ? 0.06 : 0.24,
   });
+  return isStone ? applyMagicWallShader(mat, 0.16) : mat;
 }
 
 const matGold = new THREE.MeshStandardMaterial({
@@ -949,12 +970,12 @@ export function buildFloorScene(floorId) {
       'Empty Frame · First Era (Struck from Record)',
     ];
     [-23.5, -27.5, -31.5, -35.5, -44.5].forEach((px, i) => {
-      addReliefPanel(group, px, 2.75, -2.68, 0, 2.0, 2.55, 'portrait', {
+      addReliefPanel(group, px, 2.75, -2.68, 0, 2.0, 2.55, i % 2 === 0 ? 'portrait' : 'portrait2', {
         title: archmagePlaceholders[i * 2],
         cite: 'The Divergent Path, p. 172 · Placeholder Portrait',
         text: 'Long side hall lined with doors and portraits of former Archmages in Nyandorian purple and gold-trimmed robes, faces set in withering solemnity. Swap in bespoke portraits via config/art-manifest.js.',
       });
-      addReliefPanel(group, px, 2.75, 2.68, Math.PI, 2.0, 2.55, 'portrait', {
+      addReliefPanel(group, px, 2.75, 2.68, Math.PI, 2.0, 2.55, i % 2 === 0 ? 'portrait2' : 'portrait', {
         title: archmagePlaceholders[i * 2 + 1],
         cite: 'The Divergent Path, p. 172 · Placeholder Portrait',
         text: 'Solemn former Archmage portrait along the West Portrait Corridor—awaiting bespoke character art and historical names.',
@@ -1467,16 +1488,16 @@ export function buildFloorScene(floorId) {
     addWall(group, 0.7, 0.65, 14.4, -6.8, H - 0.32, 0, matGold);
     addWall(group, 0.7, 0.65, 14.4, 6.8, H - 0.32, 0, matGold);
 
-    const ceilingPanel = new THREE.Mesh(
-      new THREE.PlaneGeometry(13.6, 13.6),
-      new THREE.MeshStandardMaterial({
-        map: getReliefTexture('shavetail'),
-        roughness: 0.32,
-        metalness: 0.28,
-        emissive: 0x3b1c70,
-        emissiveIntensity: 0.62,
-      })
-    );
+    const shaveMat = applyMagicWallShader(new THREE.MeshStandardMaterial({
+      map: getReliefTexture('shavetail'),
+      normalMap: loadImageTexture(ART_MANIFEST.artwork.ceiling_shavetail_normal, false, true) || undefined,
+      normalScale: new THREE.Vector2(1.2, 1.2),
+      roughness: 0.30,
+      metalness: 0.34,
+      emissive: 0x2e1458,
+      emissiveIntensity: 0.45,
+    }), 0.42);
+    const ceilingPanel = new THREE.Mesh(new THREE.PlaneGeometry(13.6, 13.6), shaveMat);
     ceilingPanel.rotation.x = Math.PI / 2;
     ceilingPanel.position.y = H - 0.08;
     tagInteractive(ceilingPanel, {
@@ -1998,7 +2019,7 @@ export function buildFloorScene(floorId) {
     addGeodeSpiralStair(group, anims, 0, 10.6, Math.PI, 'up', 'B5', '▲ Ascend Narrower Pyromantic Spiral Stair to B5 · Nekonomicon', true);
 
     // Parted Heavy Double Oak Doors + Two Silent Robed Archivists flanking the Vault threshold (DP p.169)
-    const oakMat = new THREE.MeshStandardMaterial({ map: getOakDoorTexture(), roughness: 0.65 });
+    const oakMat = new THREE.MeshStandardMaterial({ map: getOakDoorTexture(), normalMap: loadImageTexture(ART_MANIFEST.surfaces.oak_door_normal, false, true) || undefined, normalScale: new THREE.Vector2(1.2, 1.2), roughness: 0.58, metalness: 0.22 });
     const leftOak = new THREE.Mesh(new THREE.BoxGeometry(1.65, 3.55, 0.24), oakMat);
     leftOak.position.set(-2.05, 1.78, 2.3);
     leftOak.rotation.y = 0.85;
@@ -2033,49 +2054,123 @@ export function buildFloorScene(floorId) {
       openings: { south: { offset: 0, w: 3.4, h: 3.6 } },
     });
 
-    // Wall-to-wall Archmage Diary Shelves (S.E. Second Era volumes stretching back to the First Era, DP p.170)
-    const diaryLore = {
-      title: 'Wall-to-Wall Diaries of Every Archmage',
-      cite: 'The Furbidden Voyd, pp. 160–161; The Divergent Path, p. 170',
-      text: 'Shelves stretch wall to wall, filled with leather-bound diaries bearing family names and dates—most marked S.E. for Second Era—chronicled and categorized all the way back to the First Era. Scan near the bottom of the far north First Era shelf…',
-    };
-    addScrollStackUnit(group, -5.9, -3.5, Math.PI / 2, 11.4, 4.3, 0.9, 'diaries', diaryLore);
-    addScrollStackUnit(group, 5.9, -3.5, -Math.PI / 2, 11.4, 4.3, 0.9, 'diaries', diaryLore);
-    addScrollStackUnit(group, 0, -9.2, 0, 11.4, 4.3, 0.9, 'diaries', diaryLore);
-    // Double-sided interior archive aisle shelves (NO central museum pedestal!)
-    addScrollStackUnit(group, -2.8, -3.5, Math.PI / 2, 5.2, 4.1, 0.85, 'diaries');
-    addScrollStackUnit(group, 2.8, -3.5, -Math.PI / 2, 5.2, 4.1, 0.85, 'diaries');
+    // Mathematically grounded Archmage Diary Shelves (~3,000 yrs S.E. + surviving First Era = ~165 total volumes,
+    // NOT thousands! Spaced carved amethyst archival bays with individual 3D leather volumes & reserved empty shelves)
+    const leatherPalette = [0x3d1c14, 0x4f2618, 0x2f1814, 0x462028, 0x352216, 0x271722, 0x54301c];
+    const leatherMats = leatherPalette.map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.72, metalness: 0.08 }));
 
-    // === DENIDRATA SOL'S DIARY — SHELVE-BOUND LOW NEAR THE BOTTOM OF THE FAR NORTH SHELF! (DP p.170) ===
-    // Slightly pulled forward (6cm proud of the shelf) with subtle First Era cat-scratch glint on the spine
-    const solSpine = new THREE.Mesh(
-      new THREE.BoxGeometry(0.18, 0.56, 0.42),
-      new THREE.MeshStandardMaterial({
-        color: 0x2b150d,
-        roughness: 0.72,
-        emissive: 0x5c2f10,
-        emissiveIntensity: 0.35,
-      })
+    function buildEraBookcase(bx, bz, rotY, width, tiers, volsPerTier, eraTitle, eraDesc, includeSol = false) {
+      const bay = new THREE.Group();
+      const bayH = 3.6;
+      const depth = 0.68;
+      // Carved amethyst frame + recessed dark backing
+      const back = new THREE.Mesh(new THREE.BoxGeometry(width, bayH, 0.12), matDarkStone);
+      back.position.set(0, bayH / 2, -depth / 2 + 0.06);
+      bay.add(back);
+      [-width / 2 + 0.14, width / 2 - 0.14].forEach(sx => {
+        const side = new THREE.Mesh(new THREE.BoxGeometry(0.26, bayH, depth), matAmethyst('ancient', 1, 2));
+        side.position.set(sx, bayH / 2, 0);
+        bay.add(side);
+      });
+      const crown = new THREE.Mesh(new THREE.BoxGeometry(width + 0.24, 0.24, depth + 0.14), matGold);
+      crown.position.set(0, bayH + 0.12, 0.04);
+      bay.add(crown);
+
+      // Clickable bay lore hitbox
+      const bayHit = new THREE.Mesh(new THREE.BoxGeometry(width - 0.3, bayH, 0.2), new THREE.MeshBasicMaterial({ visible: false }));
+      bayHit.position.set(0, bayH / 2, -depth / 2 + 0.18);
+      tagInteractive(bayHit, {
+        type: 'lore',
+        title: eraTitle,
+        cite: 'The Furbidden Voyd, pp. 160–161; The Divergent Path, p. 170',
+        text: eraDesc,
+      });
+      bay.add(bayHit);
+
+      // Shelves & individually scaled, weighty 3D Archmage diary volumes
+      const shelfYs = [0.22, 1.05, 1.88, 2.72];
+      let seed = Math.round(Math.abs(bx * 17 + bz * 31) + 7);
+      const nextR = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+      for (let t = 0; t < tiers; t++) {
+        const sy = shelfYs[t];
+        const plank = new THREE.Mesh(new THREE.BoxGeometry(width - 0.24, 0.10, depth - 0.04), matWood);
+        plank.position.set(0, sy, 0);
+        bay.add(plank);
+
+        const count = volsPerTier[t] || 0;
+        let curX = -width / 2 + 0.42;
+        for (let v = 0; v < count; v++) {
+          const bw = 0.11 + nextR() * 0.055; // Weighty leather diary spine (11-16cm)
+          const bh = 0.44 + nextR() * 0.14;
+          const bd = 0.38 + nextR() * 0.08;
+          const isSolHere = includeSol && t === 0 && v === Math.floor(count / 2);
+
+          const bMat = isSolHere
+            ? new THREE.MeshStandardMaterial({ color: 0x24120c, roughness: 0.72, emissive: 0x6b3410, emissiveIntensity: 0.42 })
+            : leatherMats[Math.floor(nextR() * leatherMats.length)];
+          const book = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), bMat);
+          const zProud = isSolHere ? 0.12 : (nextR() * 0.04);
+          book.position.set(curX + bw / 2, sy + 0.05 + bh / 2, zProud);
+          bay.add(book);
+
+          // Gold spine band
+          const band = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.005, 0.024, 0.015), matGold);
+          band.position.set(curX + bw / 2, sy + 0.05 + bh * 0.78, zProud + bd / 2 + 0.006);
+          bay.add(band);
+
+          if (isSolHere) {
+            const solMark = new THREE.Mesh(
+              new THREE.PlaneGeometry(bw * 0.9, bh * 0.65),
+              new THREE.MeshBasicMaterial({ map: getFirstEraRuneTexture(), transparent: true, opacity: 0.95 })
+            );
+            solMark.position.set(curX + bw / 2, sy + 0.05 + bh * 0.46, zProud + bd / 2 + 0.012);
+            bay.add(solMark);
+            const solHit = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.85, 0.65), new THREE.MeshBasicMaterial({ visible: false }));
+            solHit.position.set(curX + bw / 2, sy + 0.05 + bh / 2, zProud + 0.1);
+            tagInteractive(solHit, {
+              type: 'lore',
+              title: 'Bottom Shelf · Denidrata Sol’s Diary (First Era Spine)',
+              cite: 'The Divergent Path, p. 170; The Furbidden Voyd, pp. 160–162',
+              text: 'Tucked low on the sparse bottom shelf of surviving First Era volumes: an ancient leather-bound diary scored with First Era cat-scratch on its spine. Pull it out and open the covers—every single leaf is fresh, blank parchment trimmed to the exact thickness.',
+            });
+            bay.add(solHit);
+          }
+          curX += bw + 0.03 + nextR() * 0.04;
+          if (curX > width / 2 - 0.45) break;
+        }
+      }
+
+      bay.position.set(bx, 0, bz);
+      bay.rotation.y = rotY;
+      group.add(bay);
+    }
+
+    // Total ~155 Archmage diaries across 5,000 years (First Era survivors + ~3,000 years of Second Era Archmages!)
+    // 1. North Bay — FIRST ERA SURVIVORS (sparse: only ~16 surviving pre-Severing volumes, Sol on the bottom shelf!)
+    buildEraBookcase(0, -9.2, 0, 5.6, 4, [11, 6, 0, 0],
+      'First Era Alcove · Surviving Pre-Severing Archmage Diaries',
+      'Only a sparse handful of First Era Archmage diaries survived the Great Severing—resting on the lowest shelves beneath upper ledges left empty by three millennia of purged history. Scan the bottom shelf for First Era cat-scratch.',
+      true
     );
-    solSpine.position.set(0.15, 0.52, -8.68);
-    group.add(solSpine);
-    // Subtle glinting First Era claw marks on the spine
-    const solMark = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.16, 0.42),
-      new THREE.MeshBasicMaterial({ map: getFirstEraRuneTexture(), transparent: true, opacity: 0.95 })
+    // 2. West Wall — EARLY SECOND ERA (S.E. 1–1000 · ~48 volumes)
+    buildEraBookcase(-6.05, -6.2, Math.PI / 2, 4.6, 4, [14, 13, 12, 9],
+      'Early Second Era Bay (S.E. 1–1000)',
+      'Roughly forty-five to fifty leather-bound Archmage diaries spanning the first millennium after the Reconstruction—each labeled with House name and S.E. dates.',
+      false
     );
-    solMark.position.set(0.15, 0.52, -8.46);
-    group.add(solMark);
-    // Clickable hitbox right on the bottom shelf (slightly generous so it's easy to click once spotted!)
-    const solHit = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.0, 0.75), new THREE.MeshBasicMaterial({ visible: false }));
-    solHit.position.set(0.15, 0.56, -8.55);
-    tagInteractive(solHit, {
-      type: 'lore',
-      title: 'Bottom Shelf · Denidrata Sol’s Diary (First Era Spine)',
-      cite: 'The Divergent Path, p. 170; The Furbidden Voyd, pp. 160–162',
-      text: 'Shelved low near the bottom among the oldest volumes: an ancient leather-bound diary with First Era cat-scratch scored into its spine. Pull it from the shelf and turn the pages—every single leaf is fresh, blank parchment trimmed to the exact thickness. Someone gutted it long before Spottedlegs arrived.',
-    });
-    group.add(solHit);
+    // 3. West Wall — MID SECOND ERA (S.E. 1001–2000 · ~48 volumes)
+    buildEraBookcase(-6.05, -0.8, Math.PI / 2, 4.6, 4, [13, 13, 12, 10],
+      'Middle Second Era Bay (S.E. 1001–2000)',
+      'A thousand years of High Council stewardship chronicled in dark oxblood and chestnut leather volumes.',
+      false
+    );
+    // 4. East Wall — LATE SECOND ERA (S.E. 2001–PRESENT · ~42 volumes + open space for future Archmages)
+    buildEraBookcase(6.05, -3.5, -Math.PI / 2, 5.2, 4, [15, 14, 12, 4],
+      'Late Second Era Bay (S.E. 2001–Present)',
+      'The most recent thousand years of Archmages’ diaries leading up to the present day—with open shelf space still reserved at the end for Archmage Orachys of Tol and those who follow.',
+      false
+    );
 
     // Warm Pyromantic sconces inside the Vault (DP p.169)
     [[-6.3, -6.5], [6.3, -6.5], [-6.3, -0.5], [6.3, -0.5]].forEach(([sx, sz]) => addWallSconce(group, anims, sx, 2.9, sz, 0xff6b26));

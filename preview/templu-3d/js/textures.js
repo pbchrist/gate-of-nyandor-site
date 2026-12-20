@@ -4,12 +4,12 @@ import { ART_MANIFEST } from '../config/art-manifest.js';
 const cache = new Map();
 const imgLoader = new THREE.TextureLoader();
 
-export function loadImageTexture(url, repeat = false) {
+export function loadImageTexture(url, repeat = false, isLinear = false) {
   if (!url) return null;
-  const key = `img_${url}_${repeat}`;
+  const key = `img_${url}_${repeat}_${isLinear}`;
   if (cache.has(key)) return cache.get(key);
   const tex = imgLoader.load(url);
-  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.colorSpace = isLinear ? THREE.NoColorSpace : THREE.SRGBColorSpace;
   if (repeat) tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   cache.set(key, tex);
   return tex;
@@ -331,6 +331,7 @@ export function getReliefTexture(type) {
     shavetail: ART_MANIFEST.artwork.ceiling_shavetail,
     battles: ART_MANIFEST.artwork.frieze_battles,
     portrait: ART_MANIFEST.artwork.archmage_portrait,
+    portrait2: ART_MANIFEST.artwork.archmage_portrait_2,
     eye_banner: ART_MANIFEST.artwork.eye_banner,
   };
   if (artMap[type]) return loadImageTexture(artMap[type], false);
@@ -630,6 +631,7 @@ export function getReliefTexture(type) {
 }
 
 export function getOakDoorTexture() {
+  if (ART_MANIFEST.surfaces.oak_door) return loadImageTexture(ART_MANIFEST.surfaces.oak_door, false);
   if (cache.has('oak_door')) return cache.get('oak_door');
   const c = makeCanvas(512, 512);
   const ctx = c.getContext('2d');
