@@ -3,7 +3,7 @@ import { OrbitControls } from '../vendor/OrbitControls.js';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import * as SkeletonUtils from '../vendor/SkeletonUtils.js';
 
-const BUST = '?v=8';
+const BUST = '?v=9';
 
 const MODEL_PATHS = {
   tunic: {
