@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.js';
-import { FLOORS, FLOOR_BY_ID } from './floors-data.js?v=6';
-import { buildFloorScene, buildDiamondOverview } from './room-builder.js?v=6';
-import { MAGIC_UNIFORMS, FLOOR_MAGIC_LEVEL } from './magic-shader.js?v=6';
+import { FLOORS, FLOOR_BY_ID } from './floors-data.js?v=7';
+import { buildFloorScene, buildDiamondOverview } from './room-builder.js?v=7';
+import { MAGIC_UNIFORMS, FLOOR_MAGIC_LEVEL } from './magic-shader.js?v=7';
 
 // =========================================================================
 // RENDERER & SCENE SETUP

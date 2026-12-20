@@ -50,6 +50,12 @@ export const ART_MANIFEST = {
     chamber_b6: './assets/chamber-b6.webp',
   },
 
+  // Real sculpted & rigged 3D character models (.glb, generated via Flux + Hunyuan3D-2 + Blender)
+  models: {
+    cat_bipedal: './assets/models/characters/cat-mage-bipedal.glb',
+    cat_quadruped: './assets/models/characters/cat-mage-quadruped.glb',
+  },
+
   lighting: {
     exposure: 1.24,
     ambientIntensity: 1.05,
