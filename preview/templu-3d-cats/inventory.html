@@ -1,0 +1,1262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aard Voreath Templu · 3D Asset, Texture &amp; Upgrade Inventory</title>
+  <style>
+    :root {
+      --bg: #0c0816;
+      --bg2: #140e24;
+      --panel: #1a1230;
+      --panel-hover: #221740;
+      --border: rgba(226, 188, 106, 0.24);
+      --border-strong: rgba(226, 188, 106, 0.55);
+      --gold: #e6be68;
+      --gold-soft: #f5dda3;
+      --violet: #b684ff;
+      --violet-dim: rgba(162, 108, 255, 0.16);
+      --text: #eee8f7;
+      --muted: #ada3c2;
+      --ok: #5dd39e;
+      --warn: #f4b95a;
+      --bad: #f27474;
+      --free: #6ee7b7;
+      --meshy: #c084fc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 20% 0%, #1c1236 0%, var(--bg) 52%), var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      line-height: 1.55;
+      padding: 0 0 80px;
+    }
+    a { color: var(--gold-soft); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(12, 8, 22, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+    .brand-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .brand-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: 0.03em;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--gold-soft);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      border-color: var(--gold);
+      background: var(--panel-hover);
+      text-decoration: none;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, #4b2482, #2b1452);
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    .wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 24px 0;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(44, 24, 82, 0.72), rgba(18, 12, 34, 0.9));
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 28px 30px;
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 30px;
+      font-weight: 600;
+      color: var(--gold-soft);
+      letter-spacing: 0.02em;
+    }
+    .hero p {
+      margin: 0 0 18px;
+      color: #ddd4ee;
+      max-width: 960px;
+      font-size: 15px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .stat-card {
+      background: rgba(12, 8, 22, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+    }
+    .stat-val {
+      font-size: 26px;
+      font-weight: 700;
+      color: #fff;
+      margin: 4px 0 2px;
+    }
+    .stat-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .section-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 22px;
+      color: var(--gold-soft);
+      margin: 34px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .section-title span.sub {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .callout {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+    }
+    .callout h3 {
+      margin: 0 0 10px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      color: var(--gold);
+    }
+    .callout p, .callout li {
+      font-size: 14px;
+      color: #dcd3ec;
+    }
+    .callout ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+    }
+    .callout li { margin-bottom: 6px; }
+
+    .swatch-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0 8px;
+    }
+    @media (max-width: 820px) {
+      .swatch-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .swatch {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .swatch img {
+      width: 100%;
+      height: 102px;
+      object-fit: cover;
+      display: block;
+      background: #090612;
+    }
+    .swatch-cap {
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .swatch-cap b {
+      display: block;
+      color: #fff;
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+    .swatch-cap span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    .compare-table th, .compare-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      text-align: left;
+    }
+    .compare-table th {
+      color: var(--gold);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* Filter bar */
+    .filter-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .filter-lbl {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.03);
+      color: #d6cee8;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill:hover { border-color: var(--gold); color: #fff; }
+    .pill.active {
+      background: linear-gradient(135deg, #5d2c9e, #361862);
+      border-color: var(--gold);
+      color: #fff;
+      font-weight: 600;
+    }
+    .search-box {
+      margin-left: auto;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: #fff;
+      font-size: 13px;
+      min-width: 220px;
+    }
+
+    /* Inventory table */
+    .inv-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel);
+    }
+    table.inv {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    table.inv th {
+      background: rgba(12, 8, 22, 0.85);
+      color: var(--gold);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    table.inv td {
+      padding: 13px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      vertical-align: top;
+    }
+    table.inv tr:hover td {
+      background: rgba(182, 132, 255, 0.05);
+    }
+    table.inv tr.hidden { display: none; }
+    .item-name {
+      font-weight: 600;
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+    .item-desc {
+      color: #cfc6e2;
+      font-size: 12.5px;
+    }
+    .cur-state {
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    table.inv td .badge {
+      white-space: normal;
+      line-height: 1.3;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .b-p0 { background: rgba(242, 116, 116, 0.18); color: #ff9c9c; border: 1px solid rgba(242, 116, 116, 0.45); }
+    .b-p1 { background: rgba(244, 185, 90, 0.16); color: #fcd38d; border: 1px solid rgba(244, 185, 90, 0.42); }
+    .b-p2 { background: rgba(154, 165, 206, 0.15); color: #c7d0ee; border: 1px solid rgba(154, 165, 206, 0.32); }
+    .b-done { background: rgba(93, 211, 158, 0.16); color: #86efac; border: 1px solid rgba(93, 211, 158, 0.42); }
+    .b-free { background: rgba(110, 231, 183, 0.12); color: var(--free); border: 1px solid rgba(110, 231, 183, 0.35); }
+    .b-meshy { background: rgba(192, 132, 252, 0.15); color: #e2b8ff; border: 1px solid rgba(192, 132, 252, 0.45); }
+    .b-cat { background: rgba(255,255,255,0.06); color: #d8d0ec; border: 1px solid rgba(255,255,255,0.12); }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+    }
+    .d-red { background: var(--bad); }
+    .d-amber { background: var(--warn); }
+    .d-green { background: var(--ok); }
+
+    /* Floor matrix */
+    .floor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .floor-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 17px;
+    }
+    .floor-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .floor-code {
+      font-family: Georgia, serif;
+      font-weight: 700;
+      color: var(--gold);
+      font-size: 16px;
+    }
+    .floor-name {
+      font-weight: 600;
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+    .floor-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .floor-needs {
+      font-size: 12.5px;
+      color: #d7cef0;
+      padding-left: 16px;
+      margin: 0;
+    }
+    .floor-needs li { margin-bottom: 3px; }
+
+    .chk-cell { width: 38px; text-align: center; }
+    .chk-cell input {
+      width: 17px; height: 17px; accent-color: #b684ff; cursor: pointer;
+    }
+
+    .footer-note {
+      margin-top: 28px;
+      padding: 18px 22px;
+      border-radius: 12px;
+      background: rgba(182, 132, 255, 0.08);
+      border: 1px solid var(--border-strong);
+      font-size: 14px;
+      color: #e6ddf7;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-eyebrow">Aard Voreath Templu · Phase 1 Production Audit</span>
+      <span class="brand-title">3D Visual, Surface, Architecture &amp; Character Inventory</span>
+    </div>
+    <div class="nav-links">
+      <a class="btn" href="./?v=12&floor=F6">Open Templu 3D (F6 Apex)</a>
+      <a class="btn" href="./?v=12&floor=F1">Open Great Hall (F1)</a>
+      <a class="btn" href="./viewer.html?v=12">360° Cat Studio (v12)</a>
+      <button class="btn primary" id="btn-copy-picks">Copy Checked Priorities</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- EXECUTIVE SUMMARY -->
+    <section class="hero">
+      <h1>Complete Templu Upgrade Inventory · Target Bar: BG3 Temple of Shar + Salt-Stone Amethyst</h1>
+      <p>
+        Full audit of all <strong>13 canon tiers (EXT, F1–F6, B1–B6 · 36 connected spaces)</strong> inside
+        <code>walkthrough-3d</code>. Every placeholder box, cylinder, surface wrap (PBR texture), shader, architectural
+        molding, furniture setpiece, lighting rig, and feline character issue is inventoried below — explicitly split between
+        <strong>$0 Free (Blender / GLSL Shader / Codex / Code)</strong> and <strong>Optional Meshy (Ask First — 0 credits spent without your direct approval)</strong>.
+      </p>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Audited Items</div>
+          <div class="stat-val" id="stat-total">46</div>
+          <div class="stat-sub">Across 13 tiers / 36 rooms</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">$0 Free Pipeline</div>
+          <div class="stat-val" style="color: var(--free)" id="stat-free">39</div>
+          <div class="stat-sub">Blender geometry, shaders, Codex PBR, animation fixes</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Optional Meshy Showpieces</div>
+          <div class="stat-val" style="color: var(--meshy)" id="stat-meshy">7</div>
+          <div class="stat-sub">Ornate sculptural pieces only (explicit ask before any spend)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Meshy Credit Reserve</div>
+          <div class="stat-val" style="color: var(--gold-soft)">2,920</div>
+          <div class="stat-sub">94.2% untouched · 0 spent on this audit</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CURRENT WRAPS / ART AUDIT STRIP -->
+    <h2 class="section-title">
+      Current Wrapped Textures &amp; Art On Disk
+      <span class="sub">What is actually mapped in the Templu today — green = keep, red/amber = replace or upgrade</span>
+    </h2>
+    <div class="swatch-strip">
+      <div class="swatch">
+        <img src="./assets/tex-amethyst-wall.webp" alt="Current wall wrap" />
+        <div class="swatch-cap"><b>Wall Wrap (Current)</b><span style="color:var(--bad)">Replace: too small/busy bricks; needs huge cyclopean salt-stone blocks</span></div>
+      </div>
+      <div class="swatch">
+        <img src="./assets/tex-amethyst-floor.webp" alt="Current floor wrap" />
+        <div class="swatch-cap"><b>Floor Wrap (Current)</b><span style="color:var(--warn)">Upgrade: okay base, push to BG3 carved flagstones + gold inlays</span></div>
+      </div>
+      <div class="swatch">
+        <img src="./assets/tex-amethyst-geode.webp" alt="Geode wrap" />
+        <div class="swatch-cap"><b>Geode Spiral Wrap</b><span style="color:var(--warn)">Upgrade: deeper backlit crystal facets for B1–B6 spiral walls</span></div>
+      </div>
+      <div class="swatch">
+        <img src="./assets/tex-amethyst-scorched.webp" alt="Scorched wrap" />
+        <div class="swatch-cap"><b>Pyro Scorched Wall</b><span style="color:var(--ok)">Keep / refine: fits F1 Pyromancy &amp; B6 scorched stone</span></div>
+      </div>
+      <div class="swatch">
+        <img src="./assets/tex-oak-door.webp" alt="Oak door wrap" />
+        <div class="swatch-cap"><b>Oak Vault Door</b><span style="color:var(--ok)">Good wrap; needs sculpted 3D carved frame &amp; iron hardware</span></div>
+      </div>
+      <div class="swatch">
+        <img src="./assets/art-ceiling-shavetail.webp" alt="Shavetail ceiling" />
+        <div class="swatch-cap"><b>F6 Shavetail Ceiling</b><span style="color:var(--ok)">Keep: strong centerpiece, add sculpted coffered border</span></div>
+      </div>
+      <div class="swatch">
+        <img src="./assets/art-archmage-portrait-1.webp" alt="Archmage portrait" />
+        <div class="swatch-cap"><b>Archmage Portraits</b><span style="color:var(--warn)">Needs 3D filigreed gold frames + more portrait variety</span></div>
+      </div>
+      <div class="swatch">
+        <img src="./assets/pano-faelspire-360.webp" alt="360 Panorama" />
+        <div class="swatch-cap"><b>360° Faelspire Pano</b><span style="color:var(--ok)">Shipped (v11): Mount Sylvest + Faelspire live on EXT &amp; F6</span></div>
+      </div>
+    </div>
+
+    <!-- TWO CORE TECHNICAL PILLARS -->
+    <h2 class="section-title">
+      Two Foundational Fixes Before Rolling Out Across All 13 Floors
+      <span class="sub">Fixing these in ONE Benchmark Room (Phase 2) fixes 70% of the visual gap immediately — $0 cost</span>
+    </h2>
+    <div class="two-col">
+      <div class="callout">
+        <h3>1. The Salt-Stone Translucent Amethyst Wall + BG3 Temple of Shar Look</h3>
+        <p>Why the walls look bad right now: small repeating bricks + flat ambient wash + a surface noise overlay that doesn't read as solid translucent stone.</p>
+        <ul>
+          <li><strong>Megalithic Cyclopean Blocks (Codex PBR, $0):</strong> Replace the busy brick wall wrap with massive <strong>2.5m × 1.5m carved dark-amethyst ashlar slabs</strong> separated by deep chiseled beveled joints, dark obsidian-gold inlaid bands, and subtle internal quartz veining.</li>
+          <li><strong>True Himalayan Salt-Stone Subsurface Shader (GLSL, $0):</strong> Instead of painting swirly light patterns on top, drive internal crystal glow by <strong>real light-source proximity (braziers, sconces, Voreath orbs) + thickness-simulated edge &amp; seam translucency</strong>. Blocks glow warm deep-violet/amber <em>from inside the stone</em> nearest light sources and along crystal seams — calm and glassy upstairs, saturating deeper as you approach the Nekonomicon on B5.</li>
+          <li><strong>Architectural Relief ($0 Blender):</strong> Never leave a flat rectangular wall plane bare — every wall gets a sculpted stone <strong>plinth/baseboard</strong>, <strong>recessed wall pilasters</strong>, and a heavy <strong>carved crown cornice</strong> (the exact trick that makes BG3's Temple of Shar feel monumental).</li>
+          <li><strong>Moody BG3 Lighting ($0):</strong> Cut flat ambient light in half so warm pools of brazier firelight and backlit salt-stone glow carve dramatic dark purple shadows across carved stone.</li>
+        </ul>
+      </div>
+
+      <div class="callout">
+        <h3>2. Feline World Scale (Fixing "Cats Shrunk in a Human Room")</h3>
+        <p>Right now every door, table, chair, and camera eye-level is built for a <strong>5'9" human</strong> while our cats are <strong>1.15m upright / 0.62m all-fours</strong>.</p>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Element</th>
+              <th>Current (Human Scale)</th>
+              <th>Proposed (Feline Temple Scale)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Player Camera Eye Height</strong></td>
+              <td><code>1.65m</code> (towers over cats)</td>
+              <td><code>1.12m</code> upright / optional <code>0.68m</code> all-fours POV — eye-to-eye with Guild mages!</td>
+            </tr>
+            <tr>
+              <td><strong>Council Roundtable &amp; Desks</strong></td>
+              <td><code>0.95m</code> tall (chin-height on cats!)</td>
+              <td><code>0.62m–0.68m</code> tall — cats' paws &amp; chests rest naturally on the tabletop</td>
+            </tr>
+            <tr>
+              <td><strong>High Council Thrones &amp; Chairs</strong></td>
+              <td><code>1.75m</code> blocky human cubes</td>
+              <td><code>0.38m</code> seat height, <code>1.18m</code> carved high backs, cushioned perch + tail slot</td>
+            </tr>
+            <tr>
+              <td><strong>Balcony Balustrade (F6)</strong></td>
+              <td><code>1.05m</code> solid wall (blocks view)</td>
+              <td><code>0.78m</code> carved open amethyst balustrade — cats see cleanly over Faelspire!</td>
+            </tr>
+            <tr>
+              <td><strong>Ceilings, Pillars &amp; Arches</strong></td>
+              <td><code>5.4–8.2m</code> smooth boxes</td>
+              <td>Keep monumental <strong>cathedral heights (6–9m)</strong> with sculpted gothic/cyclopean arches so the Templu feels vast &amp; awe-inspiring while furniture fits the cats!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE MASTER INVENTORY -->
+    <h2 class="section-title">
+      Master Asset, Texture, Architecture &amp; Character Inventory
+      <span class="sub">Filter by category, priority, or cost · Check items you want prioritized for Phase 2</span>
+    </h2>
+
+    <div class="filter-bar">
+      <div class="filter-group" id="cat-filters">
+        <span class="filter-lbl">Category</span>
+        <button class="pill active" data-cat="all">All</button>
+        <button class="pill" data-cat="surfaces">Surfaces &amp; Shaders</button>
+        <button class="pill" data-cat="arch">Architecture Kit ($0)</button>
+        <button class="pill" data-cat="furniture">Furniture &amp; Lighting</button>
+        <button class="pill" data-cat="relics">Relics &amp; Hero Statues</button>
+        <button class="pill" data-cat="cats">Cats, Paws &amp; Animations</button>
+        <button class="pill" data-cat="lighting">Mood &amp; Scale</button>
+      </div>
+      <div class="filter-group" id="cost-filters">
+        <span class="filter-lbl">Cost</span>
+        <button class="pill active" data-cost="all">All</button>
+        <button class="pill" data-cost="free">$0 Free Only</button>
+        <button class="pill" data-cost="meshy">Optional Meshy (Ask First)</button>
+      </div>
+      <div class="filter-group" id="prio-filters">
+        <span class="filter-lbl">Priority</span>
+        <button class="pill active" data-prio="all">All</button>
+        <button class="pill" data-prio="P0">P0 Benchmark</button>
+        <button class="pill" data-prio="P1">P1 Core Rollout</button>
+        <button class="pill" data-prio="P2">P2 Polish</button>
+        <button class="pill" data-prio="DONE">Done</button>
+      </div>
+      <input type="search" id="search-input" class="search-box" placeholder="Search columns, salt-stone, paws, F6..." />
+    </div>
+
+    <div class="inv-table-wrap">
+      <table class="inv">
+        <thead>
+          <tr>
+            <th class="chk-cell" title="Select for priority export">Pick</th>
+            <th>Asset / System &amp; Target BG3 Look</th>
+            <th>Current State (Code Audit)</th>
+            <th>Floors</th>
+            <th>Method &amp; Cost</th>
+            <th>Priority</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="inv-body"></tbody>
+      </table>
+    </div>
+
+    <!-- FLOOR-BY-FLOOR 13-TIER MATRIX -->
+    <h2 class="section-title">
+      Floor-by-Floor Upgrade Matrix (All 13 Canon Tiers · 36 Spaces)
+      <span class="sub">Exact placeholder audit per tier so nothing gets overlooked during rollout</span>
+    </h2>
+    <div class="floor-grid" id="floor-grid"></div>
+
+    <div class="footer-note">
+      <strong>Next Decision Gate (Waiting on Your Sign-Off before Phase 2):</strong><br/>
+      1) Tell me which <strong>Benchmark Room</strong> you want decked out first in Phase 2 — <strong><code>F6</code> High Council Apex</strong> (single chamber + 360° panorama + columns + thrones + seated cats + carved ceiling) or <strong><code>F1</code> Great Training Hall</strong> (vast hall + massive salt-stone walls + arches + portrait corridor + braziers + walking/casting cats).<br/>
+      2) Confirm whether we start Phase 2 strictly at <strong>$0 / 0 Meshy credits</strong> (Blender architecture kit + Codex cyclopean salt-stone PBR wraps + subsurface shader + scale fix + Blender cat paw/ladder/seated fixes). I will <strong>never</strong> spend a Meshy credit without asking you first on the exact item and credit cost.
+    </div>
+  </main>
+
+  <script>
+    const INVENTORY = [
+      // === 1. SURFACES & SHADERS ===
+      {
+        id: 'surf-walls-cyclopean',
+        cat: 'surfaces', catLabel: 'Surfaces & Shaders',
+        name: 'Cyclopean Amethyst Wall Slabs (PBR Wrap)',
+        desc: 'Replace small busy brick tiling with massive 2.5m × 1.5m BG3 Temple-of-Shar cut megalithic amethyst blocks, deep chiseled beveled joints, dark crystalline quartz veining, and subtle antique-gold inlaid trim bands (2K albedo + normal + roughness + height).',
+        current: 'Small repeating brick-sized texture (tex-amethyst-wall.webp) wrapped onto flat boxes.',
+        floors: 'EXT, F1–F6, B1–B6',
+        cost: 'free', costText: '$0 · Codex PBR + Python Normal/Rough',
+        prio: 'P0', status: 'bad', statusText: 'Needs Replacement'
+      },
+      {
+        id: 'surf-saltstone-shader',
+        cat: 'surfaces', catLabel: 'Surfaces & Shaders',
+        name: 'Himalayan Salt-Stone Translucent Amethyst Shader',
+        desc: 'True subsurface-scattering feel: thick translucent purple-quartz blocks glowing softly from WITHIN near braziers, sconces, and crystal seams — calm, mineral, glassy upstairs (barely perceptible), swelling warmly as you descend toward B5 Nekonomicon. Zero pool-caustic ripples.',
+        current: 'magic-shader.js adds broad 3D cloud emissive on top of opaque bricks; does not react to real room lights or block seams.',
+        floors: 'All 13 Tiers',
+        cost: 'free', costText: '$0 · Custom Three.js GLSL Shader',
+        prio: 'P0', status: 'bad', statusText: 'Needs Rework'
+      },
+      {
+        id: 'surf-floor-shar',
+        cat: 'surfaces', catLabel: 'Surfaces & Shaders',
+        name: 'Monumental Carved Amethyst Flagstone Floor (PBR Wrap)',
+        desc: 'Upgrade floor wrap to grand BG3 Temple-of-Shar polished dark-amethyst slabs with crisp recessed stone borders, subtle inlaid brass/gold geometric rune channels, specular puddles of firelight reflection, and varied slab wear.',
+        current: 'tex-amethyst-floor.webp is okay but flat/uniform and slightly small-scale.',
+        floors: 'EXT, F1, F3–F6, B1–B6',
+        cost: 'free', costText: '$0 · Codex PBR + Normal/Rough',
+        prio: 'P0', status: 'warn', statusText: 'Okay → Upgrade'
+      },
+      {
+        id: 'surf-floor-wood',
+        cat: 'surfaces', catLabel: 'Surfaces & Shaders',
+        name: 'Dark Aged Hardwood Planks (F2 Classrooms & Studies)',
+        desc: 'Rich dark walnut/ebonwood floorboards with plank seams, grain normal map, and soft wax sheen for F2 Lecture Hall, Refectory accents, and private studies.',
+        current: 'Procedural fallback canvas (floor_wood: null in art-manifest.js).',
+        floors: 'F2, F3 Study, F4 Study',
+        cost: 'free', costText: '$0 · Codex PBR',
+        prio: 'P1', status: 'bad', statusText: 'Procedural Placeholder'
+      },
+      {
+        id: 'surf-geode-wall',
+        cat: 'surfaces', catLabel: 'Surfaces & Shaders',
+        name: 'Deep Backlit Amethyst Geode Crystal Wall (Spiral Stairs & B4–B6)',
+        desc: 'Sharp faceted crystalline amethyst clusters embedded inside dark basalt rock with rich backlit salt-stone crystal depth along the underground spiral stairwells and deep vault.',
+        current: 'tex-amethyst-geode.webp is flat-mapped onto smooth curved tubes.',
+        floors: 'B1–B6 Spiral Stairs, B5–B6',
+        cost: 'free', costText: '$0 · Codex PBR + Blender Crystal Clusters',
+        prio: 'P1', status: 'warn', statusText: 'Upgrade Needed'
+      },
+      {
+        id: 'surf-stacks-wrap',
+        cat: 'surfaces', catLabel: 'Surfaces & Shaders',
+        name: 'Archive Scroll Cubbies, Forbidden Tomes & Diary Spines (PBR)',
+        desc: 'High-res painted textures with depth normal maps for packed parchment scroll cubbies (B1–B3), iron-chained obsidian grimoires (B4–B5), and leather-bound Archmage diaries with First Era claw-scratch spines (B6).',
+        current: 'All 3 set to null in art-manifest.js (flat procedural canvas rectangles).',
+        floors: 'F1 Reading, B1–B6',
+        cost: 'free', costText: '$0 · Codex PBR',
+        prio: 'P1', status: 'bad', statusText: 'Procedural Placeholder'
+      },
+      {
+        id: 'surf-ceiling-vault',
+        cat: 'surfaces', catLabel: 'Surfaces & Shaders',
+        name: 'Vaulted Coffered Amethyst Ceiling Panels',
+        desc: 'Deep stone ceiling slabs with carved ribs and recessed dark-gold coffers so ceilings stop looking like flat wallpapered planes.',
+        current: 'Flat PlaneGeometry with stretched wall texture (except F6 Shavetail ceiling).',
+        floors: 'F1–F5, B1–B6',
+        cost: 'free', costText: '$0 · Blender Coffered Ceiling Kit',
+        prio: 'P1', status: 'bad', statusText: 'Flat Plane'
+      },
+
+      // === 2. MODULAR ARCHITECTURE KIT ($0 BLENDER) ===
+      {
+        id: 'arch-columns',
+        cat: 'arch', catLabel: 'Architecture Kit ($0)',
+        name: 'Sculpted Fluted Amethyst Columns (Plinth, Torus Rings & Carved Capital)',
+        desc: 'Real multi-part architectural columns: stepped square stone plinth, double molded brass/amethyst torus base rings ("those little rings at top & bottom"), 16-flute tapered crystal shaft with mid-shaft bronze collar band, and carved lotus/claw-scroll capital.',
+        current: 'addPillar() is an 8-sided raw CylinderGeometry with two plain flat gold cylinder disks.',
+        floors: 'F1, F6 (12 perimeter columns!), B4, B5',
+        cost: 'free', costText: '$0 · Blender Modular GLB',
+        prio: 'P0', status: 'bad', statusText: 'Raw Cylinder'
+      },
+      {
+        id: 'arch-doorframes',
+        cat: 'arch', catLabel: 'Architecture Kit ($0)',
+        name: 'Beveled Gothic-Cyclopean Archways & Carved Door Frames',
+        desc: 'Deep multi-stepped stone arch surrounds, beveled jambs, carved keystone lintels with feline-eye medallion, and dark bronze threshold plates for every room doorway.',
+        current: 'addWallWithOpeningX/Z puts a single smooth rectangular gold BoxGeometry strip on top.',
+        floors: 'EXT, F1–F5, B1–B6 (30+ doorways)',
+        cost: 'free', costText: '$0 · Blender Modular GLB',
+        prio: 'P0', status: 'bad', statusText: 'Smooth Box Strip'
+      },
+      {
+        id: 'arch-cornice-base',
+        cat: 'arch', catLabel: 'Architecture Kit ($0)',
+        name: 'Wall Plinth Baseboards, Pilaster Buttresses & Crown Cornices',
+        desc: 'Modular sculpted stone trim strips wrapping room bottoms, corners, and ceiling tops — breaks up boxy room intersections immediately like BG3 Temple of Shar.',
+        current: 'None — walls meet floors and ceilings at harsh 90° flat box edges.',
+        floors: 'All 13 Tiers',
+        cost: 'free', costText: '$0 · Blender Modular GLB',
+        prio: 'P0', status: 'bad', statusText: 'Missing'
+      },
+      {
+        id: 'arch-balustrade',
+        cat: 'arch', catLabel: 'Architecture Kit ($0)',
+        name: 'F6 Peak Balcony Carved Stone Balustrade & Rail',
+        desc: 'Cat-height (0.78m) sculpted openwork amethyst balustrade with turned balusters, corner stone piers, and beveled gold-inlaid rail overlooking Faelspire & Mount Sylvest.',
+        current: '4 plain solid 1.05m BoxGeometry walls blocking the lower city view.',
+        floors: 'F6',
+        cost: 'free', costText: '$0 · Blender Modular GLB',
+        prio: 'P0', status: 'bad', statusText: 'Solid Box Wall'
+      },
+      {
+        id: 'arch-stairs-square',
+        cat: 'arch', catLabel: 'Architecture Kit ($0)',
+        name: 'Above-Ground Square Landing Staircases (F1–F6)',
+        desc: 'Beveled amethyst treads with inlaid brass nosing, carved stone balustrades, corner newel posts topped with glowing crystal finials, and deep vaulted stairwell enclosure.',
+        current: 'Stacked raw BoxGeometry blocks with thin plain boxes as rails.',
+        floors: 'F1–F6',
+        cost: 'free', costText: '$0 · Blender Modular GLB',
+        prio: 'P1', status: 'bad', statusText: 'Raw Boxes'
+      },
+      {
+        id: 'arch-stairs-spiral',
+        cat: 'arch', catLabel: 'Architecture Kit ($0)',
+        name: 'Below-Ground Geode Spiral Staircases (F1→B6)',
+        desc: 'Carved wedge-shaped stone treads spiraling around a crystal-encrusted central column, real 3D amethyst crystal clusters jutting from the curved shaft, and sculpted floating-orb wall sconces.',
+        current: 'Thin stacked wedges inside a smooth cylinder with basic torus sconces.',
+        floors: 'F1→B1, B1–B6',
+        cost: 'free', costText: '$0 · Blender Modular GLB',
+        prio: 'P1', status: 'warn', statusText: 'Basic Primitives'
+      },
+      {
+        id: 'arch-ext-ziggurat',
+        cat: 'arch', catLabel: 'Architecture Kit ($0)',
+        name: 'EXT Stepped Ziggurat Facade, Grand Steps & Carved Double Doors',
+        desc: 'Monumental beveled stepped amethyst tiers with buttress ribs, grand flanked entrance stairway, ornate bronze-bound oak double doors recessed under a deep cyclopean lintel.',
+        current: 'Stacked smooth BoxGeometry tiers with flat oak door plane.',
+        floors: 'EXT',
+        cost: 'free', costText: '$0 · Blender Modular GLB',
+        prio: 'P1', status: 'warn', statusText: 'Blocky Tiers'
+      },
+      {
+        id: 'arch-shavetail-frame',
+        cat: 'arch', catLabel: 'Architecture Kit ($0)',
+        name: 'F6 Coffered Ceiling Surround & Architrave Beams',
+        desc: 'Heavy carved amethyst-and-gold architrave beams and stepped cornice framing the Battle of Shavetail Gorge ceiling panel atop the 12 fluted columns.',
+        current: '4 plain rectangular gold BoxGeometry bars.',
+        floors: 'F6',
+        cost: 'free', costText: '$0 · Blender Modular GLB',
+        prio: 'P0', status: 'bad', statusText: 'Plain Gold Bars'
+      },
+      {
+        id: 'arch-archive-shelving',
+        cat: 'arch', catLabel: 'Architecture Kit ($0)',
+        name: 'Carved Dark-Oak & Amethyst Floor-to-Ceiling Archive Stacks + Ladders',
+        desc: 'Real 3D recessed cubby shelving bays with crown moldings, iron-barred Forbidden gates (B4), and brass-railed rolling oak ladders with accurate rung spacing.',
+        current: 'Flat BoxGeometry monoliths with painted canvas stripes.',
+        floors: 'F1 Reading, B1–B6',
+        cost: 'free', costText: '$0 · Blender Modular GLB',
+        prio: 'P1', status: 'bad', statusText: 'Solid Boxes'
+      },
+
+      // === 3. FURNITURE & LIGHTING FIXTURES ===
+      {
+        id: 'furn-council-thrones',
+        cat: 'furniture', catLabel: 'Furniture & Lighting',
+        name: 'High Council Cat-Scaled Thrones (8 Elder + 1 Ornate Gold Archmage Throne)',
+        desc: 'Sculpted gothic-feline high-backed thrones sized for 1.15m cats (0.38m velvet cushion, curved armrests, carved amethyst & filigree gold crown crests, rear tail clearance). Central empty Archmage throne distinctly taller & gilded.',
+        current: '2 perpendicular raw BoxGeometry rectangles (purple/gold cubes) at human height (1.75m).',
+        floors: 'F6',
+        cost: 'meshy', costText: 'Blender $0 OR Optional Meshy (~40 cr · Ask First)',
+        prio: 'P0', status: 'bad', statusText: 'Box Rectangles'
+      },
+      {
+        id: 'furn-roundtable',
+        cat: 'furniture', catLabel: 'Furniture & Lighting',
+        name: 'F6 High Council Stone Roundtable',
+        desc: 'Cat-height (0.65m) carved circular amethyst stone table with stepped pedestal base, fluted rim molding, inlaid celestial-Voreath brass rings, and beveled gold edge.',
+        current: 'Plain CylinderGeometry + single thin TorusGeometry rim at human height (0.95m).',
+        floors: 'F6',
+        cost: 'free', costText: '$0 · Blender Sculpted GLB',
+        prio: 'P0', status: 'bad', statusText: 'Plain Cylinder'
+      },
+      {
+        id: 'furn-filigree-frames',
+        cat: 'furniture', catLabel: 'Furniture & Lighting',
+        name: 'Ornate Filigreed Archmage Portrait & Frieze Frames',
+        desc: 'Intricate carved gilded filigree frames with corner floral/claw scrollwork, beveled inner velvet mats, and brass nameplates for the long F1 Portrait Corridor, F1/F3 Friezes, and Refectory Ascension Fresco.',
+        current: 'Flat rectangular BoxGeometry borders.',
+        floors: 'F1 (Portrait Hall + Friezes), F3, F5',
+        cost: 'meshy', costText: 'Blender $0 OR Optional Meshy (~35 cr · Ask First)',
+        prio: 'P0', status: 'bad', statusText: 'Flat Rectangles'
+      },
+      {
+        id: 'furn-claw-brazier',
+        cat: 'furniture', catLabel: 'Furniture & Lighting',
+        name: 'Inverted-Claw Ceiling Braziers (Hero Hanging Chandeliers)',
+        desc: 'Canon inverted feline-claw bronze/gold chandelier cages suspended on sculpted link chains, cradling hovering warm amber-fire Voreath orbs with delicate filigree rings.',
+        current: '4 raw ConeGeometry spikes on a cylinder rod.',
+        floors: 'F1, F2, F3, F5',
+        cost: 'meshy', costText: 'Blender $0 OR Optional Meshy (~35 cr · Ask First)',
+        prio: 'P0', status: 'bad', statusText: 'Raw Cones'
+      },
+      {
+        id: 'furn-wall-sconce',
+        cat: 'furniture', catLabel: 'Furniture & Lighting',
+        name: 'Orb-Cradling Wall Sconces (Amber & Pyromantic)',
+        desc: 'Carved bronze wall backplates with curved claw cradles holding hovering luminous infusible orbs (warm amber in halls/spiral stairs; crimson-orange Pyromantic flame orbs in B5→B6 descent).',
+        current: 'Tiny BoxGeometry arm + 6-sided TorusGeometry ring.',
+        floors: 'F1–F6, B1–B6 (40+ placements)',
+        cost: 'free', costText: '$0 · Blender Sculpted GLB',
+        prio: 'P0', status: 'bad', statusText: 'Box + Torus'
+      },
+      {
+        id: 'furn-desks-tables',
+        cat: 'furniture', catLabel: 'Furniture & Lighting',
+        name: 'Cat-Scaled Study Desks, Refectory Tables & Benches',
+        desc: 'Carved dark-oak desks with turned legs, brass drawer pulls, inkwells, stacked parchment rolls, and cat-height dining tables/benches for F1 Refectory, F1 Reading, F2 Lecture, K’aelen’s B1 Desk, Syrass/Orachys/Spottedlegs offices.',
+        current: 'Floating BoxGeometry slabs with no legs or props.',
+        floors: 'F1, F2, F3, F4, F5, B1, B3',
+        cost: 'free', costText: '$0 · Blender Modular Furniture Kit',
+        prio: 'P1', status: 'bad', statusText: 'Floating Boxes'
+      },
+      {
+        id: 'furn-ebonincense',
+        cat: 'furniture', catLabel: 'Furniture & Lighting',
+        name: 'Ebonincense Censers, Scroll Racks & Table Clutter Props',
+        desc: 'Perforated brass incense burners emitting slow wisps of violet smoke, wax-sealed scroll bundles, brass calipers, and crystal calibration spheres so tables feel lived-in.',
+        current: 'Missing or single small cylinders.',
+        floors: 'F1, F2 Lab, F4, B1, B3',
+        cost: 'free', costText: '$0 · Blender Prop Pack',
+        prio: 'P2', status: 'bad', statusText: 'Missing / Sparse'
+      },
+
+      // === 4. RELICS & HERO STATUES ===
+      {
+        id: 'relic-door-guardians',
+        cat: 'relics', catLabel: 'Relics & Hero Statues',
+        name: 'EXT Cyclopean Amethyst Cat Door Guardians (Left & Right)',
+        desc: 'Canon colossal seated dark-amethyst cat statues flanking the entrance double doors — one glowing eye open, one colossal paw raised like a suspended balcony (DP pp. 86–87). Huge first-impression showpiece!',
+        current: 'Stacked spheres/cylinders/boxes with glowing white oval eyes.',
+        floors: 'EXT',
+        cost: 'meshy', costText: 'Optional Meshy (~40 cr for 1 mirrored pair · Ask First)',
+        prio: 'P1', status: 'bad', statusText: 'Blocky Primitives'
+      },
+      {
+        id: 'relic-nekonomicon',
+        cat: 'relics', catLabel: 'Relics & Hero Statues',
+        name: 'The Nekonomicon, Carved Plinth, Glass Bell Jar & Induction Ink Dish',
+        desc: 'Centerpiece of B5: carved obsidian-amethyst octagon altar, ancient leather-and-brass bound grimoire pulsing with First Era glyphs beneath a refractive glass bell jar, flanked by the bronze Induction Ink Dish.',
+        current: 'Raw CylinderGeometry pedestal + BoxGeometry book + basic transparent cylinder.',
+        floors: 'B5',
+        cost: 'meshy', costText: 'Blender $0 OR Optional Meshy (~35 cr · Ask First)',
+        prio: 'P1', status: 'bad', statusText: 'Raw Primitives'
+      },
+      {
+        id: 'relic-gnotic-well',
+        cat: 'relics', catLabel: 'Relics & Hero Statues',
+        name: 'F4 Gnotic Well Reservoir & Carved Basin',
+        desc: '3,000-year circular carved stone conduit basin with inlaid runes and slowly swirling luminous Voreath core rising from floor to ceiling.',
+        current: 'Single TorusGeometry + spinning OctahedronGeometry.',
+        floors: 'F4',
+        cost: 'free', costText: '$0 · Blender + Custom Shader',
+        prio: 'P1', status: 'bad', statusText: 'Torus + Octahedron'
+      },
+      {
+        id: 'relic-practice-props',
+        cat: 'relics', catLabel: 'Relics & Hero Statues',
+        name: 'F1 Elemental Practice Props (Hydromancy Basin, Nyandimancy Anvil/Hammer, Aeromancy Wind Rings)',
+        desc: 'Sculpted ornate brass water basin with animated water ribbon, heavy blacksteel forge block + cracked runic hammer, soot-rimmed Pyromancy brazier, and suspended wind chimes.',
+        current: 'Plain CylinderGeometry basin, single Torus water arc, raw black BoxGeometry anvil.',
+        floors: 'F1 (4 Practice Bays)',
+        cost: 'free', costText: '$0 · Blender Prop Pack',
+        prio: 'P1', status: 'bad', statusText: 'Raw Primitives'
+      },
+      {
+        id: 'relic-empty-plinth',
+        cat: 'relics', catLabel: 'Relics & Hero Statues',
+        name: 'B2 Empty Plinth & Rolls of CATS Lectern',
+        desc: 'Weathered carved stone plinth with empty velvet cushion / dust outline where the stolen artifact stood, plus an angled oak lectern displaying the illuminated Guild Rolls of CATS.',
+        current: 'Plain cylinder + thin ring.',
+        floors: 'B2',
+        cost: 'free', costText: '$0 · Blender Sculpted GLB',
+        prio: 'P1', status: 'bad', statusText: 'Plain Cylinder'
+      },
+      {
+        id: 'relic-atlas-table',
+        cat: 'relics', catLabel: 'Relics & Hero Statues',
+        name: 'B3 Faelspire Cartography Table & Brass Astrolabe',
+        desc: 'Large carved wooden map table with recessed glass top framing the canon Faelspire city map (faelspire-map.webp) and brass surveyor dividers.',
+        current: 'Flat BoxGeometry with PlaneGeometry map on top.',
+        floors: 'B3',
+        cost: 'free', costText: '$0 · Blender Sculpted GLB',
+        prio: 'P2', status: 'warn', statusText: 'Box + Plane'
+      },
+      {
+        id: 'relic-field-glasses',
+        cat: 'relics', catLabel: 'Relics & Hero Statues',
+        name: 'F5 Brass Field-Glasses Stand & Seeing Feline Eye Tapestry',
+        desc: 'Tripod-mounted antique brass telescope aimed out the watch casement + woven velvet-and-gold Seeing Feline Eye banner (currently eye_banner: null).',
+        current: 'Two cylinders + procedural banner.',
+        floors: 'F5',
+        cost: 'free', costText: '$0 · Blender + Codex Tapestry',
+        prio: 'P2', status: 'bad', statusText: 'Cylinders + Null Art'
+      },
+      {
+        id: 'relic-sol-diary',
+        cat: 'relics', catLabel: 'Relics & Hero Statues',
+        name: 'B6 Archmage Diary Vault Shelves, Silk Booties Tray & Denidrata Sol’s Diary',
+        desc: 'Canon-accurate historical diary count (~25–35 diaries spanning 1st/2nd Era, NOT hundreds), carved stone vault shelving, velvet silk-bootie threshold bench, and Sol’s low-shelved First Era spine diary with subtle heat-reactive ink glint.',
+        current: '15 raw BoxGeometry shelves & placeholders.',
+        floors: 'B6',
+        cost: 'free', costText: '$0 · Blender Vault Kit',
+        prio: 'P1', status: 'warn', statusText: 'Blocky Shelves'
+      },
+      {
+        id: 'relic-portraits-extra',
+        cat: 'relics', catLabel: 'Relics & Hero Statues',
+        name: 'Additional Archmage Portraits (F1 Long Corridor Variety)',
+        desc: 'Generate 4–6 additional distinct oil-painted Archmage cat portraits (different breeds, eras, robes, poses) so the 28m Archmage Portrait Hallway doesn’t repeat the same 2 paintings.',
+        current: 'Only 2 portrait textures repeating down the entire hallway.',
+        floors: 'F1 West Corridor, F3',
+        cost: 'free', costText: '$0 · Codex $imagegen',
+        prio: 'P1', status: 'warn', statusText: 'Only 2 Repeating'
+      },
+
+      // === 5. CATS, PAWS & ANIMATIONS ===
+      {
+        id: 'cat-biped-paws',
+        cat: 'cats', catLabel: 'Cats, Paws & Animations',
+        name: 'Fix Bipedal 5-Finger Human Hands → Real 4-Toe Feline Paws',
+        desc: 'Resculpt/compact the overly long human-like 5-finger hands on both bipedal Meshy cats into authentic compact 4-toe feline paws (short rounded toes, tucked dewclaw, soft paw pad) — keeping the exact v12 faces and filigree robes you already like.',
+        current: 'v12 bipedal cats have 5 long fingers (came from Codex turnaround).',
+        floors: 'All Floors + 360° Studio',
+        cost: 'free', costText: '$0 · Blender Direct Mesh Edit (or Optional Meshy re-roll if desired — Ask First)',
+        prio: 'P0', status: 'warn', statusText: 'Needs Paw Fix'
+      },
+      {
+        id: 'cat-seated-pose',
+        cat: 'cats', catLabel: 'Cats, Paws & Animations',
+        name: 'True Seated Council Posture + Rigged Tail Clearance',
+        desc: 'Add dedicated tail bones onto the bipedal skeleton in Blender so the hips & knees can bend a full 85° into a genuine seated pose inside the new cat-scaled thrones with ZERO tail distortion, paws resting cleanly on the roundtable.',
+        current: 'Cats halfway stand/squat at 33° bend in front of giant human chairs.',
+        floors: 'F6 High Council + 360° Studio',
+        cost: 'free', costText: '$0 · Blender Rig + Keyframe Polish',
+        prio: 'P0', status: 'bad', statusText: 'Half-Standing'
+      },
+      {
+        id: 'cat-ladder-grip',
+        cat: 'cats', catLabel: 'Cats, Paws & Animations',
+        name: 'Synchronized Ladder-Climbing Animation (Real Rung Grip, Zero Clipping)',
+        desc: 'Match the LadderClimb clip’s paw height & Z-offset mathematically to the exact 0.34m ladder rung spacing and tilt angle so paws visibly grab each rung instead of clipping through the wood.',
+        current: 'Paws pass straight through the ladder rails/rungs.',
+        floors: 'B1–B5 Stacks + 360° Studio',
+        cost: 'free', costText: '$0 · Blender IK/Keyframe + cats-system.js Sync',
+        prio: 'P0', status: 'bad', statusText: 'Clips Through Ladder'
+      },
+      {
+        id: 'cat-motion-polish',
+        cat: 'cats', catLabel: 'Cats, Paws & Animations',
+        name: 'Smoother Organic Walk, Idle, OrbCast & StackSearch Animations',
+        desc: 'Replace stiff sinusoidal bone swings with natural feline gait weight-shift (shoulder drop, subtle paw lift/plant, breathing chest expansion, natural ear/head micro-turns, organic orb-orbit hand arcs).',
+        current: 'Movements look robotic/weird in several postures.',
+        floors: 'All Floors + 360° Studio',
+        cost: 'free', costText: '$0 · Blender Animation Polish',
+        prio: 'P0', status: 'warn', statusText: 'Stiff / Weird Motion'
+      },
+      {
+        id: 'cat-robe-variants',
+        cat: 'cats', catLabel: 'Cats, Paws & Animations',
+        name: 'Optional Distinct Hero Silhouettes (Archmage / Armored Guard / Fluffy Elder)',
+        desc: 'Only if desired later: a heavier ceremonial High Council robe or Guild Guardian armored mantle for named VIP cats (M’okto Spottedlegs, Senior Archivist K’aelen).',
+        current: 'All cats share the 4 v12 Tunic & Robe+Cowl meshes with fur-only coat switching.',
+        floors: 'F5, F6, B1',
+        cost: 'meshy', costText: 'Optional Meshy (~45 cr/each · Ask First)',
+        prio: 'P2', status: 'ok', statusText: 'Nice-to-Have Later'
+      },
+      {
+        id: 'cat-v12-base',
+        cat: 'cats', catLabel: 'Cats, Paws & Animations',
+        name: 'v12 Meshy 7.5 Base Cat Models (Faces, Eyes, Fur, Filigree Robes & Coat Switching)',
+        desc: 'All 4 base rigged 40K-tri WebP-textured models (Tunic & Robe+Cowl × Biped & Quadruped) with realistic feline skulls, expressive amber eyes, and fur-only coat switching.',
+        current: 'Live in v12 Studio & Templu — strong foundation to polish animations & paws on.',
+        floors: 'All Floors + 360° Studio',
+        cost: 'free', costText: 'Shipped (180 cr already spent)',
+        prio: 'DONE', status: 'ok', statusText: 'Shipped (v12)'
+      },
+
+      // === 6. LIGHTING, MOOD & SCALE ===
+      {
+        id: 'mood-scale-calibration',
+        cat: 'lighting', catLabel: 'Mood & Scale',
+        name: 'Global Feline-World Scale & Camera Eye-Height Calibration',
+        desc: 'Lower POV camera eye-height (1.65m → ~1.12m, plus optional crouch/all-fours toggle at 0.68m) and rescale all tables, desks, chairs, plinths, and balustrades to feline proportions while preserving epic cathedral ceiling heights.',
+        current: 'Human 1.65m eye height & human-sized furniture make cats look miniature.',
+        floors: 'All 13 Tiers',
+        cost: 'free', costText: '$0 · main.js + room-builder.js',
+        prio: 'P0', status: 'bad', statusText: 'Human Scale Bug'
+      },
+      {
+        id: 'mood-bg3-lighting',
+        cat: 'lighting', catLabel: 'Mood & Scale',
+        name: 'BG3 Temple-of-Shar Chiaroscuro Lighting & Shadow Overhaul',
+        desc: 'Dial down flat uniform AmbientLight/HemisphereLight, add real shadow-casting directional/spot pools from braziers & F6 sunset sky, rich deep violet shadow falloff, and subtle warm-vs-cool contrast.',
+        current: 'High flat AmbientLight (0.98) washes out depth & normal maps.',
+        floors: 'All 13 Tiers',
+        cost: 'free', costText: '$0 · Three.js Lighting & Tone Mapping',
+        prio: 'P0', status: 'bad', statusText: 'Too Flat / Washed Out'
+      },
+      {
+        id: 'mood-post-bloom',
+        cat: 'lighting', catLabel: 'Mood & Scale',
+        name: 'Subtle Emissive Halo & Atmospheric Depth Fog Tuning',
+        desc: 'Soft radial light-pool decals under braziers, gentle dust-mote shafts near F6 columns & B5 Nekonomicon, and tuned per-floor atmospheric depth.',
+        current: 'Basic point lights + uniform floating dots.',
+        floors: 'All 13 Tiers',
+        cost: 'free', costText: '$0 · Three.js Shaders',
+        prio: 'P1', status: 'warn', statusText: 'Basic'
+      },
+      {
+        id: 'mood-pano-360',
+        cat: 'lighting', catLabel: 'Mood & Scale',
+        name: '360° Faelspire & Mount Sylvest Panoramic Horizon (EXT & F6)',
+        desc: 'Seamless 4096×2048 equirectangular twilight vista showing Mount Sylvest (North), Ebon Heights (East), Royal Faelspire + setting suns (South), and Commerce/Ebonwood (West).',
+        current: 'Live & verified in v11/v12.',
+        floors: 'EXT, F6',
+        cost: 'free', costText: 'Shipped ($0 Local Flux)',
+        prio: 'DONE', status: 'ok', statusText: 'Shipped (v11)'
+      },
+      {
+        id: 'ui-filigree-dialogue',
+        cat: 'lighting', catLabel: 'Mood & Scale',
+        name: 'Phase 5: Unified GDD + Cat Perception + Filigreed Dialogue & Restricted-Floor Encounters',
+        desc: 'Wired after the visual benchmark is locked: cats turn to notice you, filigreed gold-and-violet dialogue box, restricted-floor questioning, plus Candle (C) & Voyd Rift (R) mechanics from templu-archives.',
+        current: 'Tracked in TEMPLU-ASSET-BACKLOG.md for Phase 5 branch.',
+        floors: 'All 13 Tiers',
+        cost: 'free', costText: '$0 · Code + CSS Filigree UI',
+        prio: 'P2', status: 'warn', statusText: 'Queued (Phase 5)'
+      },
+      {
+        id: 'arch-prop-curtains',
+        cat: 'furniture', catLabel: 'Furniture & Lighting',
+        name: 'Draped Guild Banners, Tapestries & Stone Urns',
+        desc: 'Tall royal-purple velvet wall banners with gold tassels, carved amethyst corner urns, and sculpted incense tripods to break up long corridors.',
+        current: 'Mostly bare flat walls between doorways.',
+        floors: 'EXT, F1, F3, F5, B1',
+        cost: 'meshy', costText: 'Blender $0 OR Optional Meshy (~35 cr · Ask First)',
+        prio: 'P2', status: 'bad', statusText: 'Missing'
+      },
+      {
+        id: 'relic-books-props',
+        cat: 'relics', catLabel: 'Relics & Hero Statues',
+        name: 'Scattered Open Grimoires, Inkwells, Brass Scales & Candles',
+        desc: 'Small tabletop storytelling props placed on F1 Reading Room tables, F2 Lab, F4 Study, and B1–B3 Archive desks.',
+        current: 'Empty tabletops.',
+        floors: 'F1, F2, F4, B1–B3',
+        cost: 'meshy', costText: 'Blender $0 OR Optional Meshy (~35 cr pack · Ask First)',
+        prio: 'P2', status: 'bad', statusText: 'Missing'
+      },
+    ];
+
+    const FLOOR_MATRIX = [
+      { code: 'EXT', name: 'Threshold & Cyclopean Door Guardians', rooms: '1 Exterior Courtyard', cats: 2, needs: ['Cyclopean Cat Door Guardians (hero statues)', 'Beveled stepped amethyst ziggurat facade + salt-stone slabs', 'Carved double-door surround & entrance steps', '360° Mount Sylvest + Faelspire panorama (Shipped)'] },
+      { code: 'F6', name: 'High Council Chamber & Peak Balcony', rooms: '1 Single Summit Room (Canon)', cats: 8, needs: ['BEST BENCHMARK CANDIDATE: 12 fluted columns (rings/plinths/capitals)', 'Cat-scaled High Council thrones (8 + 1 gold Archmage) + true Seated pose', 'Cat-height carved stone roundtable + lowered 0.78m carved balustrade', 'Coffered gold-amethyst ceiling surround around Shavetail panel'] },
+      { code: 'F5', name: 'Council Antechamber, Watch & Security Office', rooms: '3 Connected Rooms', cats: 2, needs: ['Cyclopean salt-stone walls + beveled doorways + cornices', 'Seeing Feline Eye woven banner (currently null)', 'Sculpted brass field-glasses tripod + Spottedlegs cat-scaled desk'] },
+      { code: 'F4', name: 'Gnotic Cloisters, Meditation Cells & Archmage Study', rooms: '3 Connected Rooms', cats: 2, needs: ['Sculpted Gnotic Well basin & luminous vertical conduit', 'Moody translucent salt-stone meditation alcoves', 'Orachys’s abandoned cat-scaled desk, scattered papers & hardwood floor'] },
+      { code: 'F3', name: 'Battle Gallery, War Room & Senior Study', rooms: '3 Connected Rooms', cats: 1, needs: ['Filigreed 3D gold frames for Battle Frieze & Forgotten Archmage Tapestry', 'War-room carved map table + treatise shelving', 'Square landing staircase masonry upgrade'] },
+      { code: 'F2', name: 'Classrooms, Infusion Lab & Initiates’ Quarters', rooms: '4 Connected Rooms', cats: 3, needs: ['Dark hardwood plank PBR floor wrap (currently null)', 'Cat-scaled lecture desks, podium & infusion lab apparatus', 'Syrass’s office furniture + carved archways'] },
+      { code: 'F1', name: 'Great Training Hall, Portrait Hall, 4 Practice Bays, Refectory & Reading', rooms: '8 Connected Spaces', cats: 9, needs: ['PRIME BENCHMARK CANDIDATE: Massive BG3 cyclopean salt-stone walls + vaulted columns', 'Ornate filigreed frames + 4–6 extra Archmage portraits down 28m corridor', 'Sculpted inverted-claw ceiling braziers + moody firelight shadows', 'Real elemental props (Hydromancy basin, Nyandimancy anvil, Refectory tables)'] },
+      { code: 'B1', name: 'K’aelen’s Desk, Catprentice Hall & Scroll Receiving', rooms: '3 Connected Rooms', cats: 4, needs: ['Geode crystal spiral stair masonry + orb sconces', '3D recessed scroll-cubby shelving + Scroll PBR wrap', 'Fixed ladder rung-grip climbing animation + K’aelen’s carved desk'] },
+      { code: 'B2', name: 'Empty Plinth Landing, Guild Rolls & Lower Lexicon', rooms: '3 Connected Rooms', cats: 3, needs: ['Carved Empty Plinth monument + Rolls of CATS oak lectern', '8-level Lexicon shelving bays + synchronized rolling ladders', 'Intensifying salt-stone wall warmth (26% magic)'] },
+      { code: 'B3', name: 'Cartography Rotunda, Treaties & Chronicles', rooms: '3 Connected Rooms', cats: 2, needs: ['Carved Faelspire Atlas table with brass dividers', 'Treaty & Chronicle 3D cubby shelving + rolling ladders', 'Beveled subterranean archways'] },
+      { code: 'B4', name: 'Forbidden Stacks, Iron-Barred Alcove & Aenima Lore', rooms: '3 Connected Rooms', cats: 2, needs: ['Wrought-iron barred alcove gate & lock hardware', 'Chained dark-leather Forbidden Tome PBR wrap', 'Fluted basement columns + stronger backlit amethyst glow (48%)'] },
+      { code: 'B5', name: 'The Nekonomicon Chamber & Surrounding Stacks', rooms: '2 Connected Spaces', cats: 3, needs: ['Hero Nekonomicon octagon altar, refractive glass bell jar & Induction Ink Dish', 'Continuous rich Himalayan salt-stone inner wall radiance (92% peak!)', 'Relic alcoves + Pyromantic spiral descent doorway'] },
+      { code: 'B6', name: 'Deep Vault Vestibule & Archmage Diary Vault', rooms: '2 Connected Spaces', cats: 2, needs: ['Carved vault stone shelves with historically accurate ~30 Archmage diaries', 'Low-shelved Denidrata Sol’s Diary (First Era claw-scratch spine)', 'Silk-bootie vestibule bench + crimson Pyromantic sconces'] },
+    ];
+
+    const STORAGE_KEY = 'templu_inventory_picks_v1';
+    let picks = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+    let filterCat = 'all';
+    let filterCost = 'all';
+    let filterPrio = 'all';
+    let searchQuery = '';
+
+    function savePicks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...picks]));
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('inv-body');
+      tbody.innerHTML = '';
+      let freeCnt = 0, meshyCnt = 0;
+
+      INVENTORY.forEach((it) => {
+        if (it.cost === 'free') freeCnt++;
+        else meshyCnt++;
+
+        const matchCat = filterCat === 'all' || it.cat === filterCat;
+        const matchCost = filterCost === 'all' || it.cost === filterCost;
+        const matchPrio = filterPrio === 'all' || it.prio === filterPrio;
+        const hay = `${it.name} ${it.desc} ${it.current} ${it.floors} ${it.catLabel} ${it.costText}`.toLowerCase();
+        const matchSearch = !searchQuery || hay.includes(searchQuery);
+
+        const tr = document.createElement('tr');
+        if (!(matchCat && matchCost && matchPrio && matchSearch)) tr.classList.add('hidden');
+
+        const prioClass = it.prio === 'P0' ? 'b-p0' : it.prio === 'P1' ? 'b-p1' : it.prio === 'P2' ? 'b-p2' : 'b-done';
+        const dotClass = it.status === 'ok' ? 'd-green' : it.status === 'warn' ? 'd-amber' : 'd-red';
+        const costBadge = it.cost === 'free' ? 'b-free' : 'b-meshy';
+
+        tr.innerHTML = `
+          <td class="chk-cell"><input type="checkbox" data-id="${it.id}" ${picks.has(it.id) ? 'checked' : ''} /></td>
+          <td>
+            <div class="item-name">${it.name}</div>
+            <div class="item-desc">${it.desc}</div>
+            <div style="margin-top:5px"><span class="badge b-cat">${it.catLabel}</span></div>
+          </td>
+          <td class="cur-state">${it.current}</td>
+          <td style="white-space:nowrap; font-size:12px; color:#ddd4ee">${it.floors}</td>
+          <td><span class="badge ${costBadge}">${it.costText}</span></td>
+          <td><span class="badge ${prioClass}">${it.prio}</span></td>
+          <td><span class="status-dot"><span class="dot ${dotClass}"></span>${it.statusText}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('stat-total').textContent = INVENTORY.length;
+      document.getElementById('stat-free').textContent = freeCnt;
+      document.getElementById('stat-meshy').textContent = meshyCnt;
+
+      tbody.querySelectorAll('input[type=checkbox]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          if (cb.checked) picks.add(cb.dataset.id);
+          else picks.delete(cb.dataset.id);
+          savePicks();
+        });
+      });
+    }
+
+    function renderFloors() {
+      const grid = document.getElementById('floor-grid');
+      grid.innerHTML = '';
+      FLOOR_MATRIX.forEach((f) => {
+        const card = document.createElement('div');
+        card.className = 'floor-card';
+        card.innerHTML = `
+          <div class="floor-head">
+            <span class="floor-code">${f.code}</span>
+            <a class="badge b-cat" href="./?v=12&floor=${f.code}">Walk ${f.code} →</a>
+          </div>
+          <div class="floor-name">${f.name}</div>
+          <div class="floor-meta">${f.rooms} · ${f.cats} Living Cat${f.cats === 1 ? '' : 's'}</div>
+          <ul class="floor-needs">${f.needs.map(n => `<li>${n}</li>`).join('')}</ul>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function wirePills(containerId, setter) {
+      const el = document.getElementById(containerId);
+      el.querySelectorAll('.pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          el.querySelectorAll('.pill').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          setter(Object.values(btn.dataset)[0]);
+          renderTable();
+        });
+      });
+    }
+
+    wirePills('cat-filters', (v) => { filterCat = v; });
+    wirePills('cost-filters', (v) => { filterCost = v; });
+    wirePills('prio-filters', (v) => { filterPrio = v; });
+
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderTable();
+    });
+
+    document.getElementById('btn-copy-picks').addEventListener('click', (e) => {
+      const chosen = INVENTORY.filter((it) => picks.has(it.id));
+      const text = chosen.length
+        ? chosen.map((it) => `- [${it.prio}] ${it.name} (${it.costText})`).join('\n')
+        : 'No checkboxes selected yet — check items in the Pick column first.';
+      navigator.clipboard?.writeText(text).catch(() => {});
+      e.target.textContent = chosen.length ? `Copied ${chosen.length} Picks!` : 'Check items first';
+      setTimeout(() => { e.target.textContent = 'Copy Checked Priorities'; }, 2200);
+    });
+
+    renderTable();
+    renderFloors();
+  </script>
+</body>
+</html>
