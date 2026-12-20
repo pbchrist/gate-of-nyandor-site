@@ -1,8 +1,8 @@
 import * as THREE from '../vendor/three.module.js';
 import { FLOORS } from './floors-data.js';
 import { ART_MANIFEST } from '../config/art-manifest.js';
-import { applyMagicWallShader } from './magic-shader.js?v=5';
-import { spawnLivingCat, addArchiveLadder } from './cats-system.js?v=5';
+import { applyMagicWallShader } from './magic-shader.js?v=6';
+import { spawnLivingCat, addArchiveLadder } from './cats-system.js?v=6';
 import {
   getAmethystTexture,
   getFloorTileTexture,
@@ -55,7 +55,8 @@ function matFloor(variant = 'amethyst', rx = 4, ry = 4) {
     roughness: variant === 'wood' ? 0.56 : 0.34,
     metalness: variant === 'wood' ? 0.06 : 0.24,
   });
-  return isStone ? applyMagicWallShader(mat, 0.16) : mat;
+  // Pure crisp PBR flagstones on floors (no wall-magic shader washing over floors)
+  return mat;
 }
 
 const matGold = new THREE.MeshStandardMaterial({

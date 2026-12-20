@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.js';
-import { FLOORS, FLOOR_BY_ID } from './floors-data.js?v=5';
-import { buildFloorScene, buildDiamondOverview } from './room-builder.js?v=5';
-import { MAGIC_UNIFORMS, FLOOR_MAGIC_LEVEL } from './magic-shader.js?v=5';
+import { FLOORS, FLOOR_BY_ID } from './floors-data.js?v=6';
+import { buildFloorScene, buildDiamondOverview } from './room-builder.js?v=6';
+import { MAGIC_UNIFORMS, FLOOR_MAGIC_LEVEL } from './magic-shader.js?v=6';
 
 // =========================================================================
 // RENDERER & SCENE SETUP
@@ -154,7 +154,7 @@ function updateRailUI() {
   const elResBar = document.getElementById('resonance-fill');
   const elResLbl = document.getElementById('resonance-label');
   if (elResBar && elResLbl) {
-    const pct = Math.min(100, Math.round((MAGIC_UNIFORMS.uMagicLevel.value / 1.08) * 100));
+    const pct = Math.min(100, Math.round((MAGIC_UNIFORMS.uMagicLevel.value / 0.92) * 100));
     elResBar.style.width = `${pct}%`;
     elResLbl.textContent = state.floorId === 'B5'
       ? 'WALL VOREATH · PEAK (NEKONOMICON)'

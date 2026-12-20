@@ -1,32 +1,40 @@
 import * as THREE from '../vendor/three.module.js';
 
-// Shared live shader uniforms driving the Translucent Gnotic-Well Amethyst Wall Magic.
-// Keeps the stone DEEP, DARK, ROYAL AMETHYST while razor-thin luminous violet, cobalt,
-// and molten-gold Voreath currents zip *inside* the translucent crystal behind the surface—
-// escalating progressively as you descend toward B5 (The Nekonomicon Chamber).
+// =========================================================================
+// SUBTLE TRANSLUCENT AMETHYST INNER-GLOW SHADER (NO POOL CAUSTICS!)
+// =========================================================================
+// "Soft light glowed from within the amethyst walls." — DP p. 92
+//  - Upper/normal rooms (EXT, F1-F6, B1-B3): walls look like rich dark-veined
+//    amethyst stone most of the time; in quiet, intermittent moments a soft,
+//    barely-perceptible violet-gold warmth blooms gently from deep inside a patch
+//    of crystal and fades back into shadow.
+//  - Deep Archives & B5 Nekonomicon Chamber: the soft internal radiance becomes
+//    more continuous and contiguous, glowing gently from within the translucent walls
+//    with no sharp lines or caustic webs.
+
 export const MAGIC_UNIFORMS = {
   uTime: { value: 0 },
-  uMagicLevel: { value: 0.35 },
+  uMagicLevel: { value: 0.12 },
   uNekoBoost: { value: 0.0 },
   uPlayerPos: { value: new THREE.Vector3() },
   uFocalPos: { value: new THREE.Vector3(0, 1.8, 0) },
 };
 
-// Carefully calibrated resonance curve (0.18 exterior -> 1.0 peak at B5 Nekonomicon)
+// Gentle escalation toward B5 (The Nekonomicon)
 export const FLOOR_MAGIC_LEVEL = {
-  EXT: 0.16,
-  F6: 0.20,
-  F5: 0.24,
-  F4: 0.46,  // Gnotic Cloisters resonance tier
-  F3: 0.26,
-  F2: 0.30,
-  F1: 0.34,  // Ground floor training hall — subtle dark-crystal magic beneath the stone
-  B1: 0.44,  // Entering the geode Archives
-  B2: 0.56,
-  B3: 0.68,
-  B4: 0.82,  // Forbidden Stacks directly above the Nekonomicon
-  B5: 1.08,  // PEAK RESONANCE — The Nekonomicon Chamber!
-  B6: 0.72,  // Deep Vault echo directly beneath the Nekonomicon
+  EXT: 0.08,
+  F6: 0.10,
+  F5: 0.10,
+  F4: 0.28, // Gnotic Cloisters — slight continuous breath
+  F3: 0.12,
+  F2: 0.12,
+  F1: 0.15, // Great Training Hall — barely perceptible, intermittent moments
+  B1: 0.20,
+  B2: 0.26,
+  B3: 0.34,
+  B4: 0.48,
+  B5: 0.92, // Nekonomicon Chamber — continuous soft inner radiance!
+  B6: 0.42, // Deep Vault echo directly beneath B5
 };
 
 const VERT_PARS = `
@@ -68,66 +76,54 @@ float mNoise(vec3 x) {
   );
 }
 
-// Razor-thin luminous filaments zooming through dark translucent crystal veins
-float mThinVein(vec3 p, float spd) {
-  vec3 q = p;
-  q.x += sin(p.y * 1.6 + uTime * spd * 1.4) * 0.45;
-  q.z += cos(p.y * 1.5 - uTime * spd * 1.2) * 0.45;
-  float n1 = mNoise(q * 0.85 + vec3(uTime * spd * 0.9, -uTime * spd * 0.7, uTime * spd * 0.6));
-  float n2 = mNoise(q * 1.75 - vec3(uTime * spd * 1.5, uTime * spd * 1.1, -uTime * spd * 0.9));
-  float r1 = pow(max(0.0, 1.0 - abs(n1 * 2.0 - 1.0)), 14.0);
-  float r2 = pow(max(0.0, 1.0 - abs(n2 * 2.0 - 1.0)), 18.0);
-  return r1 * 0.85 + r2 * 1.15;
+// Smooth, ultra-soft 2-octave volumetric cloud (zero sharp lines / zero pool caustics!)
+float mSoftCloud(vec3 p) {
+  return mNoise(p) * 0.65 + mNoise(p * 2.05 + vec3(3.1, 1.7, 5.4)) * 0.35;
 }
 `;
 
 const FRAG_EMISSIVE = `
-// === DARK TRANSLUCENT AMETHYST DEPTH + ZOOMING INTERNAL VOREATH CURRENTS ===
+// === SOFT, DIFFUSE TRANSLUCENT AMETHYST SUBSURFACE BREATH ===
 {
   vec3 viewDir = normalize(uPlayerPos - vWorldPos);
   vec3 nrm = normalize(vWorldNorm);
-  float fresnel = pow(1.0 - abs(dot(viewDir, nrm)), 2.8);
+  // Subtle grazing crystal depth (real translucent mineral feel)
+  float fresnel = pow(1.0 - abs(dot(viewDir, nrm)), 3.2);
 
-  // Two parallax-offset crystal depth planes *behind* the dark masonry surface
-  vec3 innerP1 = vWorldPos - viewDir * 0.45;
-  vec3 innerP2 = vWorldPos - viewDir * 1.05;
+  // Soft parallax offset *behind* the stone surface
+  vec3 deepP = vWorldPos * 0.18 - viewDir * 0.35;
 
-  // Dynamic proximity surge near the Nekonomicon pedestal on B5
+  // Dynamic proximity boost near the Nekonomicon pedestal on B5
   float distFocal = length(vWorldPos - uFocalPos);
-  float nekoProx = uNekoBoost * (0.22 + 0.48 * exp(-distFocal * 0.095));
-  float lvl = clamp(uMagicLevel + nekoProx, 0.12, 1.55);
+  float nekoProx = uNekoBoost * (0.20 + 0.35 * exp(-distFocal * 0.08));
+  float lvl = clamp(uMagicLevel + nekoProx, 0.0, 1.25);
 
-  // Speed escalates dramatically as you descend toward the Nekonomicon
-  float spd = mix(0.65, 2.6, clamp(lvl / 1.35, 0.0, 1.0));
+  // Broad, very slow drifting cloud of internal crystal glow
+  float drift = mSoftCloud(deepP + vec3(uTime * 0.08, -uTime * 0.05, uTime * 0.06));
+  float drift2 = mSoftCloud(deepP * 1.45 - vec3(uTime * 0.14, uTime * 0.09, -uTime * 0.07));
 
-  // Crisp, narrow, fast-moving energy filaments inside the translucent stone
-  float veinA = mThinVein(innerP1 * 0.65, spd);
-  float veinB = mThinVein(innerP2 * 1.05 + vec3(5.3, 2.1, 8.7), spd * 1.55);
+  // INTERMITTENT MOMENTS in normal rooms -> CONTINUOUS / CONTIGUOUS in B5 Nekonomicon!
+  // When lvl is low (~0.15 on F1), slow wave threshold makes glow appear only occasionally in soft fleeting patches.
+  // When lvl approaches 1.0 (B5 Nekonomicon), continuity rises to 1.0 so the walls breathe continuously.
+  float continuity = smoothstep(0.22, 0.85, lvl);
+  float momentWave = 0.5 + 0.5 * sin(uTime * 0.42 + vWorldPos.x * 0.14 + vWorldPos.z * 0.14);
+  float intermittent = smoothstep(0.68, 0.98, momentWave * drift);
+  float activeField = mix(intermittent * 0.42, 0.32 + 0.68 * drift, continuity);
 
-  // Darting localized energy sparks ("magic zooming around in there")
-  float packetWave = sin(innerP1.x * 2.4 + innerP1.z * 2.2 - uTime * (3.2 + lvl * 3.0) + mNoise(innerP1 * 1.2) * 6.0);
-  float packetMask = smoothstep(0.62, 0.92, mNoise(innerP2 * 1.4 + vec3(0.0, uTime * 1.9, 0.0)));
-  float zoomSpark = pow(max(0.0, packetWave), 18.0) * packetMask;
+  // Very soft internal wisp (diffuse, NEVER hard-edged)
+  float softWisp = smoothstep(0.56, 0.92, drift2) * (0.25 + 0.75 * continuity);
 
-  // Deep saturated royal-violet subsurface glow (never washes to white!)
-  float deepCrystal = (0.04 + 0.12 * fresnel) * (0.55 + 0.45 * mNoise(innerP2 * 0.75 + vec3(0.0, uTime * 0.25, 0.0))) * lvl;
+  // Rich deep amethyst & warm amber-gold tints (kept low-volume so real stone texture leads!)
+  vec3 colAmethyst = vec3(0.38, 0.12, 0.72);
+  vec3 colWarmGlow = vec3(0.76, 0.46, 0.88);
+  vec3 colHintGold = vec3(0.95, 0.72, 0.34);
 
-  vec3 colDeepViolet = vec3(0.36, 0.08, 0.78);
-  vec3 colArcViolet  = vec3(0.58, 0.24, 1.00);
-  vec3 colCobalt     = vec3(0.28, 0.62, 1.00);
-  vec3 colGold       = vec3(1.00, 0.76, 0.30);
+  vec3 magicCol =
+      colAmethyst * (activeField * 0.24 + fresnel * 0.06) * lvl
+    + colWarmGlow * (softWisp * 0.14) * lvl
+    + colHintGold * (smoothstep(0.76, 0.98, drift * drift2) * 0.16) * lvl;
 
-  vec3 rawMagic =
-      colDeepViolet * deepCrystal
-    + mix(colArcViolet, colCobalt, 0.42) * veinA * (0.28 + lvl * 0.55)
-    + mix(colGold, colArcViolet, 0.45) * veinB * (0.20 + lvl * 0.45)
-    + colGold * zoomSpark * (0.45 + lvl * 0.95);
-
-  // Smooth jewel tone-compression so peaks stay rich violet/gold & NEVER blow out to white!
-  vec3 magicCol = rawMagic / (vec3(1.0) + rawMagic * 1.65);
-
-  float pulse = 0.86 + 0.14 * sin(uTime * (1.3 + lvl * 0.9) + vWorldPos.y * 0.45);
-  totalEmissiveRadiance += magicCol * pulse;
+  totalEmissiveRadiance += magicCol;
 }
 `;
 
@@ -144,14 +140,14 @@ export function applyMagicWallShader(material, strengthScale = 1.0) {
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERT_MAIN}`);
 
     const scaledEmissive = FRAG_EMISSIVE.replace(
-      'totalEmissiveRadiance += magicCol * pulse;',
-      `totalEmissiveRadiance += magicCol * pulse * ${strengthScale.toFixed(2)};`
+      'totalEmissiveRadiance += magicCol;',
+      `totalEmissiveRadiance += magicCol * ${strengthScale.toFixed(2)};`
     );
 
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${FRAG_PARS}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${scaledEmissive}`);
   };
-  material.customProgramCacheKey = () => `nyandor_magic_wall_v2_${strengthScale.toFixed(2)}`;
+  material.customProgramCacheKey = () => `nyandor_soft_amethyst_v3_${strengthScale.toFixed(2)}`;
   return material;
 }
