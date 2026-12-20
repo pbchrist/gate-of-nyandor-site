@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import * as SkeletonUtils from '../vendor/SkeletonUtils.js';
-import { ART_MANIFEST } from '../config/art-manifest.js?v=10';
+import { ART_MANIFEST } from '../config/art-manifest.js?v=11';
 
 // =========================================================================
 // REAL SCULPTED & RIGGED FELINE MAGE SYSTEM (GLB + ANIMATION MIXER)

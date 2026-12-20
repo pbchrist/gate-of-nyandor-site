@@ -48,6 +48,7 @@ export const ART_MANIFEST = {
     chamber_b2: './assets/chamber-b2.webp',
     chamber_b5: './assets/chamber-b5.webp',
     chamber_b6: './assets/chamber-b6.webp',
+    panorama_faelspire: './assets/pano-faelspire-360.webp',
   },
 
   // Real sculpted & rigged 3D character models (.glb, generated via Flux + Hunyuan3D-2 + Blender)

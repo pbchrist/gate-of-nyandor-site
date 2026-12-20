@@ -1,8 +1,9 @@
 import * as THREE from '../vendor/three.module.js';
 import { FLOORS } from './floors-data.js';
 import { ART_MANIFEST } from '../config/art-manifest.js';
-import { applyMagicWallShader } from './magic-shader.js?v=10';
-import { spawnLivingCat, addArchiveLadder } from './cats-system.js?v=10';
+import { applyMagicWallShader } from './magic-shader.js?v=11';
+import { spawnLivingCat, addArchiveLadder } from './cats-system.js?v=11';
+import { addFaelspirePanorama } from './panorama-system.js?v=11';
 import {
   getAmethystTexture,
   getFloorTileTexture,
@@ -807,7 +808,6 @@ export function buildFloorScene(floorId) {
   // EXTERIOR THRESHOLD & CYCLOPEAN DOOR GUARDIANS
   // -----------------------------------------------------------------------
   if (floorId === 'EXT') {
-    buildSkyAndLandscape(group, anims, 0, false);
     spawn = { x: 0, y: 1.65, z: 19.5, yaw: 0 };
 
     addWalkRect(22, 16, 0, 14, 0, 'amethyst', 6, 4);
@@ -870,6 +870,8 @@ export function buildFloorScene(floorId) {
       waypoints: [[7, 15.5], [1, 11.5], [-5.5, 15.5]],
     });
     addFloatingMotes(group, anims, 18, 12, 0xd4a8ff, 90);
+    // 360° Faelspire & Mount Sylvest Panorama + 3D parallax mountain peak & city horizon!
+    addFaelspirePanorama(group, anims, { isApex: false });
   }
 
   // -----------------------------------------------------------------------
@@ -1588,7 +1590,6 @@ export function buildFloorScene(floorId) {
   // FLOOR 6 (APEX) — THE ONLY SINGLE-ROOM FLOOR + WRAP-AROUND PEAK BALCONY
   // -----------------------------------------------------------------------
   else if (floorId === 'F6') {
-    buildSkyAndLandscape(group, anims, 22, true);
     spawn = { x: 0, y: 1.65, z: 6.2, yaw: 0 };
     addWalkRect(22, 22, 0, 0, 0, 'amethyst', 6, 6);
     const H = 6.2;
@@ -1706,6 +1707,8 @@ export function buildFloorScene(floorId) {
       });
     }
     addFloatingMotes(group, anims, 11, H, 0xffe09c, 85);
+    // 360° Faelspire & Mount Sylvest Panoramic View out all 4 tall columned windows (DP p.172)!
+    addFaelspirePanorama(group, anims, { isApex: true });
   }
 
   // -----------------------------------------------------------------------
