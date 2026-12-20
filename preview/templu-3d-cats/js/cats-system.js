@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import * as SkeletonUtils from '../vendor/SkeletonUtils.js';
-import { ART_MANIFEST } from '../config/art-manifest.js?v=8';
+import { ART_MANIFEST } from '../config/art-manifest.js?v=10';
 
 // =========================================================================
 // REAL SCULPTED & RIGGED FELINE MAGE SYSTEM (GLB + ANIMATION MIXER)
@@ -53,7 +53,7 @@ function loadCatModels() {
   if (modelsPromise) return modelsPromise;
   const bipedUrl = ART_MANIFEST.models?.cat_bipedal;
   const quadUrl = ART_MANIFEST.models?.cat_quadruped;
-  const bust = '?v=8';
+  const bust = '?v=10';
 
   const loadOne = (url) => new Promise((resolve) => {
     if (!url) return resolve(null);
@@ -175,9 +175,7 @@ function applyCoatMaterial(sceneClone, coatKey, hasGold) {
     const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
     const cloned = mats.map((m) => {
       const nm = m.clone();
-      nm.roughness = 0.80;
-      nm.metalness = 0.04;
-      if (nm.map) {
+      if (nm.map && (nm.name || '').startsWith('Mat_Fur')) {
         nm.map = getCoatVariantTexture(nm.map, coatKey, hasGold);
       }
       nm.needsUpdate = true;

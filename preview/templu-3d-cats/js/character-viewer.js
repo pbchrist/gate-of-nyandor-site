@@ -3,7 +3,7 @@ import { OrbitControls } from '../vendor/OrbitControls.js';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import * as SkeletonUtils from '../vendor/SkeletonUtils.js';
 
-const BUST = '?v=9';
+const BUST = '?v=10';
 
 const MODEL_PATHS = {
   tunic: {
@@ -114,7 +114,7 @@ const orbHalo = new THREE.Mesh(
   new THREE.SphereGeometry(0.15, 16, 12),
   new THREE.MeshBasicMaterial({ color: 0xb784ff, transparent: true, opacity: 0.25, depthWrite: false, blending: THREE.AdditiveBlending })
 );
-const orbLight = new THREE.PointLight(0xb784ff, 2.2, 3.0);
+const orbLight = new THREE.PointLight(0xb784ff, 0.75, 2.4);
 orbGroup.add(orbCore, orbHalo, orbLight);
 orbGroup.position.set(0, 0.86, -0.44);
 orbGroup.visible = false;
@@ -288,11 +288,12 @@ function mountCurrent() {
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       const next = mats.map((m) => {
         const nm = m.clone();
-        nm.roughness = 0.80;
-        nm.metalness = 0.04;
         const orig = m.userData.origMap || m.map;
         nm.userData.origMap = orig;
-        if (orig) nm.map = getCoatTexture(orig, state.coat);
+        // Only apply coat re-tinting to the fur material; keep 3D eyes, velvet, gold trim, nose & whiskers crisp!
+        if (orig && (nm.name || '').startsWith('Mat_Fur')) {
+          nm.map = getCoatTexture(orig, state.coat);
+        }
         nm.needsUpdate = true;
         return nm;
       });
