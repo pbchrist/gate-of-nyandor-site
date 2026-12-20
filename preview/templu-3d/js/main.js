@@ -1,6 +1,6 @@
 import * as THREE from '../vendor/three.module.js';
-import { FLOORS, FLOOR_BY_ID } from './floors-data.js?v=2';
-import { buildFloorScene, buildDiamondOverview } from './room-builder.js?v=2';
+import { FLOORS, FLOOR_BY_ID } from './floors-data.js?v=3';
+import { buildFloorScene, buildDiamondOverview } from './room-builder.js?v=3';
 
 // =========================================================================
 // RENDERER & SCENE SETUP
@@ -558,14 +558,19 @@ function tick(now) {
       }
     }
 
-    // Optional keyboard walk
+    // Arrow keys: Up/Down = forward/back, Left/Right = turn camera!
+    // WASD: W/S = forward/back, A/D = strafe left/right.
+    const turnSpeed = 2.0 * dt;
+    if (state.keys.has('arrowleft')) { state.targetYaw += turnSpeed; }
+    if (state.keys.has('arrowright')) { state.targetYaw -= turnSpeed; }
+
     const fwd = new THREE.Vector3(-Math.sin(state.yaw), 0, -Math.cos(state.yaw));
     const right = new THREE.Vector3(Math.cos(state.yaw), 0, -Math.sin(state.yaw));
     const moveSpeed = 5.4 * dt;
     if (state.keys.has('w') || state.keys.has('arrowup')) { state.pos.addScaledVector(fwd, moveSpeed); moving = true; }
     if (state.keys.has('s') || state.keys.has('arrowdown')) { state.pos.addScaledVector(fwd, -moveSpeed); moving = true; }
-    if (state.keys.has('a') || state.keys.has('arrowleft')) { state.pos.addScaledVector(right, -moveSpeed); moving = true; }
-    if (state.keys.has('d') || state.keys.has('arrowright')) { state.pos.addScaledVector(right, moveSpeed); moving = true; }
+    if (state.keys.has('a')) { state.pos.addScaledVector(right, -moveSpeed); moving = true; }
+    if (state.keys.has('d')) { state.pos.addScaledVector(right, moveSpeed); moving = true; }
 
     clampToWalkBounds(state.pos);
 

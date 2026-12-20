@@ -306,87 +306,90 @@ function addWallSconce(group, anims, x, y, z, color = 0xffa64d, withLight = fals
 // =========================================================================
 // ABOVE-GROUND STAIRS: SQUARE-ORIENTED STAIRCASE WITH LANDINGS (F1 <-> F6)
 // =========================================================================
-function addSquareLandingStaircase(group, anims, x, z, rotY, dir, targetFloorId, label) {
+// Supports EITHER single-direction ('up'/'down') OR unified two-way stairwell ({ up: {id, label}, down: {id, label} })
+function addSquareLandingStaircase(group, anims, x, z, rotY, dirOrOpts, targetFloorId, label) {
   const g = new THREE.Group();
-  const isUp = dir === 'up';
+  const twoWay = typeof dirOrOpts === 'object' && dirOrOpts !== null;
+  const upOpt = twoWay ? dirOrOpts.up : (dirOrOpts === 'up' ? { id: targetFloorId, label } : null);
+  const downOpt = twoWay ? dirOrOpts.down : (dirOrOpts === 'down' ? { id: targetFloorId, label } : null);
   const stepMat = matAmethyst('polished', 1, 1, 0x2a1452, 0.25);
 
   // Square central stairwell newel pier
-  const core = new THREE.Mesh(new THREE.BoxGeometry(1.1, 4.4, 1.1), matAmethyst('polished', 1, 2, 0x221042, 0.25));
-  core.position.set(0, 2.2, 0);
+  const core = new THREE.Mesh(new THREE.BoxGeometry(1.05, 4.6, 1.05), matAmethyst('polished', 1, 2, 0x221042, 0.25));
+  core.position.set(0, 2.3, 0);
   g.add(core);
-  // Gold square trim around the stairwell frame
   const leftPost = new THREE.Mesh(new THREE.BoxGeometry(0.28, 3.8, 0.28), matGold);
-  leftPost.position.set(-2.25, 1.9, 2.2);
+  leftPost.position.set(-2.35, 1.9, 2.2);
   g.add(leftPost);
   const rightPost = leftPost.clone();
-  rightPost.position.x = 2.25;
+  rightPost.position.x = 2.35;
   g.add(rightPost);
-  const lintel = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.32, 0.45), matGold);
+  const lintel = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.34, 0.45), matGold);
   lintel.position.set(0, 3.85, 2.2);
   g.add(lintel);
 
-  // Flight 1 (straight steps along left side going back to the square landing)
-  const f1Steps = 7;
-  for (let i = 0; i < f1Steps; i++) {
-    const sy = isUp ? (0.14 + i * 0.24) : (-0.12 - i * 0.22);
-    const st = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.22, 0.48), stepMat);
-    st.position.set(-1.35, sy, 1.65 - i * 0.46);
-    g.add(st);
+  // Ascending flight on LEFT (-X) when upOpt is present
+  if (upOpt) {
+    for (let i = 0; i < 7; i++) {
+      const st = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.22, 0.48), stepMat);
+      st.position.set(-1.38, 0.14 + i * 0.24, 1.65 - i * 0.46);
+      g.add(st);
+    }
+    const landUp = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.28, 1.7), stepMat);
+    landUp.position.set(-1.1, 1.82, -1.85);
+    g.add(landUp);
+    const mUp = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.22, 0),
+      new THREE.MeshStandardMaterial({ color: 0xffe6a8, emissive: 0xc08cff, emissiveIntensity: 2.0 })
+    );
+    mUp.position.set(twoWay ? -1.35 : 0, 2.75, 2.28);
+    g.add(mUp);
+    anims.push((t) => { mUp.rotation.y = t * 1.1; mUp.position.y = 2.75 + Math.sin(t * 2.1) * 0.08; });
+
+    const hitUp = new THREE.Mesh(new THREE.BoxGeometry(twoWay ? 2.35 : 4.7, 3.8, 4.8), new THREE.MeshBasicMaterial({ visible: false }));
+    hitUp.position.set(twoWay ? -1.2 : 0, 1.9, 0);
+    tagInteractive(hitUp, { type: 'portal', targetFloor: upOpt.id, label: upOpt.label, direction: 'up' });
+    g.add(hitUp);
   }
 
-  // Square Intermediate Landing at the back (-Z)
-  const landY = isUp ? (0.14 + f1Steps * 0.24) : (-0.12 - f1Steps * 0.22);
-  const landing = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.28, 1.7), stepMat);
-  landing.position.set(0, landY, -1.85);
-  g.add(landing);
-  // Gold railing edge on landing
-  const rail = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.12, 0.12), matGold);
-  rail.position.set(0, landY + 0.95, -2.6);
-  g.add(rail);
+  // Descending flight on RIGHT (+X) when downOpt is present
+  if (downOpt) {
+    for (let i = 0; i < 7; i++) {
+      const st = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.22, 0.48), stepMat);
+      st.position.set(1.38, -0.12 - i * 0.22, 1.65 - i * 0.46);
+      g.add(st);
+    }
+    const landDown = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.28, 1.7), stepMat);
+    landDown.position.set(1.1, -1.66, -1.85);
+    g.add(landDown);
+    const mDown = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.22, 0),
+      new THREE.MeshStandardMaterial({ color: 0xffe6a8, emissive: 0xffaa44, emissiveIntensity: 2.0 })
+    );
+    mDown.position.set(twoWay ? 1.35 : 0, 2.25, 2.28);
+    g.add(mDown);
+    anims.push((t) => { mDown.rotation.y = -t * 1.1; mDown.position.y = 2.25 + Math.sin(t * 2.1 + 1.5) * 0.08; });
 
-  // Flight 2 (90°/180° return flight along right side continuing up or down)
-  for (let i = 0; i < 6; i++) {
-    const sy = isUp ? (landY + 0.24 + i * 0.24) : (landY - 0.22 - i * 0.22);
-    const st = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.22, 0.48), stepMat);
-    st.position.set(1.35, sy, -0.8 + i * 0.46);
-    g.add(st);
+    const hitDown = new THREE.Mesh(new THREE.BoxGeometry(twoWay ? 2.35 : 4.7, 3.8, 4.8), new THREE.MeshBasicMaterial({ visible: false }));
+    hitDown.position.set(twoWay ? 1.2 : 0, 1.9, 0);
+    tagInteractive(hitDown, { type: 'portal', targetFloor: downOpt.id, label: downOpt.label, direction: 'down' });
+    g.add(hitDown);
   }
 
-  // Side balustrade walls framing the square stairwell
-  addWall(group, 0.001, 0.001, 0.001, 0, -50, 0, matDarkStone); // no-op anchor
-  const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.8, 4.6), matAmethyst('polished', 2, 2));
-  sideL.position.set(-2.25, 1.9, 0);
+  // Side balustrade walls & back wall framing the square stairwell
+  const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.8, 4.7), matAmethyst('polished', 2, 2));
+  sideL.position.set(-2.35, 1.9, 0);
   g.add(sideL);
   const sideR = sideL.clone();
-  sideR.position.x = 2.25;
+  sideR.position.x = 2.35;
   g.add(sideR);
-  const backW = new THREE.Mesh(new THREE.BoxGeometry(4.74, 4.4, 0.28), matAmethyst('polished', 2, 2));
-  backW.position.set(0, 2.2, -2.7);
+  const backW = new THREE.Mesh(new THREE.BoxGeometry(4.94, 4.6, 0.28), matAmethyst('polished', 2, 2));
+  backW.position.set(0, 2.3, -2.7);
   g.add(backW);
 
-  // Sconces illuminating the square landing
-  addWallSconce(g, anims, -2.02, 2.4, 0.8, 0xffbe68, false);
-  addWallSconce(g, anims, 2.02, 2.4, 0.8, 0xffbe68, false);
-  addWallSconce(g, anims, 0, Math.max(1.8, landY + 1.4), -2.46, 0xd9a8ff, true);
-
-  // Floating directional diamond indicator
-  const marker = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.24, 0),
-    new THREE.MeshStandardMaterial({ color: 0xffe6a8, emissive: isUp ? 0xc08cff : 0xffb34d, emissiveIntensity: 1.9 })
-  );
-  marker.position.set(0, 2.65, 2.28);
-  g.add(marker);
-  anims.push((t) => {
-    marker.rotation.y = t * 1.1;
-    marker.position.y = 2.65 + Math.sin(t * 2.1) * 0.09;
-  });
-
-  // Generous clickable portal hitbox
-  const hit = new THREE.Mesh(new THREE.BoxGeometry(4.6, 3.8, 4.8), new THREE.MeshBasicMaterial({ visible: false }));
-  hit.position.set(0, 1.9, 0);
-  tagInteractive(hit, { type: 'portal', targetFloor: targetFloorId, label, direction: dir });
-  g.add(hit);
+  addWallSconce(g, anims, -2.12, 2.4, 0.8, 0xffbe68, false);
+  addWallSconce(g, anims, 2.12, 2.4, 0.8, 0xffbe68, false);
+  addWallSconce(g, anims, 0, 2.9, -2.46, 0xd9a8ff, true);
 
   g.position.set(x, 0, z);
   g.rotation.y = rotY;
@@ -399,81 +402,106 @@ function addSquareLandingStaircase(group, anims, x, z, rotY, dir, targetFloorId,
 // "Sconces housed floating infusibles which cast pools of amber light that caught
 //  the violet facets, turning the descent into a walk through a geode." — DP p. 92
 // =========================================================================
-function addGeodeSpiralStair(group, anims, x, z, rotY, dir, targetFloorId, label, pyromantic = false) {
+function addGeodeSpiralStair(group, anims, x, z, rotY, dirOrOpts, targetFloorId, label, pyromantic = false) {
   const g = new THREE.Group();
-  const isDown = dir === 'down';
-  const radius = pyromantic ? 1.85 : 2.35; // Narrower spiral from B5 to B6 (DP p.169)
-  const wellH = 4.4;
+  const twoWay = typeof dirOrOpts === 'object' && dirOrOpts !== null;
+  const upOpt = twoWay ? dirOrOpts.up : (dirOrOpts === 'up' ? { id: targetFloorId, label } : null);
+  const downOpt = twoWay ? dirOrOpts.down : (dirOrOpts === 'down' ? { id: targetFloorId, label } : null);
+  const radius = pyromantic ? 1.85 : 2.45;
+  const wellH = 4.6;
   const sconceCol = pyromantic ? 0xff6b26 : 0xffaa3d;
 
   // Curved amethyst geode stairwell drum (open arch facing +Z)
   const drum = new THREE.Mesh(
-    new THREE.CylinderGeometry(radius, radius, wellH, 16, 1, true, Math.PI * 0.22, Math.PI * 1.56),
+    new THREE.CylinderGeometry(radius, radius, wellH, 18, 1, true, Math.PI * 0.22, Math.PI * 1.56),
     matAmethyst('geode', 5, 2, pyromantic ? 0x2b1024 : 0x3b1875, 0.42)
   );
   drum.material.side = THREE.DoubleSide;
   drum.position.y = wellH / 2;
   g.add(drum);
 
-  // Faceted central amethyst spiral column
+  // Faceted central amethyst spiral column continuing straight through floor & ceiling
   const col = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.36, 0.42, wellH + 1.4, 8),
+    new THREE.CylinderGeometry(0.36, 0.42, wellH + 2.4, 8),
     matAmethyst('geode', 1, 3, 0x3b1a7a, 0.35)
   );
-  col.position.y = wellH / 2 - 0.5;
+  col.position.y = wellH / 2 - 0.6;
   g.add(col);
 
-  // Spiraling stone steps winding around the column
-  const steps = 16;
-  for (let i = 0; i < steps; i++) {
-    const a = (i / steps) * Math.PI * 2.15 * (isDown ? 1 : -1) + 0.4;
-    const sy = isDown ? (0.08 - i * 0.17) : (0.14 + i * 0.22);
-    const stepW = radius - 0.55;
-    const step = new THREE.Mesh(
-      new THREE.BoxGeometry(stepW, 0.16, 0.52),
-      matAmethyst('geode', 1, 1, 0x35186e, 0.28)
-    );
-    step.position.set(Math.cos(a) * (0.38 + stepW / 2), sy, Math.sin(a) * (0.38 + stepW / 2));
-    step.rotation.y = -a;
-    g.add(step);
+  const stepW = radius - 0.56;
+  const stepMat = matAmethyst('geode', 1, 1, 0x35186e, 0.28);
+
+  // Spiraling steps going UP (curving upward around left/back)
+  if (upOpt) {
+    for (let i = 0; i < 14; i++) {
+      const a = 0.75 + (i / 14) * Math.PI * 1.95;
+      const st = new THREE.Mesh(new THREE.BoxGeometry(stepW, 0.16, 0.50), stepMat);
+      st.position.set(Math.cos(a) * (0.38 + stepW / 2), 0.18 + i * 0.24, Math.sin(a) * (0.38 + stepW / 2));
+      st.rotation.y = -a;
+      g.add(st);
+    }
+  }
+  // Spiraling steps going DOWN (curving downward around right/back)
+  if (downOpt) {
+    for (let i = 0; i < 14; i++) {
+      const a = 0.25 - (i / 14) * Math.PI * 1.95;
+      const st = new THREE.Mesh(new THREE.BoxGeometry(stepW, 0.16, 0.50), stepMat);
+      st.position.set(Math.cos(a) * (0.38 + stepW / 2), -0.08 - i * 0.19, Math.sin(a) * (0.38 + stepW / 2));
+      st.rotation.y = -a;
+      g.add(st);
+    }
   }
 
   // Sconces with hovering glowing infusible orbs lining the curved geode stairwell wall! (DP p.92)
-  const sconceAngles = [-Math.PI * 0.5, -Math.PI * 0.9, -Math.PI * 0.1, Math.PI * 0.72, -Math.PI * 1.28];
+  const sconceAngles = [-Math.PI * 0.5, -Math.PI * 0.85, -Math.PI * 0.15, Math.PI * 0.72, -Math.PI * 1.28];
   sconceAngles.forEach((sa, idx) => {
     const sx = Math.cos(sa) * (radius - 0.22);
     const sz = Math.sin(sa) * (radius - 0.22);
-    const sy = isDown ? (2.6 - idx * 0.35) : (1.5 + idx * 0.42);
-    addWallSconce(g, anims, sx, Math.max(1.1, sy), sz, sconceCol, idx < 2);
+    const sy = 1.45 + idx * 0.45;
+    addWallSconce(g, anims, sx, sy, sz, sconceCol, idx < 2);
   });
 
   // Heavy stone doorway arch frame at the spiral threshold
-  const archW = radius * 1.25;
-  const jambL = new THREE.Mesh(new THREE.BoxGeometry(0.38, 3.5, 0.62), matAmethyst('ancient', 1, 2));
-  jambL.position.set(-archW / 2, 1.75, radius * 0.88);
+  const archW = radius * 1.32;
+  const jambL = new THREE.Mesh(new THREE.BoxGeometry(0.38, 3.6, 0.62), matAmethyst('ancient', 1, 2));
+  jambL.position.set(-archW / 2, 1.8, radius * 0.88);
   g.add(jambL);
   const jambR = jambL.clone();
   jambR.position.x = archW / 2;
   g.add(jambR);
   const lintel = new THREE.Mesh(new THREE.BoxGeometry(archW + 0.85, 0.46, 0.72), matGold);
-  lintel.position.set(0, 3.65, radius * 0.88);
+  lintel.position.set(0, 3.7, radius * 0.88);
   g.add(lintel);
 
-  // Floating glowing infusible orb over the spiral entry
-  const orb = new THREE.Mesh(
-    new THREE.SphereGeometry(0.22, 14, 10),
-    new THREE.MeshStandardMaterial({ color: 0xfff0c8, emissive: sconceCol, emissiveIntensity: 2.3, roughness: 0.1 })
-  );
-  orb.position.set(0, 2.85, radius * 0.96);
-  g.add(orb);
-  anims.push((t) => {
-    orb.position.y = 2.85 + Math.sin(t * 2.1 + x) * 0.08;
-  });
+  // Two-way split hitboxes (left/upper orb = UP, right/lower orb = DOWN) OR single hitbox
+  if (upOpt) {
+    const orbUp = new THREE.Mesh(
+      new THREE.SphereGeometry(0.20, 14, 10),
+      new THREE.MeshStandardMaterial({ color: 0xfff0c8, emissive: 0xc28cff, emissiveIntensity: 2.2, roughness: 0.1 })
+    );
+    orbUp.position.set(twoWay ? -0.9 : 0, 2.95, radius * 0.96);
+    g.add(orbUp);
+    anims.push((t) => { orbUp.position.y = 2.95 + Math.sin(t * 2.1 + x) * 0.08; });
 
-  const hit = new THREE.Mesh(new THREE.BoxGeometry(radius * 2.1, 3.8, radius * 2.2), new THREE.MeshBasicMaterial({ visible: false }));
-  hit.position.set(0, 1.9, 0.2);
-  tagInteractive(hit, { type: 'portal', targetFloor: targetFloorId, label, direction: dir });
-  g.add(hit);
+    const hitUp = new THREE.Mesh(new THREE.BoxGeometry(twoWay ? radius * 1.15 : radius * 2.1, 3.8, radius * 2.2), new THREE.MeshBasicMaterial({ visible: false }));
+    hitUp.position.set(twoWay ? -radius * 0.55 : 0, 1.9, 0.2);
+    tagInteractive(hitUp, { type: 'portal', targetFloor: upOpt.id, label: upOpt.label, direction: 'up' });
+    g.add(hitUp);
+  }
+  if (downOpt) {
+    const orbDown = new THREE.Mesh(
+      new THREE.SphereGeometry(0.20, 14, 10),
+      new THREE.MeshStandardMaterial({ color: 0xfff0c8, emissive: sconceCol, emissiveIntensity: 2.3, roughness: 0.1 })
+    );
+    orbDown.position.set(twoWay ? 0.9 : 0, twoWay ? 2.35 : 2.85, radius * 0.96);
+    g.add(orbDown);
+    anims.push((t) => { orbDown.position.y = (twoWay ? 2.35 : 2.85) + Math.sin(t * 2.1 + x + 1.5) * 0.08; });
+
+    const hitDown = new THREE.Mesh(new THREE.BoxGeometry(twoWay ? radius * 1.15 : radius * 2.1, 3.8, radius * 2.2), new THREE.MeshBasicMaterial({ visible: false }));
+    hitDown.position.set(twoWay ? radius * 0.55 : 0, 1.9, 0.2);
+    tagInteractive(hitDown, { type: 'portal', targetFloor: downOpt.id, label: downOpt.label, direction: 'down' });
+    g.add(hitDown);
+  }
 
   g.position.set(x, 0, z);
   g.rotation.y = rotY;
@@ -1188,9 +1216,11 @@ export function buildFloorScene(floorId) {
     group.add(syrDesk);
     addLight(group, 0xffb862, 6.5, 14, 0, 3.8, -14.5);
 
-    // Square-Oriented Landing Staircases (Down to F1 / Up to F3)
-    addSquareLandingStaircase(group, anims, -5.8, 6.4, Math.PI, 'down', 'F1', '▼ Descend Square Landing Staircase to F1 · Great Training Hall');
-    addSquareLandingStaircase(group, anims, 5.8, 6.4, Math.PI, 'up', 'F3', '▲ Ascend Square Landing Staircase to F3 · Battle Gallery');
+    // ONE unified Square-Oriented Landing Stairwell (Left flight ▲ F3, Right flight ▼ F1)
+    addSquareLandingStaircase(group, anims, -5.8, 6.2, Math.PI, {
+      up:   { id: 'F3', label: '▲ Ascend Square Staircase to F3 · Battle Gallery' },
+      down: { id: 'F1', label: '▼ Descend Square Staircase to F1 · Great Training Hall' },
+    });
     addFloatingMotes(group, anims, 14, H, 0xdcb8ff, 90);
   }
 
@@ -1253,8 +1283,11 @@ export function buildFloorScene(floorId) {
     });
     addLight(group, 0xffbe6b, 7.5, 15, 15.0, 3.8, 0);
 
-    addSquareLandingStaircase(group, anims, -5.2, -5.8, 0, 'down', 'F2', '▼ Descend Square Landing Staircase to F2 · Classrooms & Labs');
-    addSquareLandingStaircase(group, anims, 5.2, -5.8, 0, 'up', 'F4', '▲ Ascend Square Landing Staircase to F4 · Gnotic Cloisters');
+    // ONE unified Square-Oriented Landing Stairwell (Left flight ▲ F4, Right flight ▼ F2)
+    addSquareLandingStaircase(group, anims, -5.2, -5.8, 0, {
+      up:   { id: 'F4', label: '▲ Ascend Square Staircase to F4 · Gnotic Cloisters' },
+      down: { id: 'F2', label: '▼ Descend Square Staircase to F2 · Classrooms & Labs' },
+    });
     addFloatingMotes(group, anims, 11, H, 0xe8c47a, 80);
   }
 
@@ -1333,8 +1366,11 @@ export function buildFloorScene(floorId) {
     group.add(orachysDesk);
     addLight(group, 0xffaa4d, 7, 14, 13.5, 3.4, 0);
 
-    addSquareLandingStaircase(group, anims, -4.8, -5.4, 0, 'down', 'F3', '▼ Descend Square Landing Staircase to F3 · Battle Gallery');
-    addSquareLandingStaircase(group, anims, 4.8, -5.4, 0, 'up', 'F5', '▲ Ascend Square Landing Staircase to F5 · Council Antechamber');
+    // ONE unified Square-Oriented Landing Stairwell (Left flight ▲ F5, Right flight ▼ F3)
+    addSquareLandingStaircase(group, anims, -4.8, -5.4, 0, {
+      up:   { id: 'F5', label: '▲ Ascend Square Staircase to F5 · Council Antechamber' },
+      down: { id: 'F3', label: '▼ Descend Square Staircase to F3 · Battle Gallery' },
+    });
     addFloatingMotes(group, anims, 9, H, 0xc996ff, 110);
   }
 
@@ -1397,8 +1433,11 @@ export function buildFloorScene(floorId) {
     group.add(secDesk);
     addLight(group, 0xd888ff, 6.5, 12, 11.5, 3.5, 0);
 
-    addSquareLandingStaircase(group, anims, -4.2, -4.4, 0, 'down', 'F4', '▼ Descend Square Landing Staircase to F4 · Gnotic Cloisters');
-    addSquareLandingStaircase(group, anims, 4.2, -4.4, 0, 'up', 'F6', '▲ Ascend Final Square Staircase to F6 APEX · High Council Chamber');
+    // ONE unified Square-Oriented Landing Stairwell (Left flight ▲ F6 APEX, Right flight ▼ F4)
+    addSquareLandingStaircase(group, anims, -4.2, -4.4, 0, {
+      up:   { id: 'F6', label: '▲ Ascend Final Square Staircase to F6 APEX · High Council Chamber' },
+      down: { id: 'F4', label: '▼ Descend Square Staircase to F4 · Gnotic Cloisters' },
+    });
     addFloatingMotes(group, anims, 8, H, 0xf2cf7e, 65);
   }
 
@@ -1563,8 +1602,11 @@ export function buildFloorScene(floorId) {
     });
     addLight(group, 0x9b64ff, 7, 15, 16.0, 3.6, 0);
 
-    addGeodeSpiralStair(group, anims, 0, 7.2, Math.PI, 'up', 'F1', '▲ Ascend Geode Spiral Staircase to F1 · Great Training Hall', false);
-    addGeodeSpiralStair(group, anims, 0, -7.2, 0, 'down', 'B2', '▼ Descend Geode Spiral Staircase to B2 · Empty Plinth & Rolls', false);
+    // ONE continuous Geode Spiral Stairwell shaft (Left/Upper orb ▲ F1, Right/Lower orb ▼ B2)
+    addGeodeSpiralStair(group, anims, 0, -7.2, 0, {
+      up:   { id: 'F1', label: '▲ Ascend Geode Spiral Staircase to F1 · Great Training Hall' },
+      down: { id: 'B2', label: '▼ Descend Geode Spiral Staircase to B2 · Empty Plinth & Rolls' },
+    }, null, null, false);
     addFloatingMotes(group, anims, 11, H, 0xc9a3ff, 110);
   }
 
@@ -1645,8 +1687,11 @@ export function buildFloorScene(floorId) {
     });
     addLight(group, 0xffaa44, 7.5, 16, -15.0, 3.8, 0);
 
-    addGeodeSpiralStair(group, anims, 0, 5.4, Math.PI, 'up', 'B1', '▲ Ascend Geode Spiral Staircase to B1 · K’aelen’s Desk', false);
-    addGeodeSpiralStair(group, anims, 0, -5.4, 0, 'down', 'B3', '▼ Descend Geode Spiral Staircase to B3 · Chronicles & Atlas', false);
+    // ONE continuous Geode Spiral Stairwell shaft (Left/Upper orb ▲ B1, Right/Lower orb ▼ B3)
+    addGeodeSpiralStair(group, anims, 0, -5.4, 0, {
+      up:   { id: 'B1', label: '▲ Ascend Geode Spiral Staircase to B1 · K’aelen’s Desk' },
+      down: { id: 'B3', label: '▼ Descend Geode Spiral Staircase to B3 · Chronicles & Atlas' },
+    }, null, null, false);
     addFloatingMotes(group, anims, 12, H, 0xc49aff, 100);
   }
 
@@ -1710,8 +1755,11 @@ export function buildFloorScene(floorId) {
     });
     addLight(group, 0x9b64ff, 6.5, 14, 13.5, 3.5, 0);
 
-    addGeodeSpiralStair(group, anims, 0, 5.6, Math.PI, 'up', 'B2', '▲ Ascend Geode Spiral Staircase to B2 · Empty Plinth & Rolls', false);
-    addGeodeSpiralStair(group, anims, 0, -5.6, 0, 'down', 'B4', '▼ Descend Geode Spiral Staircase to B4 · The Forbidden Stacks', false);
+    // ONE continuous Geode Spiral Stairwell shaft (Left/Upper orb ▲ B2, Right/Lower orb ▼ B4)
+    addGeodeSpiralStair(group, anims, 0, -5.6, 0, {
+      up:   { id: 'B2', label: '▲ Ascend Geode Spiral Staircase to B2 · Empty Plinth & Rolls' },
+      down: { id: 'B4', label: '▼ Descend Geode Spiral Staircase to B4 · The Forbidden Stacks' },
+    }, null, null, false);
     addFloatingMotes(group, anims, 9, H, 0xe8c47a, 80);
   }
 
@@ -1778,8 +1826,11 @@ export function buildFloorScene(floorId) {
     });
     addLight(group, 0xd94b5e, 6, 13, 12.2, 3.2, 0);
 
-    addGeodeSpiralStair(group, anims, 0, 5.2, Math.PI, 'up', 'B3', '▲ Ascend Geode Spiral Staircase to B3 · Chronicles & Atlas', false);
-    addGeodeSpiralStair(group, anims, 0, -5.2, 0, 'down', 'B5', '▼ Descend Geode Spiral Staircase to B5 · The Nekonomicon Chamber', false);
+    // ONE continuous Geode Spiral Stairwell shaft (Left/Upper orb ▲ B3, Right/Lower orb ▼ B5)
+    addGeodeSpiralStair(group, anims, 0, -5.2, 0, {
+      up:   { id: 'B3', label: '▲ Ascend Geode Spiral Staircase to B3 · Chronicles & Atlas' },
+      down: { id: 'B5', label: '▼ Descend Geode Spiral Staircase to B5 · The Nekonomicon Chamber' },
+    }, null, null, false);
     addFloatingMotes(group, anims, 8, H, 0xd46cff, 90);
   }
 
