@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import * as SkeletonUtils from '../vendor/SkeletonUtils.js';
-import { ART_MANIFEST } from '../config/art-manifest.js?v=7';
+import { ART_MANIFEST } from '../config/art-manifest.js?v=8';
 
 // =========================================================================
 // REAL SCULPTED & RIGGED FELINE MAGE SYSTEM (GLB + ANIMATION MIXER)
@@ -53,7 +53,7 @@ function loadCatModels() {
   if (modelsPromise) return modelsPromise;
   const bipedUrl = ART_MANIFEST.models?.cat_bipedal;
   const quadUrl = ART_MANIFEST.models?.cat_quadruped;
-  const bust = '?v=7';
+  const bust = '?v=8';
 
   const loadOne = (url) => new Promise((resolve) => {
     if (!url) return resolve(null);
@@ -123,15 +123,12 @@ function getCoatVariantTexture(baseTex, coatKey, hasGold) {
       const g = d[i + 1] / 255;
       const b = d[i + 2] / 255;
 
-      // Detect Nyandorian purple robe pixels: blue clearly exceeds green and red >= green*0.85
-      const isPurple = (b > g * 1.12 && b > 0.14 && r > g * 0.72);
-      // Detect dark brown rope sash / belt pixels (low saturation warm brown on bipedal)
-      const isWarmSash = !isPurple && (r > g && g > b && (r - b) < 0.22 && r < 0.45 && r > 0.14);
+      // Smooth continuous mask for Nyandorian royal-purple robe pixels (keeps velvet folds silky!)
+      const purpleExcess = Math.min(b - g, (r - g * 0.78));
+      const robeWeight = Math.max(0, Math.min(1, (purpleExcess - 0.02) / 0.10));
 
-      if (isPurple) {
-        // Keep rich Nyandorian royal purple robe intact!
+      if (robeWeight > 0.85) {
         if (hasGold) {
-          // Slightly richer deep imperial violet for Seniors/Council
           d[i]     = Math.min(255, Math.round(r * 1.06 * 255));
           d[i + 1] = Math.min(255, Math.round(g * 0.96 * 255));
           d[i + 2] = Math.min(255, Math.round(b * 1.10 * 255));
@@ -139,25 +136,18 @@ function getCoatVariantTexture(baseTex, coatKey, hasGold) {
         continue;
       }
 
-      if (hasGold && isWarmSash) {
-        // Burnished gold sash & senior trim accent
-        const lum = r * 0.4 + g * 0.4 + b * 0.2;
-        d[i]     = Math.min(255, Math.round(lum * 2.15 * 255));
-        d[i + 1] = Math.min(255, Math.round(lum * 1.72 * 255));
-        d[i + 2] = Math.min(255, Math.round(lum * 0.68 * 255));
-        continue;
-      }
-
-      // Preserve bright white muzzle/eye highlights and dark eye pupils cleanly
+      // Preserve bright yellow-gold eye irises, white muzzle pads, and dark eye pupils cleanly
       const lum = r * 0.299 + g * 0.587 + b * 0.114;
-      const sat = Math.max(r, g, b) - Math.min(r, g, b);
-      // Only re-tint fur pixels (warm orange/tan tabby pixels where R > B)
-      if (r > b * 1.04 && sat > 0.05) {
-        // Blend strength proportional to how clearly fur-toned this pixel is
-        const furWeight = Math.min(1, sat * 3.2);
-        const nr = lum * (0.28 + tr * 1.15) * dark;
-        const ng = lum * (0.28 + tg * 1.15) * dark;
-        const nb = lum * (0.28 + tb * 1.15) * dark;
+      const isGoldenEye = (r > 0.74 && g > 0.58 && b < 0.22 && (g / Math.max(r, 0.01)) > 0.72);
+      if (isGoldenEye) continue;
+
+      // Smooth fur-only re-tint with ZERO hard blotchy threshold cutoff!
+      const warmFurScore = Math.max(0, Math.min(1, ((r - b) + 0.06) / 0.22));
+      const furWeight = (1.0 - robeWeight) * warmFurScore * (lum < 0.86 ? 1.0 : Math.max(0, (0.96 - lum) / 0.10));
+      if (furWeight > 0.01) {
+        const nr = lum * (0.24 + tr * 1.08) * dark;
+        const ng = lum * (0.24 + tg * 1.08) * dark;
+        const nb = lum * (0.24 + tb * 1.08) * dark;
         d[i]     = Math.min(255, Math.max(0, Math.round((r * (1 - furWeight) + nr * furWeight) * 255)));
         d[i + 1] = Math.min(255, Math.max(0, Math.round((g * (1 - furWeight) + ng * furWeight) * 255)));
         d[i + 2] = Math.min(255, Math.max(0, Math.round((b * (1 - furWeight) + nb * furWeight) * 255)));

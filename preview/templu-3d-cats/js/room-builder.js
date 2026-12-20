@@ -1,8 +1,8 @@
 import * as THREE from '../vendor/three.module.js';
 import { FLOORS } from './floors-data.js';
 import { ART_MANIFEST } from '../config/art-manifest.js';
-import { applyMagicWallShader } from './magic-shader.js?v=7';
-import { spawnLivingCat, addArchiveLadder } from './cats-system.js?v=7';
+import { applyMagicWallShader } from './magic-shader.js?v=8';
+import { spawnLivingCat, addArchiveLadder } from './cats-system.js?v=8';
 import {
   getAmethystTexture,
   getFloorTileTexture,
