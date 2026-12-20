@@ -1,6 +1,6 @@
 import * as THREE from '../vendor/three.module.js';
-import { FLOORS, FLOOR_BY_ID } from './floors-data.js';
-import { buildFloorScene, buildDiamondOverview } from './room-builder.js';
+import { FLOORS, FLOOR_BY_ID } from './floors-data.js?v=2';
+import { buildFloorScene, buildDiamondOverview } from './room-builder.js?v=2';
 
 // =========================================================================
 // RENDERER & SCENE SETUP
@@ -126,18 +126,18 @@ function buildDiamondRail() {
 function shortLabel(f) {
   const map = {
     F6: 'High Council Apex',
-    F5: 'Watch Landing',
-    F4: 'Gnotic Cloisters',
-    F3: 'Battle Gallery',
-    F2: 'Discipline Bays',
-    F1: 'Training Hall & Refectory',
+    F5: 'Antechamber & Watch',
+    F4: 'Cloisters & Study',
+    F3: 'Battle Gallery & Hall',
+    F2: 'Classrooms & Labs',
+    F1: 'Great Hall, Portraits & Bays',
     EXT: 'Door Guardians',
-    B1: 'K’aelen’s Desk',
-    B2: 'Rolls & Empty Plinth',
-    B3: 'Chronicles & Atlas',
+    B1: 'K’aelen & Catprentices',
+    B2: 'Empty Plinth & Rolls',
+    B3: 'Atlas & Chronicles',
     B4: 'Forbidden Stacks',
-    B5: 'The Nekonomicon',
-    B6: 'Archmages’ Vault',
+    B5: 'Nekonomicon & Stacks',
+    B6: 'Vestibule & Diary Vault',
   };
   return map[f.id] || f.name;
 }
@@ -439,6 +439,11 @@ canvas.addEventListener('wheel', (e) => {
     const fwd = new THREE.Vector3(-Math.sin(state.yaw), 0, -Math.cos(state.yaw));
     state.pos.addScaledVector(fwd, step);
     clampToWalkBounds(state.pos);
+
+    // Walking right up to the front double doors on EXT smoothly enters F1
+    if (state.floorId === 'EXT' && !state.transitioning && state.pos.z < -4.6 && Math.abs(state.pos.x) < 3.0) {
+      goToFloor('F1');
+    }
   }
 }, { passive: false });
 
@@ -563,6 +568,11 @@ function tick(now) {
     if (state.keys.has('d') || state.keys.has('arrowright')) { state.pos.addScaledVector(right, moveSpeed); moving = true; }
 
     clampToWalkBounds(state.pos);
+
+    // Walking right up to the front double doors on EXT smoothly enters F1
+    if (state.floorId === 'EXT' && !state.transitioning && state.pos.z < -4.6 && Math.abs(state.pos.x) < 3.0) {
+      goToFloor('F1');
+    }
 
     if (moving) state.bobPhase += dt * 9.5;
     const bob = moving ? Math.sin(state.bobPhase) * 0.045 : Math.sin(t * 1.4) * 0.008;
