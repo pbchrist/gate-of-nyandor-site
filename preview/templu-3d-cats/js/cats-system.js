@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import * as SkeletonUtils from '../vendor/SkeletonUtils.js';
-import { ART_MANIFEST } from '../config/art-manifest.js?v=11';
+import { ART_MANIFEST } from '../config/art-manifest.js?v=12';
 
 // =========================================================================
 // REAL SCULPTED & RIGGED FELINE MAGE SYSTEM (GLB + ANIMATION MIXER)
@@ -53,7 +53,9 @@ function loadCatModels() {
   if (modelsPromise) return modelsPromise;
   const bipedUrl = ART_MANIFEST.models?.cat_bipedal;
   const quadUrl = ART_MANIFEST.models?.cat_quadruped;
-  const bust = '?v=10';
+  const tunicBipedUrl = './assets/models/characters/cat-mage-tunic-bipedal.glb';
+  const tunicQuadUrl = './assets/models/characters/cat-mage-tunic-quadruped.glb';
+  const bust = '?v=12';
 
   const loadOne = (url) => new Promise((resolve) => {
     if (!url) return resolve(null);
@@ -77,11 +79,13 @@ function loadCatModels() {
     );
   });
 
-  modelsPromise = Promise.all([loadOne(bipedUrl), loadOne(quadUrl)]).then(([biped, quad]) => {
-    const bundle = { biped, quad };
+  modelsPromise = Promise.all([loadOne(bipedUrl), loadOne(quadUrl), loadOne(tunicBipedUrl), loadOne(tunicQuadUrl)]).then(([biped, quad, tunicBiped, tunicQuad]) => {
+    const bundle = { biped, quad, tunicBiped: tunicBiped || biped, tunicQuad: tunicQuad || quad };
     window.__TEMPLU_CAT_MODELS__ = {
       bipedLoaded: !!biped,
       quadLoaded: !!quad,
+      tunicBipedLoaded: !!tunicBiped,
+      tunicQuadLoaded: !!tunicQuad,
       bipedClips: biped ? biped.animations.map((a) => a.name) : [],
       quadClips: quad ? quad.animations.map((a) => a.name) : [],
     };
@@ -175,7 +179,7 @@ function applyCoatMaterial(sceneClone, coatKey, hasGold) {
     const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
     const cloned = mats.map((m) => {
       const nm = m.clone();
-      if (nm.map && (nm.name || '').startsWith('Mat_Fur')) {
+      if (nm.map && !/^Mat_(Eye|Nose|Whisker|Gold|Sash|Robe|Cowl)/.test(nm.name || '')) {
         nm.map = getCoatVariantTexture(nm.map, coatKey, hasGold);
       }
       nm.needsUpdate = true;
@@ -342,14 +346,22 @@ export function spawnLivingCat(group, anims, cfg) {
     currentQuadClip: null,
   };
 
-  loadCatModels().then(({ biped, quad }) => {
-    if (biped) {
-      const bClone = SkeletonUtils.clone(biped.scene);
+  // Senior Council, Archivist & patrolling wardens wear Robe + Cowl; apprentices/practitioners mix Tunic Only & Cowl!
+  const useCowl = cfg.cowl !== undefined
+    ? cfg.cowl
+    : (hasGold || cfg.role === 'seated' || cfg.role === 'meditate' || ((cfg.name || '').length % 2 === 0));
+
+  loadCatModels().then(({ biped, quad, tunicBiped, tunicQuad }) => {
+    const chosenBiped = useCowl ? biped : tunicBiped;
+    const chosenQuad = useCowl ? quad : tunicQuad;
+    if (chosenBiped) {
+      const bClone = SkeletonUtils.clone(chosenBiped.scene);
       bClone.scale.setScalar(1.08);
+      bClone.rotation.y = Math.PI; // Meshy GLB faces +Z -> rotate 180 deg to face -Z (Templu forward!)
       applyCoatMaterial(bClone, coatKey, hasGold);
       const bMixer = new THREE.AnimationMixer(bClone);
       const bActions = {};
-      for (const clip of biped.animations) {
+      for (const clip of chosenBiped.animations) {
         bActions[clip.name] = bMixer.clipAction(clip);
       }
       bClone.visible = false;
@@ -359,12 +371,19 @@ export function spawnLivingCat(group, anims, cfg) {
       rigState.bipedActions = bActions;
     }
 
-    if (quad) {
-      const qClone = SkeletonUtils.clone(quad.scene);
+    if (chosenQuad) {
+      const qClone = SkeletonUtils.clone(chosenQuad.scene);
+      qClone.scale.setScalar(1.06);
+      qClone.rotation.y = Math.PI; // Meshy GLB faces +Z -> rotate 180 deg to face -Z (Templu forward!)
+      qClone.updateMatrixWorld(true);
+      const qBox = new THREE.Box3().setFromObject(qClone);
+      if (isFinite(qBox.min.y) && Math.abs(qBox.min.y) > 0.01) {
+        qClone.position.y -= qBox.min.y;
+      }
       applyCoatMaterial(qClone, coatKey, hasGold);
       const qMixer = new THREE.AnimationMixer(qClone);
       const qActions = {};
-      for (const clip of quad.animations) {
+      for (const clip of chosenQuad.animations) {
         qActions[clip.name] = qMixer.clipAction(clip);
       }
       qClone.visible = false;
@@ -435,7 +454,7 @@ export function spawnLivingCat(group, anims, cfg) {
     } else if (mode === 'seated') {
       playBiped('Seated', 0.8);
       // Elevate seated Council elders onto their stone throne cushions so chest & paws clear the roundtable
-      if (rigState.bipedRoot) rigState.bipedRoot.position.y = 0.24;
+      if (rigState.bipedRoot) rigState.bipedRoot.position.y = 0.38;
       orbGroup.visible = false;
       scrollProp.visible = false;
     } else if (mode === 'climb') {

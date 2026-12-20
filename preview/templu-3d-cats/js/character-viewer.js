@@ -3,7 +3,7 @@ import { OrbitControls } from '../vendor/OrbitControls.js';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import * as SkeletonUtils from '../vendor/SkeletonUtils.js';
 
-const BUST = '?v=11';
+const BUST = '?v=12';
 
 const MODEL_PATHS = {
   tunic: {
@@ -290,8 +290,8 @@ function mountCurrent() {
         const nm = m.clone();
         const orig = m.userData.origMap || m.map;
         nm.userData.origMap = orig;
-        // Only apply coat re-tinting to the fur material; keep 3D eyes, velvet, gold trim, nose & whiskers crisp!
-        if (orig && (nm.name || '').startsWith('Mat_Fur')) {
+        // Smart fur-only re-tint preserves royal-purple velvet, antique-gold embroidery & amber eyes!
+        if (orig && !/^Mat_(Eye|Nose|Whisker|Gold|Sash|Robe|Cowl)/.test(nm.name || '')) {
           nm.map = getCoatTexture(orig, state.coat);
         }
         nm.needsUpdate = true;
@@ -301,6 +301,14 @@ function mountCurrent() {
     }
   });
 
+  // Meshy GLBs face +Z natively; rotate 180 deg around Y so front faces -Z (camera & orb!)
+  clone.rotation.y = Math.PI;
+  // Auto-ground paws cleanly onto y=0 pedestal (eliminates any rig root Y offset on quadrupeds)
+  clone.updateMatrixWorld(true);
+  const bbox = new THREE.Box3().setFromObject(clone);
+  if (isFinite(bbox.min.y) && Math.abs(bbox.min.y) > 0.01) {
+    clone.position.y -= bbox.min.y;
+  }
   holder.add(clone);
   state.activeRoot = clone;
 
@@ -341,11 +349,11 @@ function focusCamera(preset) {
   let pos, tgt;
   if (preset === 'face') {
     if (isQuad) {
-      tgt = new THREE.Vector3(0.0, 0.44, -0.34);
-      pos = new THREE.Vector3(0.28, 0.50, -0.96);
+      tgt = new THREE.Vector3(0.0, 0.48, -0.28);
+      pos = new THREE.Vector3(0.26, 0.54, -0.88);
     } else {
-      tgt = new THREE.Vector3(0.0, 1.04, -0.04);
-      pos = new THREE.Vector3(0.18, 1.08, -0.82);
+      tgt = new THREE.Vector3(0.0, 0.98, -0.04);
+      pos = new THREE.Vector3(0.18, 1.02, -0.78);
     }
   } else if (preset === 'paws') {
     if (isQuad) {
