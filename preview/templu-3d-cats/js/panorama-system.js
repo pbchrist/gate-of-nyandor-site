@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import { ART_MANIFEST } from '../config/art-manifest.js?v=11';
+import { ART_MANIFEST } from '../config/art-manifest.js?v=14';
 
 // =========================================================================
 // 360° FAELSPIRE & MOUNT SYLVEST PANORAMIC SKYBOX
@@ -19,7 +19,7 @@ let cachedPanoTex = null;
 function getPanoramaTexture() {
   if (cachedPanoTex) return cachedPanoTex;
   const url = ART_MANIFEST.artwork?.panorama_faelspire || './assets/pano-faelspire-360.webp';
-  const tex = texLoader.load(url + '?v=11');
+  const tex = texLoader.load(url + '?v=14');
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
@@ -55,9 +55,9 @@ export function addFaelspirePanorama(group, anims, { isApex = false } = {}) {
   //   u = 0.625 (South / Royal Faelspire)   -> +Z (Due South)
   //   u = 0.875 (West  / Commerce District) -> -X (Due West)
   dome.rotation.y = Math.PI * 0.75;
-  // On EXT, raise dome slightly so Mount Sylvest towers dramatically above the ziggurat;
-  // on F6 Apex, lower horizon slightly so Faelspire spreads far beneath the peak balcony while the peak still rises high!
-  dome.position.y = isApex ? -6 : 12;
+  // Raise horizon slightly on both EXT and F6 so the Royal Palace, Acatdemy domes, City Wall,
+  // Forest Primeval, Ebon Heights & Mount Sylvest sit prominently right above the feline-scaled balcony!
+  dome.position.y = isApex ? 12 : 14;
   panoRoot.add(dome);
 
   // 2. Warm twilight sunset directional light from the southern-western suns + subtle cool mountain bounce

@@ -3,7 +3,7 @@ import { FLOORS } from './floors-data.js?v=13';
 import { ART_MANIFEST } from '../config/art-manifest.js?v=13';
 import { applyMagicWallShader, setSaltStoneRoomLights } from './magic-shader.js?v=13';
 import { spawnLivingCat, addArchiveLadder } from './cats-system.js?v=13';
-import { addFaelspirePanorama } from './panorama-system.js?v=13';
+import { addFaelspirePanorama } from './panorama-system.js?v=14';
 import { mountArchAsset } from './arch-kit.js?v=13';
 import {
   getAmethystTexture,
@@ -1664,11 +1664,17 @@ export function buildFloorScene(floorId) {
     addWalkRect(22, 22, 0, 0, 0, 'amethyst', 6, 6);
     const H = 6.2;
 
-    const railMat = matAmethyst('exterior', 5, 1, 0x26124a, 0.25);
-    addWall(group, 22.4, 1.05, 0.45, 0, 0.52, -11, railMat);
-    addWall(group, 22.4, 1.05, 0.45, 0, 0.52, 11, railMat);
-    addWall(group, 0.45, 1.05, 22.4, -11, 0.52, 0, railMat);
-    addWall(group, 0.45, 1.05, 22.4, 11, 0.52, 0, railMat);
+    // Cat-proportioned 0.68m amethyst balustrade capped with antique-gold coping rail
+    // so standing at 1.20m feline eye height gives an unobstructed sweeping view over all of Faelspire!
+    const railMat = matAmethyst('exterior', 5, 1, 0x26124a, 0.20);
+    addWall(group, 22.4, 0.64, 0.42, 0, 0.32, -11, railMat);
+    addWall(group, 22.4, 0.64, 0.42, 0, 0.32, 11, railMat);
+    addWall(group, 0.42, 0.64, 22.4, -11, 0.32, 0, railMat);
+    addWall(group, 0.42, 0.64, 22.4, 11, 0.32, 0, railMat);
+    addWall(group, 22.6, 0.08, 0.50, 0, 0.68, -11, matGold);
+    addWall(group, 22.6, 0.08, 0.50, 0, 0.68, 11, matGold);
+    addWall(group, 0.50, 0.08, 22.6, -11, 0.68, 0, matGold);
+    addWall(group, 0.50, 0.08, 22.6, 11, 0.68, 0, matGold);
 
     [
       [-6.8, -6.8], [-2.4, -6.8], [2.4, -6.8], [6.8, -6.8],
