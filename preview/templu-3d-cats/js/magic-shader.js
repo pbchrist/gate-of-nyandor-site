@@ -1,40 +1,63 @@
 import * as THREE from '../vendor/three.module.js';
 
 // =========================================================================
-// SUBTLE TRANSLUCENT AMETHYST INNER-GLOW SHADER (NO POOL CAUSTICS!)
+// HIMALAYAN SALT-STONE TRANSLUCENT AMETHYST SUBSURFACE SHADER (BG3 SHAR MOOD)
 // =========================================================================
-// "Soft light glowed from within the amethyst walls." — DP p. 92
-//  - Upper/normal rooms (EXT, F1-F6, B1-B3): walls look like rich dark-veined
-//    amethyst stone most of the time; in quiet, intermittent moments a soft,
-//    barely-perceptible violet-gold warmth blooms gently from deep inside a patch
-//    of crystal and fades back into shadow.
-//  - Deep Archives & B5 Nekonomicon Chamber: the soft internal radiance becomes
-//    more continuous and contiguous, glowing gently from within the translucent walls
-//    with no sharp lines or caustic webs.
+// Inspired by backlit Himalayan salt-stone lamps & Baldur's Gate 3 Temple of Shar:
+//  - Massive dark amethyst-obsidian slabs look like genuine semi-translucent
+//    polished quartz crystal blocks lit from WITHIN.
+//  - Reacts to up to 8 real room light sources (hanging braziers, wall sconces,
+//    Voreath orbs) via uRoomLights[8] (xyz = pos, w = warmth/strength):
+//      * Light penetrates into the translucent amethyst block near every brazier,
+//        illuminating internal cloudy lavender quartz veins & thin beveled crystal edges!
+//      * Zero sharp pool caustics, zero neon scribbles, zero washing out stone relief!
+//  - Upper halls (F1-F6): calm, glassy, mineral backlit warmth near braziers + quiet
+//    intermittent crystal depth.
+//  - Deep Archives (B4-B5 Nekonomicon): swells into continuous, rich deep-violet &
+//    warm-amber internal salt-stone radiance!
+
+const MAX_ROOM_LIGHTS = 8;
+const defaultLights = Array.from({ length: MAX_ROOM_LIGHTS }, () => new THREE.Vector4(0, -999, 0, 0));
 
 export const MAGIC_UNIFORMS = {
   uTime: { value: 0 },
-  uMagicLevel: { value: 0.12 },
+  uMagicLevel: { value: 0.14 },
   uNekoBoost: { value: 0.0 },
   uPlayerPos: { value: new THREE.Vector3() },
   uFocalPos: { value: new THREE.Vector3(0, 1.8, 0) },
+  uRoomLights: { value: defaultLights },
 };
 
-// Gentle escalation toward B5 (The Nekonomicon)
+/**
+ * Registers up to 8 key brazier/sconce/orb world positions for the current floor
+ * so the salt-stone amethyst walls glow authentically from within near every real light!
+ */
+export function setSaltStoneRoomLights(lightsArray) {
+  const arr = MAGIC_UNIFORMS.uRoomLights.value;
+  for (let i = 0; i < MAX_ROOM_LIGHTS; i++) {
+    if (i < lightsArray.length) {
+      const l = lightsArray[i];
+      arr[i].set(l.x, l.y, l.z, l.strength ?? 1.0);
+    } else {
+      arr[i].set(0, -999, 0, 0);
+    }
+  }
+}
+
 export const FLOOR_MAGIC_LEVEL = {
-  EXT: 0.08,
-  F6: 0.10,
-  F5: 0.10,
-  F4: 0.28, // Gnotic Cloisters — slight continuous breath
-  F3: 0.12,
-  F2: 0.12,
-  F1: 0.15, // Great Training Hall — barely perceptible, intermittent moments
-  B1: 0.20,
-  B2: 0.26,
-  B3: 0.34,
-  B4: 0.48,
-  B5: 0.92, // Nekonomicon Chamber — continuous soft inner radiance!
-  B6: 0.42, // Deep Vault echo directly beneath B5
+  EXT: 0.10,
+  F6: 0.14,
+  F5: 0.14,
+  F4: 0.30, // Gnotic Cloisters — warm steady subsurface breath
+  F3: 0.15,
+  F2: 0.15,
+  F1: 0.18, // Great Training Hall — calm backlit salt-stone near braziers & quiet moments
+  B1: 0.24,
+  B2: 0.30,
+  B3: 0.38,
+  B4: 0.54,
+  B5: 0.94, // Nekonomicon Chamber — deep continuous translucent crystal radiance!
+  B6: 0.46,
 };
 
 const VERT_PARS = `
@@ -54,76 +77,94 @@ uniform float uMagicLevel;
 uniform float uNekoBoost;
 uniform vec3 uPlayerPos;
 uniform vec3 uFocalPos;
+uniform vec4 uRoomLights[8];
 varying vec3 vWorldPos;
 varying vec3 vWorldNorm;
 
-float mHash(vec3 p) {
-  p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
+float sssHash(vec3 p) {
+  p = fract(p * 0.3183099 + vec3(0.11, 0.19, 0.29));
   p *= 17.0;
   return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
 }
 
-float mNoise(vec3 x) {
+float sssNoise(vec3 x) {
   vec3 i = floor(x);
   vec3 f = fract(x);
   f = f * f * (3.0 - 2.0 * f);
   return mix(
-    mix(mix(mHash(i + vec3(0,0,0)), mHash(i + vec3(1,0,0)), f.x),
-        mix(mHash(i + vec3(0,1,0)), mHash(i + vec3(1,1,0)), f.x), f.y),
-    mix(mix(mHash(i + vec3(0,0,1)), mHash(i + vec3(1,0,1)), f.x),
-        mix(mHash(i + vec3(0,1,1)), mHash(i + vec3(1,1,1)), f.x), f.y),
+    mix(mix(sssHash(i + vec3(0,0,0)), sssHash(i + vec3(1,0,0)), f.x),
+        mix(sssHash(i + vec3(0,1,0)), sssHash(i + vec3(1,1,0)), f.x), f.y),
+    mix(mix(sssHash(i + vec3(0,0,1)), sssHash(i + vec3(1,0,1)), f.x),
+        mix(sssHash(i + vec3(0,1,1)), sssHash(i + vec3(1,1,1)), f.x), f.y),
     f.z
   );
 }
 
-// Smooth, ultra-soft 2-octave volumetric cloud (zero sharp lines / zero pool caustics!)
-float mSoftCloud(vec3 p) {
-  return mNoise(p) * 0.65 + mNoise(p * 2.05 + vec3(3.1, 1.7, 5.4)) * 0.35;
+// Deep cloudy crystalline quartz interior density (Himalayan salt-stone feel)
+float saltCrystalDepth(vec3 p) {
+  float c1 = sssNoise(p * 0.42);
+  float c2 = sssNoise(p * 1.15 + vec3(4.3, 2.1, 6.7));
+  return c1 * 0.62 + c2 * 0.38;
 }
 `;
 
 const FRAG_EMISSIVE = `
-// === SOFT, DIFFUSE TRANSLUCENT AMETHYST SUBSURFACE BREATH ===
+// === HIMALAYAN SALT-STONE TRANSLUCENT AMETHYST SUBSURFACE GLOW ===
 {
   vec3 viewDir = normalize(uPlayerPos - vWorldPos);
   vec3 nrm = normalize(vWorldNorm);
-  // Subtle grazing crystal depth (real translucent mineral feel)
-  float fresnel = pow(1.0 - abs(dot(viewDir, nrm)), 3.2);
 
-  // Soft parallax offset *behind* the stone surface
-  vec3 deepP = vWorldPos * 0.18 - viewDir * 0.35;
+  // Sample actual painted stone luminance so translucent quartz veins glow from inside
+  // while dark chiseled mortar seams stay deep and crisp!
+  float stoneLum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+  float veinMask = smoothstep(0.06, 0.34, stoneLum); // dark mortar stays dark; crystalline stone transmits light!
+  float brightQuartz = smoothstep(0.20, 0.48, stoneLum);
 
-  // Dynamic proximity boost near the Nekonomicon pedestal on B5
+  // Parallax ray stepping slightly INSIDE the translucent stone block
+  vec3 innerP = vWorldPos - viewDir * 0.28;
+  float mineralCloud = saltCrystalDepth(innerP + vec3(uTime * 0.015, -uTime * 0.01, uTime * 0.012));
+
+  // Soft grazing crystal translucency (salt-lamp rim refraction)
+  float fresnel = pow(1.0 - abs(dot(viewDir, nrm)), 2.8);
+
+  // 1. REAL BACKLIT SUBSURFACE SCATTER FROM NEARBY ROOM BRAZIERS & SCONCES
+  float sssWarm = 0.0;
+  float sssViolet = 0.0;
+  for (int i = 0; i < 8; i++) {
+    vec4 rl = uRoomLights[i];
+    if (rl.w <= 0.001) continue;
+    vec3 toL = rl.xyz - vWorldPos;
+    float d = length(toL);
+    // Smooth wide inverse-square subsurface glow penetrating 5-12m into the translucent blocks
+    float atten = rl.w / (1.0 + d * d * 0.042);
+    // Warm amber salt-lamp scatter right next to firelight, cooling to rich violet-plum deeper in the block!
+    sssWarm   += atten * exp(-d * 0.16);
+    sssViolet += atten * (0.55 + 0.45 * mineralCloud);
+  }
+  sssWarm = clamp(sssWarm, 0.0, 1.35);
+  sssViolet = clamp(sssViolet, 0.0, 1.45);
+
+  // 2. INTERNAL VOREATH MAGIC DEPTH (calm intermittent breath on F1 -> continuous radiance on B5!)
   float distFocal = length(vWorldPos - uFocalPos);
-  float nekoProx = uNekoBoost * (0.20 + 0.35 * exp(-distFocal * 0.08));
-  float lvl = clamp(uMagicLevel + nekoProx, 0.0, 1.25);
+  float nekoProx = uNekoBoost * (0.22 + 0.42 * exp(-distFocal * 0.08));
+  float lvl = clamp(uMagicLevel + nekoProx, 0.0, 1.30);
 
-  // Broad, very slow drifting cloud of internal crystal glow
-  float drift = mSoftCloud(deepP + vec3(uTime * 0.08, -uTime * 0.05, uTime * 0.06));
-  float drift2 = mSoftCloud(deepP * 1.45 - vec3(uTime * 0.14, uTime * 0.09, -uTime * 0.07));
+  float continuity = smoothstep(0.24, 0.85, lvl);
+  float slowBreath = 0.5 + 0.5 * sin(uTime * 0.38 + vWorldPos.x * 0.11 + vWorldPos.z * 0.13);
+  float internalPulse = mix(smoothstep(0.62, 0.98, slowBreath * mineralCloud) * 0.45, 0.35 + 0.65 * mineralCloud, continuity);
 
-  // INTERMITTENT MOMENTS in normal rooms -> CONTINUOUS / CONTIGUOUS in B5 Nekonomicon!
-  // When lvl is low (~0.15 on F1), slow wave threshold makes glow appear only occasionally in soft fleeting patches.
-  // When lvl approaches 1.0 (B5 Nekonomicon), continuity rises to 1.0 so the walls breathe continuously.
-  float continuity = smoothstep(0.22, 0.85, lvl);
-  float momentWave = 0.5 + 0.5 * sin(uTime * 0.42 + vWorldPos.x * 0.14 + vWorldPos.z * 0.14);
-  float intermittent = smoothstep(0.68, 0.98, momentWave * drift);
-  float activeField = mix(intermittent * 0.42, 0.32 + 0.68 * drift, continuity);
+  // Himalayan salt-amethyst palette: deep royal plum core, warm rose-amber fire transmission, pale lavender quartz veins
+  vec3 colDeepPlum   = vec3(0.32, 0.09, 0.56);
+  vec3 colSaltRose   = vec3(0.68, 0.34, 0.48); // Warm backlit rose-amber salt-stone glow!
+  vec3 colQuartzVein = vec3(0.66, 0.44, 0.92);
 
-  // Very soft internal wisp (diffuse, NEVER hard-edged)
-  float softWisp = smoothstep(0.56, 0.92, drift2) * (0.25 + 0.75 * continuity);
+  // Combine physically grounded backlit salt-stone glow + internal Voreath breath
+  vec3 saltLight =
+      colDeepPlum   * (sssViolet * 0.34 + internalPulse * 0.26 * lvl + fresnel * 0.07) * veinMask
+    + colSaltRose   * (sssWarm * 0.30 * (0.45 + 0.55 * mineralCloud)) * veinMask
+    + colQuartzVein * (brightQuartz * (sssViolet * 0.20 + internalPulse * 0.24 * lvl));
 
-  // Rich deep amethyst & warm amber-gold tints (kept low-volume so real stone texture leads!)
-  vec3 colAmethyst = vec3(0.38, 0.12, 0.72);
-  vec3 colWarmGlow = vec3(0.76, 0.46, 0.88);
-  vec3 colHintGold = vec3(0.95, 0.72, 0.34);
-
-  vec3 magicCol =
-      colAmethyst * (activeField * 0.24 + fresnel * 0.06) * lvl
-    + colWarmGlow * (softWisp * 0.14) * lvl
-    + colHintGold * (smoothstep(0.76, 0.98, drift * drift2) * 0.16) * lvl;
-
-  totalEmissiveRadiance += magicCol;
+  totalEmissiveRadiance += saltLight;
 }
 `;
 
@@ -134,20 +175,21 @@ export function applyMagicWallShader(material, strengthScale = 1.0) {
     shader.uniforms.uNekoBoost = MAGIC_UNIFORMS.uNekoBoost;
     shader.uniforms.uPlayerPos = MAGIC_UNIFORMS.uPlayerPos;
     shader.uniforms.uFocalPos = MAGIC_UNIFORMS.uFocalPos;
+    shader.uniforms.uRoomLights = MAGIC_UNIFORMS.uRoomLights;
 
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\n${VERT_PARS}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERT_MAIN}`);
 
     const scaledEmissive = FRAG_EMISSIVE.replace(
-      'totalEmissiveRadiance += magicCol;',
-      `totalEmissiveRadiance += magicCol * ${strengthScale.toFixed(2)};`
+      'totalEmissiveRadiance += saltLight;',
+      `totalEmissiveRadiance += saltLight * ${strengthScale.toFixed(2)};`
     );
 
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${FRAG_PARS}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${scaledEmissive}`);
   };
-  material.customProgramCacheKey = () => `nyandor_soft_amethyst_v3_${strengthScale.toFixed(2)}`;
+  material.customProgramCacheKey = () => `nyandor_saltstone_amethyst_v4_${strengthScale.toFixed(2)}`;
   return material;
 }

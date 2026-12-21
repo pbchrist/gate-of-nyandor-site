@@ -1,14 +1,16 @@
 import * as THREE from '../vendor/three.module.js';
-import { ART_MANIFEST } from '../config/art-manifest.js';
+import { ART_MANIFEST } from '../config/art-manifest.js?v=13';
 
 const cache = new Map();
 const imgLoader = new THREE.TextureLoader();
+const TEX_BUST = '?v=13';
 
 export function loadImageTexture(url, repeat = false, isLinear = false) {
   if (!url) return null;
-  const key = `img_${url}_${repeat}_${isLinear}`;
+  const busted = url.includes('?') ? url : url + TEX_BUST;
+  const key = `img_${busted}_${repeat}_${isLinear}`;
   if (cache.has(key)) return cache.get(key);
-  const tex = imgLoader.load(url);
+  const tex = imgLoader.load(busted);
   tex.colorSpace = isLinear ? THREE.NoColorSpace : THREE.SRGBColorSpace;
   if (repeat) tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   cache.set(key, tex);
@@ -332,6 +334,10 @@ export function getReliefTexture(type) {
     battles: ART_MANIFEST.artwork.frieze_battles,
     portrait: ART_MANIFEST.artwork.archmage_portrait,
     portrait2: ART_MANIFEST.artwork.archmage_portrait_2,
+    portrait3: ART_MANIFEST.artwork.archmage_portrait_3,
+    portrait4: ART_MANIFEST.artwork.archmage_portrait_4,
+    portrait5: ART_MANIFEST.artwork.archmage_portrait_5,
+    portrait6: ART_MANIFEST.artwork.archmage_portrait_6,
     eye_banner: ART_MANIFEST.artwork.eye_banner,
   };
   if (artMap[type]) return loadImageTexture(artMap[type], false);

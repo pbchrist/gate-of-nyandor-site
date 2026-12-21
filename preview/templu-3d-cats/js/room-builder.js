@@ -1,9 +1,10 @@
 import * as THREE from '../vendor/three.module.js';
-import { FLOORS } from './floors-data.js';
-import { ART_MANIFEST } from '../config/art-manifest.js';
-import { applyMagicWallShader } from './magic-shader.js?v=12';
-import { spawnLivingCat, addArchiveLadder } from './cats-system.js?v=12';
-import { addFaelspirePanorama } from './panorama-system.js?v=12';
+import { FLOORS } from './floors-data.js?v=13';
+import { ART_MANIFEST } from '../config/art-manifest.js?v=13';
+import { applyMagicWallShader, setSaltStoneRoomLights } from './magic-shader.js?v=13';
+import { spawnLivingCat, addArchiveLadder } from './cats-system.js?v=13';
+import { addFaelspirePanorama } from './panorama-system.js?v=13';
+import { mountArchAsset } from './arch-kit.js?v=13';
 import {
   getAmethystTexture,
   getFloorTileTexture,
@@ -13,7 +14,7 @@ import {
   getFirstEraRuneTexture,
   getGlowParticleTexture,
   loadImageTexture,
-} from './textures.js';
+} from './textures.js?v=13';
 
 function cloneRepeat(tex, rx, ry) {
   if (!tex) return null;
@@ -126,8 +127,12 @@ function addWallWithOpeningX(group, W, H, thick, cx, zPos, mat, openOffset = nul
   if (H > openH + 0.1) {
     addWall(group, openW, H - openH, thick, cx + openOffset, openH + (H - openH) / 2, zPos, mat);
   }
-  // Gold doorway lintel & jamb trim
-  addWall(group, openW + 0.36, 0.24, thick + 0.12, cx + openOffset, openH + 0.12, zPos, matGold);
+  // Sculpted Blender gothic-cyclopean beveled stone doorway surround + glowing keystone!
+  mountArchAsset(group, 'doorwayGothic', {
+    pos: [cx + openOffset, 0, zPos],
+    rot: [0, 0, 0],
+    scale: [openW / 4.2, openH / 3.8, 1.0],
+  });
 }
 
 // Builds a wall along Z (depth D at xPos) with an optional archway opening
@@ -151,7 +156,11 @@ function addWallWithOpeningZ(group, D, H, thick, xPos, cz, mat, openOffset = nul
   if (H > openH + 0.1) {
     addWall(group, thick, H - openH, openW, xPos, openH + (H - openH) / 2, cz + openOffset, mat);
   }
-  addWall(group, thick + 0.12, 0.24, openW + 0.36, xPos, openH + 0.12, cz + openOffset, matGold);
+  mountArchAsset(group, 'doorwayGothic', {
+    pos: [xPos, 0, cz + openOffset],
+    rot: [0, Math.PI / 2, 0],
+    scale: [openW / 4.2, openH / 3.8, 1.0],
+  });
 }
 
 // Builds a complete rectangular room with ceiling, walkable floor, and optional arched doorways
@@ -167,7 +176,7 @@ function buildBoxRoom(group, walkBounds, {
 }) {
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(w, d),
-    matFloor(floorVariant, Math.max(2, Math.round(w / 4)), Math.max(2, Math.round(d / 4)))
+    matFloor(floorVariant, Math.max(1.5, w / 6.5), Math.max(1.5, d / 6.5))
   );
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(cx, 0, cz);
@@ -185,14 +194,15 @@ function buildBoxRoom(group, walkBounds, {
 
   const ceil = new THREE.Mesh(
     new THREE.PlaneGeometry(w, d),
-    matAmethyst(ceilVariant, Math.max(2, Math.round(w / 5)), Math.max(2, Math.round(d / 5)))
+    matAmethyst(ceilVariant, Math.max(1.5, w / 7.5), Math.max(1.5, d / 7.5))
   );
   ceil.rotation.x = Math.PI / 2;
   ceil.position.set(cx, h, cz);
   group.add(ceil);
 
-  const wMatX = matAmethyst(wallVariant, Math.max(2, Math.round(w / 5)), Math.max(1, Math.round(h / 4)), emissive, emissiveInt);
-  const wMatZ = matAmethyst(wallVariant, Math.max(2, Math.round(d / 5)), Math.max(1, Math.round(h / 4)), emissive, emissiveInt);
+  // Monumental BG3 cyclopean slab scale (~2.3m wide x ~1.8m tall monolithic amethyst blocks!)
+  const wMatX = matAmethyst(wallVariant, Math.max(1.2, w / 6.8), Math.max(1.0, h / 5.4), emissive, emissiveInt);
+  const wMatZ = matAmethyst(wallVariant, Math.max(1.2, d / 6.8), Math.max(1.0, h / 5.4), emissive, emissiveInt);
   const thick = 0.55;
 
   if (!skipWalls.north) {
@@ -232,51 +242,55 @@ function addArchBridge(group, walkBounds, cx, cz, w, d, floorVariant = 'amethyst
 }
 
 function addPillar(group, x, z, h, r = 0.52, variant = 'polished') {
-  const g = new THREE.Group();
-  const shaft = new THREE.Mesh(
-    new THREE.CylinderGeometry(r * 0.88, r, h, 8),
-    matAmethyst(variant, 1, 2, 0x200e3d, 0.26)
-  );
-  shaft.position.y = h / 2;
-  g.add(shaft);
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.25, r * 1.35, 0.36, 8), matGold);
-  base.position.y = 0.18;
-  g.add(base);
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.3, r * 0.95, 0.38, 8), matGold);
-  cap.position.y = h - 0.19;
-  g.add(cap);
-  g.position.set(x, 0, z);
-  group.add(g);
-  return g;
+  // Real Blender-sculpted 16-flute tapered amethyst column with double molded gold rings,
+  // stepped stone plinth, mid-shaft collar, and volute capital!
+  const useTall = h >= 7.0;
+  const baseH = useTall ? 8.2 : 6.2;
+  const baseR = useTall ? 0.52 : 0.36;
+  return mountArchAsset(group, useTall ? 'columnTall' : 'columnMed', {
+    pos: [x, 0, z],
+    scale: [r / baseR, h / baseH, r / baseR],
+  });
+}
+
+function addRoomMoldings(group, cx, cz, w, d, h, skip = {}) {
+  // Wraps walls with Blender sculpted stepped baseboards & cantilevered dentil crown cornices
+  const wallIn = 0.27;
+  if (!skip.north) {
+    mountArchAsset(group, 'trimBase', { pos: [cx, 0, cz - d / 2 + wallIn], rot: [0, 0, 0], scale: [w, 1, 1] });
+    mountArchAsset(group, 'trimCornice', { pos: [cx, h, cz - d / 2 + wallIn], rot: [0, 0, 0], scale: [w, 1, 1] });
+  }
+  if (!skip.south) {
+    mountArchAsset(group, 'trimBase', { pos: [cx, 0, cz + d / 2 - wallIn], rot: [0, Math.PI, 0], scale: [w, 1, 1] });
+    mountArchAsset(group, 'trimCornice', { pos: [cx, h, cz + d / 2 - wallIn], rot: [0, Math.PI, 0], scale: [w, 1, 1] });
+  }
+  if (!skip.west) {
+    mountArchAsset(group, 'trimBase', { pos: [cx - w / 2 + wallIn, 0, cz], rot: [0, Math.PI / 2, 0], scale: [d, 1, 1] });
+    mountArchAsset(group, 'trimCornice', { pos: [cx - w / 2 + wallIn, h, cz], rot: [0, Math.PI / 2, 0], scale: [d, 1, 1] });
+  }
+  if (!skip.east) {
+    mountArchAsset(group, 'trimBase', { pos: [cx + w / 2 - wallIn, 0, cz], rot: [0, -Math.PI / 2, 0], scale: [d, 1, 1] });
+    mountArchAsset(group, 'trimCornice', { pos: [cx + w / 2 - wallIn, h, cz], rot: [0, -Math.PI / 2, 0], scale: [d, 1, 1] });
+  }
 }
 
 function addInvertedClawBrazier(group, anims, x, y, z, scale = 1) {
   const g = new THREE.Group();
-  const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.4 * scale, 6), matGold);
-  chain.position.y = 0.7 * scale;
-  g.add(chain);
-  for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * Math.PI * 2;
-    const claw = new THREE.Mesh(new THREE.ConeGeometry(0.08 * scale, 0.85 * scale, 5), matGold);
-    claw.position.set(Math.cos(a) * 0.28 * scale, -0.18 * scale, Math.sin(a) * 0.28 * scale);
-    claw.rotation.z = Math.cos(a) * 0.42;
-    claw.rotation.x = -Math.sin(a) * 0.42;
-    claw.rotation.y = a;
-    claw.scale.y = -1;
-    g.add(claw);
-  }
+  // Real Blender-sculpted curved 4-claw inverted feline chandelier + link chain!
+  mountArchAsset(g, 'clawBrazier', { scale: scale });
+
   const orbMat = new THREE.MeshStandardMaterial({
-    color: 0xffd088,
+    color: 0xffd896,
     emissive: 0xff8a2b,
-    emissiveIntensity: 2.2,
-    roughness: 0.15,
+    emissiveIntensity: 2.6,
+    roughness: 0.12,
   });
-  const orb = new THREE.Mesh(new THREE.SphereGeometry(0.24 * scale, 16, 12), orbMat);
+  const orb = new THREE.Mesh(new THREE.SphereGeometry(0.22 * scale, 18, 14), orbMat);
   orb.position.y = -0.32 * scale;
   g.add(orb);
   const halo = new THREE.Mesh(
-    new THREE.SphereGeometry(0.44 * scale, 12, 10),
-    new THREE.MeshBasicMaterial({ color: 0xff9f45, transparent: true, opacity: 0.22 })
+    new THREE.SphereGeometry(0.46 * scale, 14, 12),
+    new THREE.MeshBasicMaterial({ color: 0xff9f45, transparent: true, opacity: 0.24, depthWrite: false, blending: THREE.AdditiveBlending })
   );
   halo.position.y = -0.32 * scale;
   g.add(halo);
@@ -286,44 +300,41 @@ function addInvertedClawBrazier(group, anims, x, y, z, scale = 1) {
 
   const phase = x * 0.37 + z * 0.23;
   anims.push((t) => {
-    const pulse = 0.85 + Math.sin(t * 1.4 + phase) * 0.18;
-    orb.position.y = (-0.32 + Math.sin(t * 1.8 + phase) * 0.04) * scale;
+    const pulse = 0.88 + Math.sin(t * 1.4 + phase) * 0.16;
+    orb.position.y = (-0.32 + Math.sin(t * 1.8 + phase) * 0.035) * scale;
     halo.position.y = orb.position.y;
-    orbMat.emissiveIntensity = 1.9 * pulse;
-    halo.scale.setScalar(0.95 + Math.sin(t * 1.4 + phase) * 0.12);
+    orbMat.emissiveIntensity = 2.2 * pulse;
+    halo.scale.setScalar(0.95 + Math.sin(t * 1.4 + phase) * 0.10);
   });
   return g;
 }
 
-function addWallSconce(group, anims, x, y, z, color = 0xffa64d, withLight = false) {
+function addWallSconce(group, anims, x, y, z, color = 0xffa64d, withLight = false, rotY = 0) {
   const g = new THREE.Group();
-  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.34, 0.22), matGold);
-  g.add(arm);
-  // Cradle cup holding a hovering glowing infusible orb (DP p.92)
-  const cup = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.03, 6, 12), matGold);
-  cup.rotation.x = Math.PI / 2;
-  cup.position.y = 0.16;
-  g.add(cup);
+  // Real Blender-sculpted Gothic bronze backplate, wrought arm & 4-prong claw orb cradle!
+  mountArchAsset(g, 'wallSconce', { scale: 1.0 });
+
   const orbMat = new THREE.MeshStandardMaterial({
     color: 0xfff0cc,
     emissive: color,
-    emissiveIntensity: 2.3,
-    roughness: 0.12,
+    emissiveIntensity: 2.5,
+    roughness: 0.10,
   });
-  const orb = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), orbMat);
-  orb.position.y = 0.32;
+  const orb = new THREE.Mesh(new THREE.SphereGeometry(0.105, 14, 12), orbMat);
+  orb.position.set(0, 0.27, -0.28);
   g.add(orb);
   if (withLight) {
-    const l = new THREE.PointLight(color, 3.2, 8.5, 1.6);
-    l.position.y = 0.35;
+    const l = new THREE.PointLight(color, 4.6, 11.5, 1.55);
+    l.position.set(0, 0.30, -0.32);
     g.add(l);
   }
   g.position.set(x, y, z);
+  g.rotation.y = rotY;
   group.add(g);
   const phase = x * 0.6 + z * 0.4 + y;
   anims.push((t) => {
-    orb.position.y = 0.32 + Math.sin(t * 2.2 + phase) * 0.035;
-    orbMat.emissiveIntensity = 1.9 + Math.sin(t * 2.5 + phase) * 0.35;
+    orb.position.y = 0.27 + Math.sin(t * 2.2 + phase) * 0.025;
+    orbMat.emissiveIntensity = 2.1 + Math.sin(t * 2.5 + phase) * 0.35;
   });
 }
 
@@ -535,19 +546,26 @@ function addGeodeSpiralStair(group, anims, x, z, rotY, dirOrOpts, targetFloorId,
 
 function addReliefPanel(group, x, y, z, rotY, w, h, reliefType, lore) {
   const g = new THREE.Group();
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.26, h + 0.26, 0.16), matGold);
-  g.add(frame);
+  // Real Blender-sculpted beveled antique-gold filigree frame (corner bosses, top crystal crest & nameplate!)
+  const isPortrait = reliefType.startsWith('portrait') || (h > w);
+  mountArchAsset(g, isPortrait ? 'portraitFrame' : 'friezeFrame', {
+    pos: [0, 0, 0],
+    rot: [0, Math.PI, 0],
+    scale: isPortrait ? [w / 1.35, h / 1.82, 1.0] : [w / 8.60, h / 3.80, 1.0],
+  });
+  const backing = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.06), matDarkStone);
+  g.add(backing);
   const art = new THREE.Mesh(
     new THREE.PlaneGeometry(w, h),
     new THREE.MeshStandardMaterial({
       map: getReliefTexture(reliefType),
-      roughness: 0.42,
-      metalness: 0.35,
-      emissive: 0x26143d,
-      emissiveIntensity: 0.35,
+      roughness: 0.44,
+      metalness: 0.22,
+      emissive: 0x1c0f30,
+      emissiveIntensity: 0.28,
     })
   );
-  art.position.z = 0.09;
+  art.position.z = 0.04;
   tagInteractive(art, { type: 'lore', ...lore });
   g.add(art);
   g.position.set(x, y, z);
@@ -801,8 +819,15 @@ export function buildFloorScene(floorId) {
     return floor;
   };
 
-  group.add(new THREE.AmbientLight(0x4b3578, floorId === 'B6' ? 0.68 : 0.98));
-  group.add(new THREE.HemisphereLight(0x8a64d6, 0x1a0e2e, 0.72));
+  // Moody BG3 Temple-of-Shar chiaroscuro baseline on F1 benchmark; richer ambient on deep vaults
+  const isSharMood = floorId === 'F1';
+  group.add(new THREE.AmbientLight(isSharMood ? 0x3b2569 : 0x4b3578, isSharMood ? 0.36 : (floorId === 'B6' ? 0.68 : 0.88)));
+  group.add(new THREE.HemisphereLight(isSharMood ? 0x623fa0 : 0x8a64d6, 0x10071c, isSharMood ? 0.44 : 0.68));
+  setSaltStoneRoomLights([
+    { x: 0, y: 4.5, z: 0, strength: 1.0 },
+    { x: -8, y: 4.2, z: -6, strength: 0.9 },
+    { x: 8, y: 4.2, z: 6, strength: 0.9 },
+  ]);
 
   // -----------------------------------------------------------------------
   // EXTERIOR THRESHOLD & CYCLOPEAN DOOR GUARDIANS
@@ -879,10 +904,10 @@ export function buildFloorScene(floorId) {
   //           4 ELEMENTAL PRACTICE ROOMS + EAST REFECTORY + PUBLIC READING ROOM
   // -----------------------------------------------------------------------
   else if (floorId === 'F1') {
-    spawn = { x: 0, y: 1.65, z: 14.5, yaw: 0 };
+    spawn = { x: 0, y: 1.20, z: 14.5, yaw: 0 };
     const W = 40, D = 34, H = 10.6;
 
-    // 1. MASSIVE MAIN TRAINING & MEDITATION CHAMBER (40m x 34m x 10.6m!)
+    // 1. MASSIVE MAIN TRAINING & MEDITATION CHAMBER (40m x 34m x 10.6m — BG3 Temple of Shar Benchmark!)
     buildBoxRoom(group, walkBounds, {
       cx: 0, cz: 0, w: W, d: D, h: H,
       wallVariant: 'polished',
@@ -891,25 +916,53 @@ export function buildFloorScene(floorId) {
         east: { offset: -4.0, w: 5.2, h: 4.6 },   // Opens into East Wing Refectory!
       },
     });
-    // Additional South-East archway to Public Reading Room (cut visually via alcove corridor at z = +8)
-    // Soaring colonnade rows down the massive hall
+    // Sculpted Blender baseboard plinths & cantilevered dentil crown cornices around the Great Hall
+    addRoomMoldings(group, 0, 0, W, D, H);
+
+    // Soaring 16-flute sculpted colonnade rows (with double gold rings, plinths & volute capitals!)
     [-13.5, 13.5].forEach(px => {
       [-11, -3.5, 4, 11].forEach(pz => addPillar(group, px, pz, H, 0.72, 'polished'));
     });
 
-    // 9 Hanging Inverted-Claw Braziers pulsing in unison (DP p.88)
-    [
+    // Monumental vaulted coffered ceiling rib beams spanning across the Great Hall between colonnades!
+    const beamStone = matAmethyst('ancient', 4, 1, 0x150826, 0.14);
+    [-11, -3.5, 4, 11].forEach((bz) => {
+      addWall(group, W - 0.6, 0.78, 0.95, 0, H - 0.39, bz, beamStone);
+      addWall(group, W - 0.6, 0.10, 1.06, 0, H - 0.80, bz, matGold);
+    });
+    [-13.5, 13.5].forEach((bx) => {
+      addWall(group, 0.92, 0.72, D - 0.6, bx, H - 0.36, 0, beamStone);
+      addWall(group, 1.02, 0.09, D - 0.6, bx, H - 0.74, 0, matGold);
+    });
+
+    // 9 Hanging Sculpted Inverted-Claw Braziers pulsing in unison (DP p.88) + Himalayan salt-stone wall illumination!
+    const f1Braziers = [
       [-9, -9], [0, -9], [9, -9],
       [-9, 0],  [0, 0],  [9, 0],
       [-9, 9],  [0, 9],  [9, 9],
-    ].forEach(([bx, bz]) => {
-      addInvertedClawBrazier(group, anims, bx, H - 1.5, bz, 1.35);
-      addLight(group, 0xffa447, 7.5, 24, bx, H - 2.6, bz);
+    ];
+    f1Braziers.forEach(([bx, bz]) => {
+      addInvertedClawBrazier(group, anims, bx, H - 1.5, bz, 1.42);
+      addLight(group, 0xff9f43, 14.5, 28, bx, H - 2.6, bz);
     });
+    // Drive real backlit Himalayan salt-stone subsurface glow from F1's braziers + portrait corridor!
+    setSaltStoneRoomLights([
+      { x: -13, y: 5.5, z: -9,  strength: 1.25 },
+      { x:  13, y: 5.5, z: -9,  strength: 1.25 },
+      { x: -13, y: 5.5, z:  9,  strength: 1.25 },
+      { x:  13, y: 5.5, z:  9,  strength: 1.25 },
+      { x:   0, y: 6.2, z:  0,  strength: 1.35 },
+      { x: -28, y: 3.4, z:  0,  strength: 1.15 },
+      { x: -42, y: 3.4, z:  0,  strength: 1.15 },
+      { x:  29, y: 3.8, z: -4,  strength: 1.15 },
+    ]);
 
-    // Central raised stone dais ringed in firelight (DP p.89)
-    const dais = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.7, 0.65, 10), matAmethyst('polished', 2, 1));
-    dais.position.set(0, 0.325, -1.5);
+    // Central cat-proportioned stepped amethyst dais ringed in firelight (DP p.89)
+    const daisBase = new THREE.Mesh(new THREE.CylinderGeometry(4.65, 5.05, 0.22, 12), matAmethyst('ancient', 2, 1));
+    daisBase.position.set(0, 0.11, -1.5);
+    group.add(daisBase);
+    const dais = new THREE.Mesh(new THREE.CylinderGeometry(4.05, 4.35, 0.24, 12), matAmethyst('polished', 2, 1));
+    dais.position.set(0, 0.34, -1.5);
     tagInteractive(dais, {
       type: 'lore',
       title: 'The Great Hall Dais',
@@ -917,18 +970,22 @@ export function buildFloorScene(floorId) {
       text: 'At the center of the vast ground-floor training hall, ringed in firelight beneath nine pulsing fire-orb braziers. Here Firetooth, Bushymane, and Spottedlegs welcome new Initiates to the Four Pillars: Vigilance, Restraint, Stewardship, and Silence.',
     });
     group.add(dais);
-    const daisRim = new THREE.Mesh(new THREE.TorusGeometry(4.35, 0.1, 8, 36), matGold);
+    const daisRim = new THREE.Mesh(new THREE.TorusGeometry(4.12, 0.085, 10, 40), matGold);
     daisRim.rotation.x = Math.PI / 2;
-    daisRim.position.set(0, 0.66, -1.5);
+    daisRim.position.set(0, 0.465, -1.5);
     group.add(daisRim);
+    const daisRimLow = new THREE.Mesh(new THREE.TorusGeometry(4.72, 0.07, 10, 40), matGold);
+    daisRimLow.rotation.x = Math.PI / 2;
+    daisRimLow.position.set(0, 0.225, -1.5);
+    group.add(daisRimLow);
 
     // Floating practice amethyst dodecahedrons (Sory'n's affinity test, DP pp.96-100)
     [[-6.8, 3.2], [6.8, 3.2]].forEach(([dx, dz], idx) => {
       const dodec = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(0.48, 0),
-        new THREE.MeshStandardMaterial({ color: 0xba7aff, emissive: 0x7b33d6, emissiveIntensity: 1.5, roughness: 0.15 })
+        new THREE.DodecahedronGeometry(0.42, 0),
+        new THREE.MeshStandardMaterial({ color: 0x5c24a8, emissive: 0x3a1072, emissiveIntensity: 0.85, roughness: 0.12, metalness: 0.38 })
       );
-      dodec.position.set(dx, 1.65, dz);
+      dodec.position.set(dx, 1.32, dz);
       tagInteractive(dodec, {
         type: 'lore',
         title: idx === 0 ? 'Infusible Amethyst Dodecahedron (Affinity Test)' : 'Gnotic Well Training Orb',
@@ -939,22 +996,22 @@ export function buildFloorScene(floorId) {
       anims.push((t) => {
         dodec.rotation.y = t * 0.7 + idx;
         dodec.rotation.x = t * 0.4;
-        dodec.position.y = 1.65 + Math.sin(t * 2.0 + idx) * 0.16;
+        dodec.position.y = 1.32 + Math.sin(t * 2.0 + idx) * 0.14;
       });
     });
 
-    // Three colossal gold-leaf friezes high on the Great Hall walls (DP p.88)
-    addReliefPanel(group, -W / 2 + 0.45, 6.8, -8.5, Math.PI / 2, 8.6, 3.8, 'illumination', {
+    // Three colossal gold-leaf friezes in sculpted 3D gilded filigree frames high on the Great Hall walls (DP p.88)
+    addReliefPanel(group, -W / 2 + 0.45, 6.6, -8.5, Math.PI / 2, 8.6, 3.8, 'illumination', {
       title: 'Frieze I · The Illumination of the First Magicians',
       cite: 'The Divergent Path, p. 88',
       text: 'Nine figures stand in a ring, paws upraised beneath Leoran the Creator—an enormous celestial cat parting the clouds, breath of light igniting First Era glyphs in the ground.',
     });
-    addReliefPanel(group, -W / 2 + 0.45, 6.8, 8.5, Math.PI / 2, 8.6, 3.8, 'binding', {
+    addReliefPanel(group, -W / 2 + 0.45, 6.6, 8.5, Math.PI / 2, 8.6, 3.8, 'binding', {
       title: 'Frieze II · The Binding of Crown and Guild',
       cite: 'The Divergent Path, p. 88',
       text: 'A king and an archmagus stand side by side on a raised dais, paws pressed to a crystal orb radiating Voreath over every caste of Nyandor.',
     });
-    addReliefPanel(group, W / 2 - 0.45, 6.8, -4.0, -Math.PI / 2, 8.6, 3.8, 'pact', {
+    addReliefPanel(group, W / 2 - 0.45, 6.6, -4.0, -Math.PI / 2, 8.6, 3.8, 'pact', {
       title: 'Frieze III · The Pact of the Nine',
       cite: 'The Divergent Path, pp. 88, 120',
       text: 'Nine mages beneath a rifted sky, tails braided in a closed loop around a jagged hovering Voreath glyph. Directly beneath its tapestry opens the passage to the East Wing Refectory.',
@@ -972,37 +1029,44 @@ export function buildFloorScene(floorId) {
         west:  { offset: 0,    w: 4.0, h: 3.8 },  // Opens to Hydromancy & Nyandimancy Annex!
       },
     });
-    // Additional doorway alcoves mid-corridor leading to Hydromancy (N) & Nyandimancy (S)
-    // (Walk bridges connect cleanly at x = -27.5 & x = -40.5!)
-    // Place 10 solemn placeholder portraits of ARCHMAGES PAST lining BOTH sides of the long hallway!
-    const archmagePlaceholders = [
-      'Archmage Placeholder I · Early Second Era',
-      'Archmage Placeholder II · Reconstruction Era',
-      'Archmage Placeholder III · Second War of Accession',
-      'Archmage Placeholder IV · Pact Keeper',
-      'Archmage Placeholder V · House of Tol Lineage',
-      'Archmage Placeholder VI · High Council Senior',
-      'Archmage Placeholder VII · Keeper of the Rolls',
-      'Archmage Placeholder VIII · Master of the Four',
-      'Archmage Placeholder IX · Predecessor to Orachys',
-      'Empty Frame · First Era (Struck from Record)',
-    ];
-    [-23.5, -27.5, -31.5, -35.5, -44.5].forEach((px, i) => {
-      addReliefPanel(group, px, 2.75, -2.68, 0, 2.0, 2.55, i % 2 === 0 ? 'portrait' : 'portrait2', {
-        title: archmagePlaceholders[i * 2],
-        cite: 'The Divergent Path, p. 172 · Placeholder Portrait',
-        text: 'Long side hall lined with doors and portraits of former Archmages in Nyandorian purple and gold-trimmed robes, faces set in withering solemnity. Swap in bespoke portraits via config/art-manifest.js.',
-      });
-      addReliefPanel(group, px, 2.75, 2.68, Math.PI, 2.0, 2.55, i % 2 === 0 ? 'portrait2' : 'portrait', {
-        title: archmagePlaceholders[i * 2 + 1],
-        cite: 'The Divergent Path, p. 172 · Placeholder Portrait',
-        text: 'Solemn former Archmage portrait along the West Portrait Corridor—awaiting bespoke character art and historical names.',
-      });
-      addWallSconce(group, anims, px, 4.1, -2.62, 0xffb35c, i % 2 === 0);
-      addWallSconce(group, anims, px, 4.1, 2.62, 0xffb35c, false);
+    addRoomMoldings(group, -34, 0, 28, 6.0, 5.4, { east: true });
+    // Sculpted ceiling ribs along the 28m Portrait Gallery
+    [-24, -29, -34, -39, -44].forEach((rx) => {
+      addWall(group, 0.42, 0.36, 5.8, rx, 5.22, 0, beamStone);
+      addWall(group, 0.48, 0.06, 5.8, rx, 5.02, 0, matGold);
     });
-    addLight(group, 0xffb866, 7, 18, -26, 4.4, 0);
-    addLight(group, 0xffb866, 7, 18, -40, 4.4, 0);
+    // 10 solemn Archmage portraits using ALL 6 baroque oil paintings inside sculpted 3D gilded filigree frames!
+    const archmagePlaceholders = [
+      'Archmage Vaelor Greytail · Early Second Era',
+      'Archmage Syrina Nightpaw · Reconstruction Era',
+      'Archmage K’vorn Silvermane · Second War of Accession',
+      'Archmage M’irra Shadowcowl · Keeper of the Pact',
+      'Archmage T’elani Patchfur · House of Tol Lineage',
+      'Archmage L’saan Pale-Eye · First Era Elder',
+      'Archmage R’kael Ambercrest · Keeper of the Rolls',
+      'Archmage N’yara Velvetcloak · Master of the Four',
+      'Archmage D’oren Ashwhisker · Predecessor to Orachys',
+      'Archmage Denidrata Sol · Struck from Record (First Era)',
+    ];
+    const portraitTypes = ['portrait', 'portrait2', 'portrait3', 'portrait4', 'portrait5', 'portrait6'];
+    [-23.5, -27.5, -31.5, -35.5, -44.5].forEach((px, i) => {
+      const pN = portraitTypes[(i * 2) % portraitTypes.length];
+      const pS = portraitTypes[(i * 2 + 1) % portraitTypes.length];
+      addReliefPanel(group, px, 2.35, -2.68, 0, 1.72, 2.28, pN, {
+        title: archmagePlaceholders[i * 2],
+        cite: 'The Divergent Path, p. 172 · Archmage Gallery',
+        text: 'Long side hall lined with doors and portraits of former Archmages in Nyandorian purple and gold-trimmed robes, faces set in withering solemnity.',
+      });
+      addReliefPanel(group, px, 2.35, 2.68, Math.PI, 1.72, 2.28, pS, {
+        title: archmagePlaceholders[i * 2 + 1],
+        cite: 'The Divergent Path, p. 172 · Archmage Gallery',
+        text: 'Solemn former Archmage portrait along the West Portrait Corridor, framed in gilded filigree beneath glowing orb sconces.',
+      });
+      addWallSconce(group, anims, px, 3.88, -2.68, 0xffb054, i % 2 === 0, Math.PI);
+      addWallSconce(group, anims, px, 3.88, 2.68, 0xffb054, false, 0);
+    });
+    addLight(group, 0xffb05c, 9.5, 20, -26, 4.3, 0);
+    addLight(group, 0xffb05c, 9.5, 20, -40, 4.3, 0);
 
     // 3. ELEMENTAL PRACTICE ROOM A (NORTH-WEST OFF PORTRAIT HALL): PYROMANCY CHAMBER (DP p.119)
     addArchBridge(group, walkBounds, -40.5, -3.0, 3.0, 2.0);
@@ -1014,10 +1078,10 @@ export function buildFloorScene(floorId) {
       openings: { south: { offset: 0, w: 3.4, h: 3.6 } },
     });
     const pyroCore = new THREE.Mesh(
-      new THREE.SphereGeometry(0.45, 16, 12),
+      new THREE.SphereGeometry(0.42, 16, 12),
       new THREE.MeshStandardMaterial({ color: 0xfff0c2, emissive: 0xff5a1f, emissiveIntensity: 2.8 })
     );
-    pyroCore.position.set(-40.5, 1.75, -9.2);
+    pyroCore.position.set(-40.5, 1.55, -9.2);
     tagInteractive(pyroCore, {
       type: 'lore',
       title: 'Pyromancy Practice Chamber (Blackened Amethyst)',
@@ -1025,33 +1089,34 @@ export function buildFloorScene(floorId) {
       text: 'A corner chamber whose amethyst walls are blackened from centuries of Pyromancy. “We do not seek a wildfire. We seek the compressed heart of a star, a pinpoint of impossible heat that can turn steel to slag.”',
     });
     group.add(pyroCore);
-    addLight(group, 0xff6b26, 10, 16, -40.5, 2.6, -9.2);
+    addLight(group, 0xff6b26, 12, 17, -40.5, 2.6, -9.2);
     anims.push((t) => { pyroCore.scale.setScalar(0.9 + Math.sin(t * 4.5) * 0.13); });
 
     // 4. ELEMENTAL PRACTICE ROOM B (WEST END OF PORTRAIT HALL): HYDROMANCY BAY (DP p.172)
-    // Open west end of portrait hall at x = -48 into Hydromancy & Nyandimancy Practice Annex!
     addArchBridge(group, walkBounds, -48.0, 0, 2.2, 4.2);
     buildBoxRoom(group, walkBounds, {
       cx: -54.5, cz: -4.5, w: 13, d: 15, h: 5.6,
       wallVariant: 'polished',
       openings: { east: { offset: 4.5, w: 4.2, h: 3.8 }, south: { offset: 0, w: 4.0, h: 3.8 } },
     });
-    const basin = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.25, 0.72, 18), matGold);
-    basin.position.set(-55.0, 0.36, -6.5);
-    tagInteractive(basin, {
-      type: 'lore',
-      title: 'Hydromancy Practice Bay · Brass Basin',
-      cite: 'The Divergent Path, p. 172',
-      text: 'Through an open door off the Archmage Portrait Hall, Chartru’el Duskyfur stands heel-hock deep in water before a brass basin, drawing a coiling stream of water arcing toward the ceiling.',
+    addRoomMoldings(group, -54.5, -4.5, 13, 15, 5.6);
+    mountArchAsset(group, 'hydroBasin', {
+      pos: [-55.0, 0, -6.5],
+      scale: 1.0,
+      interactive: {
+        type: 'lore',
+        title: 'Hydromancy Practice Bay · Ornate Brass Basin',
+        cite: 'The Divergent Path, p. 172',
+        text: 'Through an open door off the Archmage Portrait Hall, Chartru’el Duskyfur stands heel-hock deep in water before a brass basin, drawing a coiling stream of water arcing toward the ceiling.',
+      },
     });
-    group.add(basin);
     const waterArc = new THREE.Mesh(
-      new THREE.TorusGeometry(1.25, 0.14, 10, 28, Math.PI * 1.45),
-      new THREE.MeshStandardMaterial({ color: 0x6ecbff, emissive: 0x298cff, emissiveIntensity: 1.6, transparent: true, opacity: 0.85, roughness: 0.08 })
+      new THREE.TorusGeometry(1.15, 0.13, 12, 32, Math.PI * 1.45),
+      new THREE.MeshStandardMaterial({ color: 0x6ecbff, emissive: 0x298cff, emissiveIntensity: 1.8, transparent: true, opacity: 0.85, roughness: 0.08 })
     );
-    waterArc.position.set(-55.0, 2.25, -6.5);
+    waterArc.position.set(-55.0, 2.05, -6.5);
     group.add(waterArc);
-    addLight(group, 0x52b6ff, 9, 16, -55.0, 3.0, -6.5);
+    addLight(group, 0x52b6ff, 11, 17, -55.0, 2.8, -6.5);
     anims.push((t) => { waterArc.rotation.y = t * 1.6; waterArc.rotation.z = Math.sin(t * 1.2) * 0.35; });
 
     // 5. ELEMENTAL PRACTICE ROOM C (SOUTH OF HYDROMANCY BAY): NYANDIMANCY FORGE BAY (DP p.172)
@@ -1061,19 +1126,18 @@ export function buildFloorScene(floorId) {
       wallVariant: 'ancient',
       openings: { north: { offset: 0, w: 4.0, h: 3.8 } },
     });
-    const anvil = new THREE.Mesh(
-      new THREE.BoxGeometry(1.7, 1.05, 1.15),
-      new THREE.MeshStandardMaterial({ color: 0x181924, metalness: 0.88, roughness: 0.25, emissive: 0x3b2a10, emissiveIntensity: 0.45 })
-    );
-    anvil.position.set(-54.5, 0.52, 9.5);
-    tagInteractive(anvil, {
-      type: 'lore',
-      title: 'Nyandimancy Training Bay · Blacksteel Block & Cracked Hammer',
-      cite: 'The Divergent Path, p. 172',
-      text: 'Across from the Hydromancy basin in a separate training bay, Leba Whitebelly hovers over a block of blacksteel and a cracked hammer, guiding a glimmer of Nyandimantic energy into its haft.',
+    addRoomMoldings(group, -54.5, 9.0, 13, 12, 5.6);
+    mountArchAsset(group, 'nyandiAnvil', {
+      pos: [-54.5, 0, 9.5],
+      scale: 1.0,
+      interactive: {
+        type: 'lore',
+        title: 'Nyandimancy Training Bay · Blacksteel Anvil & Cracked Hammer',
+        cite: 'The Divergent Path, p. 172',
+        text: 'Across from the Hydromancy basin in a separate training bay, Leba Whitebelly hovers over a block of blacksteel and a cracked hammer, guiding a glimmer of Nyandimantic energy into its haft.',
+      },
     });
-    group.add(anvil);
-    addLight(group, 0xe5b85c, 8.5, 16, -54.5, 3.0, 9.5);
+    addLight(group, 0xe5b85c, 10.5, 17, -54.5, 2.8, 9.5);
 
     // 6. ELEMENTAL PRACTICE ROOM D (SOUTH-WEST OFF PORTRAIT HALL): AEROMANCY CHAMBER
     addArchBridge(group, walkBounds, -40.5, 3.0, 3.0, 2.0);
@@ -1083,10 +1147,10 @@ export function buildFloorScene(floorId) {
       openings: { north: { offset: 0, w: 3.4, h: 3.6 } },
     });
     const windRing = new THREE.Mesh(
-      new THREE.TorusGeometry(1.6, 0.08, 8, 32),
-      new THREE.MeshBasicMaterial({ color: 0xbfe3ff, transparent: true, opacity: 0.62 })
+      new THREE.TorusGeometry(1.5, 0.075, 8, 32),
+      new THREE.MeshBasicMaterial({ color: 0xbfe3ff, transparent: true, opacity: 0.65 })
     );
-    windRing.position.set(-40.5, 2.1, 8.8);
+    windRing.position.set(-40.5, 1.95, 8.8);
     tagInteractive(windRing, {
       type: 'lore',
       title: 'Aeromancy Practice Chamber',
@@ -1094,57 +1158,63 @@ export function buildFloorScene(floorId) {
       text: 'High-draft stone chamber for shaping stray air currents without snuffing neighboring flames. “Wind is an escape artist, Magician Whitepeet. Again.”',
     });
     group.add(windRing);
-    addLight(group, 0xb8dcff, 8, 15, -40.5, 3.4, 8.8);
+    addLight(group, 0xb8dcff, 9.5, 16, -40.5, 3.2, 8.8);
     anims.push((t) => { windRing.rotation.x = Math.PI / 2 + Math.sin(t * 1.6) * 0.4; windRing.rotation.z = t * 1.4; });
 
-    // 7. EAST WING REFECTORY (DP p.120: windowless chamber in east wing)
+    // 7. EAST WING REFECTORY (DP p.120: windowless chamber w/ cat-scaled carved oak tables & velvet benches!)
     addArchBridge(group, walkBounds, 20.0, -4.0, 2.4, 4.6);
     buildBoxRoom(group, walkBounds, {
       cx: 30.0, cz: -4.0, w: 20, d: 15, h: 5.8,
       wallVariant: 'ancient',
       skipWalls: { west: true },
-      openings: { south: { offset: -4.0, w: 4.0, h: 3.8 } }, // Connects south to Public Reading Room!
+      openings: { south: { offset: -4.0, w: 4.0, h: 3.8 } },
     });
-    [-7.4, -0.6].forEach(tz => {
-      const tbl = new THREE.Mesh(new THREE.BoxGeometry(11.0, 0.82, 1.4), matWood);
-      tbl.position.set(28.0, 0.41, tz);
-      tagInteractive(tbl, {
-        type: 'lore',
-        title: 'East Wing Refectory Tables',
-        cite: 'The Divergent Path, p. 120',
-        text: 'Windowless east-wing dining hall lit by Voreathic baubles in iron sconces. Long wooden benches polished smooth by generations of purple robes, serving pressed fish, wilted greens, and Templu root pucks.',
+    addRoomMoldings(group, 30.0, -4.0, 20, 15, 5.8, { west: true });
+    const refLore = {
+      type: 'lore',
+      title: 'East Wing Refectory Tables',
+      cite: 'The Divergent Path, p. 120',
+      text: 'Windowless east-wing dining hall lit by Voreathic baubles in bronze sconces. Cat-proportioned carved oak tables & velvet benches polished smooth by generations of purple robes.',
+    };
+    [-7.4, -0.6].forEach((tz) => {
+      [24.8, 28.2, 31.6].forEach((tx) => {
+        mountArchAsset(group, 'catTable', { pos: [tx, 0, tz], interactive: refLore });
+        mountArchAsset(group, 'catBench', { pos: [tx, 0, tz - 0.92] });
+        mountArchAsset(group, 'catBench', { pos: [tx, 0, tz + 0.92] });
       });
-      group.add(tbl);
     });
-    const refDais = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.48, 12.5), matAmethyst('polished', 1, 3));
-    refDais.position.set(37.6, 0.24, -4.0);
+    const refDais = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.36, 12.5), matAmethyst('polished', 1, 3));
+    refDais.position.set(37.6, 0.18, -4.0);
     group.add(refDais);
-    addReliefPanel(group, 39.65, 3.25, -4.0, -Math.PI / 2, 9.2, 3.6, 'ascension', {
+    addReliefPanel(group, 39.65, 3.15, -4.0, -Math.PI / 2, 9.2, 3.6, 'ascension', {
       title: 'The Ascension Fresco',
       cite: 'The Divergent Path, p. 120',
       text: 'Above the senior instructors’ platform in the Refectory: Leoran’s paw stretched skyward, fur like fire, Voreath swirling in fractal ribbons shedding First Era script.',
     });
-    addLight(group, 0xffb05c, 9, 22, 30.0, 4.6, -4.0);
-    [[24, -11.0], [34, -11.0], [24, 3.0], [34, 3.0]].forEach(([sx, sz]) => addWallSconce(group, anims, sx, 3.2, sz, 0xffaa44));
+    addLight(group, 0xffaa52, 12, 24, 30.0, 4.6, -4.0);
+    [[24, -11.2, Math.PI], [34, -11.2, Math.PI], [24, 3.2, 0], [34, 3.2, 0]].forEach(([sx, sz, r]) => addWallSconce(group, anims, sx, 3.2, sz, 0xffaa44, true, r));
 
-    // 8. PUBLIC READING ROOM (SOUTH-EAST WING, connected to Refectory)
+    // 8. PUBLIC READING ROOM (SOUTH-EAST WING, cat-scaled oak study tables & benches)
     addArchBridge(group, walkBounds, 26.0, 3.5, 3.6, 2.0);
     buildBoxRoom(group, walkBounds, {
       cx: 28.0, cz: 10.0, w: 15, d: 13, h: 5.4,
       wallVariant: 'polished',
       openings: { north: { offset: -2.0, w: 4.0, h: 3.8 } },
     });
-    const readTbl = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.9, 2.2), matWood);
-    readTbl.position.set(28.0, 0.45, 10.0);
-    tagInteractive(readTbl, {
+    addRoomMoldings(group, 28.0, 10.0, 15, 13, 5.4);
+    const readLore = {
       type: 'lore',
       title: 'Floor One · The Public Reading Room',
       cite: 'templu-archives/OPEN.md (B3)',
       text: 'Where the Magical Guild of Voreath lays out its sanitized public record—Unified Vulgate decrees, masonry ledgers, and heavily redacted folios—while hiding the deeper Archives beneath the stone door.',
+    };
+    [26.2, 29.6].forEach((tx) => {
+      mountArchAsset(group, 'catTable', { pos: [tx, 0, 10.0], interactive: readLore });
+      mountArchAsset(group, 'catBench', { pos: [tx, 0, 9.08] });
+      mountArchAsset(group, 'catBench', { pos: [tx, 0, 10.92] });
     });
-    group.add(readTbl);
     addScrollStackUnit(group, 34.4, 10.0, -Math.PI / 2, 9.5, 4.4, 1.1, 'scrolls');
-    addLight(group, 0xffc675, 7.5, 16, 28.0, 4.2, 10.0);
+    addLight(group, 0xffc675, 10.5, 18, 28.0, 4.2, 10.0);
 
     // STAIRS ON F1:
     //  - ABOVE-GROUND: Square-Oriented Staircase with Landings (NW corner of Great Hall -> F2!)

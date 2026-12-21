@@ -40,6 +40,10 @@ export const ART_MANIFEST = {
     frieze_battles: './assets/art-frieze-binding.webp',
     archmage_portrait: './assets/art-archmage-portrait-1.webp',
     archmage_portrait_2: './assets/art-archmage-portrait-2.webp',
+    archmage_portrait_3: './assets/art-archmage-portrait-3.webp',
+    archmage_portrait_4: './assets/art-archmage-portrait-4.webp',
+    archmage_portrait_5: './assets/art-archmage-portrait-5.webp',
+    archmage_portrait_6: './assets/art-archmage-portrait-6.webp',
     eye_banner: null,
     faelspire_map: './assets/faelspire-map.webp',
     sol_sketch: './assets/sol-sketch.webp',
@@ -67,9 +71,10 @@ export const ART_MANIFEST = {
   },
 
   navigation: {
-    eyeHeight: 1.65,
+    eyeHeight: 1.20,
+    crouchEyeHeight: 0.68,
     fov: 64,
-    walkSpeed: 5.6,
+    walkSpeed: 5.4,
     wheelStep: 1.25,
     lookSensitivity: 0.0042,
   },

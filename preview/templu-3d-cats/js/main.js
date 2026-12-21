@@ -1,7 +1,8 @@
 import * as THREE from '../vendor/three.module.js';
-import { FLOORS, FLOOR_BY_ID } from './floors-data.js?v=12';
-import { buildFloorScene, buildDiamondOverview } from './room-builder.js?v=12';
-import { MAGIC_UNIFORMS, FLOOR_MAGIC_LEVEL } from './magic-shader.js?v=12';
+import { FLOORS, FLOOR_BY_ID } from './floors-data.js?v=13';
+import { buildFloorScene, buildDiamondOverview } from './room-builder.js?v=13';
+import { MAGIC_UNIFORMS, FLOOR_MAGIC_LEVEL } from './magic-shader.js?v=13';
+import { ART_MANIFEST } from '../config/art-manifest.js?v=13';
 
 // =========================================================================
 // RENDERER & SCENE SETUP
@@ -40,8 +41,10 @@ const state = {
   floorId: 'F1',
   built: null,
   diamondBuilt: null,
-  pos: new THREE.Vector3(0, 1.65, 12),
+  pos: new THREE.Vector3(0, 1.20, 12),
   targetPos: null,
+  crouched: false,
+  eyeY: 1.20,
   yaw: 0,
   pitch: 0,
   targetYaw: 0,
@@ -202,7 +205,10 @@ function mountFloor(floorId) {
   scene.add(state.built.group);
 
   const sp = state.built.spawn;
-  state.pos.set(sp.x, sp.y, sp.z);
+  const baseEye = ART_MANIFEST.navigation?.eyeHeight || 1.20;
+  state.crouched = false;
+  state.eyeY = baseEye;
+  state.pos.set(sp.x, baseEye, sp.z);
   state.targetPos = null;
   state.yaw = sp.yaw || 0;
   state.targetYaw = state.yaw;
@@ -467,6 +473,7 @@ window.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (k === 'escape') { hideLore(); return; }
   if (k === 'm') { setMode(state.mode === 'diamond' ? 'pov' : 'diamond'); return; }
+  if (k === 'c' && state.mode === 'pov') { state.crouched = !state.crouched; return; }
   if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
     state.keys.add(k);
     state.targetPos = null;
@@ -606,9 +613,14 @@ function tick(now) {
     }
 
     if (moving) state.bobPhase += dt * 9.5;
-    const bob = moving ? Math.sin(state.bobPhase) * 0.045 : Math.sin(t * 1.4) * 0.008;
+    const bob = moving ? Math.sin(state.bobPhase) * 0.04 : Math.sin(t * 1.4) * 0.008;
+    const targetEye = state.crouched
+      ? (ART_MANIFEST.navigation?.crouchEyeHeight || 0.68)
+      : (ART_MANIFEST.navigation?.eyeHeight || 1.20);
+    state.eyeY += (targetEye - state.eyeY) * Math.min(1, dt * 8.0);
+    const floorBaseY = Math.max(0, state.pos.y - (ART_MANIFEST.navigation?.eyeHeight || 1.20));
 
-    camera.position.set(state.pos.x, state.pos.y + bob, state.pos.z);
+    camera.position.set(state.pos.x, floorBaseY + state.eyeY + bob, state.pos.z);
     camera.rotation.order = 'YXZ';
     camera.rotation.y = state.yaw;
     camera.rotation.x = state.pitch;

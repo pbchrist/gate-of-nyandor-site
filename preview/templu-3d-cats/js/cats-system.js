@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import * as SkeletonUtils from '../vendor/SkeletonUtils.js';
-import { ART_MANIFEST } from '../config/art-manifest.js?v=12';
+import { ART_MANIFEST } from '../config/art-manifest.js?v=13';
 
 // =========================================================================
 // REAL SCULPTED & RIGGED FELINE MAGE SYSTEM (GLB + ANIMATION MIXER)
@@ -55,7 +55,7 @@ function loadCatModels() {
   const quadUrl = ART_MANIFEST.models?.cat_quadruped;
   const tunicBipedUrl = './assets/models/characters/cat-mage-tunic-bipedal.glb';
   const tunicQuadUrl = './assets/models/characters/cat-mage-tunic-quadruped.glb';
-  const bust = '?v=12';
+  const bust = '?v=13';
 
   const loadOne = (url) => new Promise((resolve) => {
     if (!url) return resolve(null);
