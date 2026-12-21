@@ -850,8 +850,19 @@ html.cat-text .vp-copy,html.cat-text .vp-books{animation:catIn 1.6s ease both}
 .reality-layer .lane .hook{text-align:center;margin:0 auto 16px}
 .reality-layer .book .btns,.reality-layer .lane .btns{justify-content:center;margin-top:16px}
 .reality-layer .lane .btn{margin-top:8px}
+/* Both books now carry Paperback + Kindle: the two rows share the same edges and height, so the Rift slices one set of buttons. */
+#split-stage .book{flex:1 0 auto}
+#split-stage .book .btns{margin-top:auto;padding-top:16px}
+#split-stage .btns .btn{min-width:238px}
+#split-stage .btns .btn.ghost{min-width:188px}
+.after-btns-rift .btn{min-width:277px}
+.after-btns-rift .btn.ghost{min-width:236px}
+.buygrid .buybox{display:flex;flex-direction:column}
+.buygrid .buybox .btns{margin-top:auto}
 .reality-layer.layer-dp .book .btn{background:#d98a5f;border-color:#e89b72;color:#0e0708}
 .reality-layer.layer-dp .book .btn:hover{background:#eeaa84}
+.reality-layer.layer-dp .book .btn.ghost{background:transparent;color:#f6b394}
+.reality-layer.layer-dp .book .btn.ghost:hover{background:rgba(232,155,114,.12)}
 
 /* #next stage starts cleanly below the twin water-warped DNA helix beams */
 .lanes .reality-stage{margin-top:clamp(280px,26vw,360px)}
@@ -943,6 +954,8 @@ html.cat-text .vp-copy,html.cat-text .vp-books{animation:catIn 1.6s ease both}
 .after-btns-rift > .btns{justify-content:center;align-items:center;padding:6px 4px;min-height:66px}
 .after-btns-rift > .rs-b .btn{background:#d98a5f;border-color:#e89b72;color:#0e0708}
 .after-btns-rift > .rs-b .btn:hover{background:#eeaa84}
+.after-btns-rift > .rs-b .btn.ghost{background:transparent;color:#f6b394}
+.after-btns-rift > .rs-b .btn.ghost:hover{background:rgba(232,155,114,.12)}
 
 /* Judicious First Era script split on subheads (exact vertical centerline parity!) */
 .fe-label-rift{display:grid;grid-template-columns:1fr;margin:0 auto 8px;text-align:center}
@@ -1214,6 +1227,7 @@ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){wi
           <p>Status, purpose, a place inside the Magical Guild. But the Voyd has already fractured reality, and another timestream is bleeding into hers. Impossible memories. Choices from another life. Success didn't save her. It only put her on a different side of the fracture.</p>
           <div class="btns">
             <a class="btn" href="https://www.amazon.com/dp/B0GDM8QB5H" target="_blank" rel="noopener" data-cta="split-book2-paperback">Paperback · $15.99</a>
+            <a class="btn ghost" href="https://www.amazon.com/dp/B0HX1GFKSL" target="_blank" rel="noopener" data-cta="split-book2-kindle">Kindle · $9.99</a>
           </div>
           <p class="fine">Hits different after The Furbidden Voyd.</p>
         </article>
@@ -1590,6 +1604,7 @@ if('IntersectionObserver' in window&&!reduce){new IntersectionObserver(function(
         </div>
         <div class="btns rs-b">
           <a class="btn" href="https://www.amazon.com/dp/B0GDM8QB5H" target="_blank" rel="noopener" data-cta="sample-book2-paperback">Book Two · Paperback</a>
+          <a class="btn ghost" href="https://www.amazon.com/dp/B0HX1GFKSL" target="_blank" rel="noopener" data-cta="sample-book2-kindle">Book Two · Kindle</a>
         </div>
       </div>
     </div>
@@ -1749,6 +1764,7 @@ if('IntersectionObserver' in window&&!reduce){new IntersectionObserver(function(
         <p class="spec">393 pages · the reality where she succeeds</p>
         <div class="btns">
           <a class="btn" href="https://www.amazon.com/dp/B0GDM8QB5H" target="_blank" rel="noopener" data-cta="buy-book2-paperback">Paperback · $15.99</a>
+          <a class="btn ghost" href="https://www.amazon.com/dp/B0HX1GFKSL" target="_blank" rel="noopener" data-cta="buy-book2-kindle">Kindle · $9.99</a>
         </div>
       </div>
     </div>
@@ -1778,7 +1794,7 @@ if('IntersectionObserver' in window&&!reduce){new IntersectionObserver(function(
     <details open><summary>Do I need to like cats?</summary><p>No. It’s epic fantasy first: a royal city, a secret police, a Guild that hoards magic. The cast just happens to be cats.</p></details>
     <details><summary>Who is it for?</summary><p>Teens and up. It doesn’t shy away from serious themes: failure, family, power and loss. Adults read it too.</p></details>
     <details><summary>Which book first?</summary><p>Either one. Both books open on the same failed Assessment and then follow different realities, so each reads on its own. But you get different things out of them depending on which one you read first.</p></details>
-    <details><summary>Paperback or Kindle?</summary><p>Book One is in paperback and on Kindle. Book Two is in paperback.</p></details>
+    <details><summary>Paperback or Kindle?</summary><p>Both books are in paperback and on Kindle.</p></details>
   </div>
 </section>
 
@@ -2133,7 +2149,7 @@ if('IntersectionObserver' in window&&!reduce){new IntersectionObserver(function(
     var dice=[].slice.call(document.querySelectorAll('#table .die')),res=document.getElementById('result'),
         v=document.getElementById('verdict'),sub=document.getElementById('rsub'),btns=document.getElementById('rbtns');
     var BUY={1:'<a class="btn" href="https://www.amazon.com/dp/B0G5Z7HNQK" target="_blank" rel="noopener" data-cta="dice-book1-paperback">The Furbidden Voyd · Paperback</a><a class="btn ghost" href="https://www.amazon.com/dp/B0G8DDNS3Q" target="_blank" rel="noopener" data-cta="dice-book1-kindle">Kindle</a>',
-             2:'<a class="btn" href="https://www.amazon.com/dp/B0GDM8QB5H" target="_blank" rel="noopener" data-cta="dice-book2-paperback">The Divergent Path · Paperback</a>'};
+             2:'<a class="btn" href="https://www.amazon.com/dp/B0GDM8QB5H" target="_blank" rel="noopener" data-cta="dice-book2-paperback">The Divergent Path · Paperback</a><a class="btn ghost" href="https://www.amazon.com/dp/B0HX1GFKSL" target="_blank" rel="noopener" data-cta="dice-book2-kindle">Kindle</a>'};
     window.__deal=function(){var k=0;dice.forEach(function(d,i){var one=Math.random()<.5;if(one)k++;
         d.classList.toggle('b2',!one);d.querySelector('.face.f1').innerHTML=one?B1[i]:B2[i];d.querySelector('small').textContent=one?B1L[i]:B2L[i];});return k;};
     window.__result=function(k){
@@ -3671,16 +3687,19 @@ if(window.matchMedia&&matchMedia('(min-width:761px)').matches){
   // Smart click helper for buttons INSIDE split tiles: sweeping slices across buttons freely,
   // while resting on a visible button nudges the Rift just past its opposite edge so clicks always hit cleanly!
   var tileBtns = [].slice.call(document.querySelectorAll('[data-rift-split] .btn'));
+  var biasOff = 0;
   tileBtns.forEach(function(btn) {
     btn.addEventListener('pointerenter', function(e) {
       if (e.pointerType === 'touch') return;
-      var r = btn.getBoundingClientRect();
-      if (!r.width) return;
+      if (!btn.getBoundingClientRect().width) return;
+      clearTimeout(biasOff);
       var inA = !!btn.closest('.rs-a');
-      var safeX = inA ? (r.right + 22) : (r.left - 22);
+      // Clear the whole row (Paperback + Kindle), not just this button, so moving to its neighbour stays in the same book.
+      var row = btn.closest('.btns'), xs = (row ? [].slice.call(row.querySelectorAll('.btn')) : [btn]).map(function(b) { return b.getBoundingClientRect(); });
+      var safeX = inA ? Math.max.apply(null, xs.map(function(q) { return q.right; })) + 22 : Math.min.apply(null, xs.map(function(q) { return q.left; })) - 22;
       hoverBias = Math.max(3, Math.min(97, (safeX / Math.max(1, window.innerWidth)) * 100));
     });
-    btn.addEventListener('pointerleave', function() { hoverBias = null; });
+    btn.addEventListener('pointerleave', function() { clearTimeout(biasOff); biasOff = setTimeout(function() { hoverBias = null; }, 160); });
   });
 
   // CHAPTER I PARCHMENT MAGNETIC REPEL:
