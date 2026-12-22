@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Leba Whitebelly · 2K Shorthair Hero Study (360° Turntable)</title>
+  <style>
+    :root {
+      --bg: #120e1a;
+      --panel: rgba(19, 14, 29, 0.93);
+      --border: rgba(212, 175, 95, 0.36);
+      --gold: #e6c273;
+      --text: #f0ebf8;
+      --muted: #a99bc2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: Georgia, "Times New Roman", serif; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+
+    .panel {
+      position: fixed; top: 14px; left: 14px; width: 310px; max-height: calc(100vh - 28px);
+      overflow-y: auto; padding: 16px; border-radius: 10px;
+      background: var(--panel); border: 1px solid var(--border);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65); backdrop-filter: blur(10px);
+      z-index: 10;
+    }
+    .panel h1 { font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); margin-bottom: 3px; }
+    .panel .sub { font-size: 11.5px; color: var(--muted); line-height: 1.42; margin-bottom: 10px; }
+    .canon-box {
+      font-size: 11px; color: #e2d8f3; line-height: 1.42; padding: 8px 10px;
+      background: rgba(74, 42, 128, 0.32); border-left: 2px solid var(--gold);
+      border-radius: 4px; margin-bottom: 12px;
+    }
+    .section { margin-bottom: 13px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.09); }
+    .section-title { font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 7px; }
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .btn-grid.single { grid-template-columns: 1fr; }
+
+    button {
+      background: rgba(54, 34, 86, 0.54); color: var(--text); border: 1px solid rgba(212, 175, 95, 0.24);
+      border-radius: 6px; padding: 7px 8px; font-size: 11.5px; font-family: inherit;
+      cursor: pointer; transition: all 0.14s ease; text-align: center;
+    }
+    button:hover { background: rgba(94, 56, 152, 0.72); border-color: var(--gold); }
+    button.active {
+      background: linear-gradient(135deg, rgba(114, 58, 194, 0.94), rgba(74, 34, 134, 0.96));
+      border-color: var(--gold); color: #fff8e3; box-shadow: 0 0 10px rgba(230, 194, 115, 0.28);
+    }
+    .row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    .row label { font-size: 11px; color: var(--muted); white-space: nowrap; }
+    input[type="range"] { flex: 1; accent-color: var(--gold); }
+
+    .top-right {
+      position: fixed; top: 14px; right: 14px; display: flex; gap: 8px; z-index: 10;
+    }
+    .top-right a {
+      text-decoration: none; background: var(--panel); color: var(--gold);
+      border: 1px solid var(--border); border-radius: 6px; padding: 7px 12px; font-size: 12px;
+    }
+    .top-right a:hover { border-color: #fff0c2; background: rgba(64, 38, 102, 0.9); }
+
+    .status-bar {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      padding: 7px 16px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border);
+      font-size: 11.5px; color: var(--muted); letter-spacing: 0.04em; z-index: 10; pointer-events: none;
+    }
+    .status-bar b { color: var(--gold); font-weight: normal; }
+    .credit {
+      margin-top: 8px; font-size: 10px; color: #84779c; line-height: 1.4;
+    }
+    .credit a { color: #b5a3d4; }
+
+    #loading-badge {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: var(--panel); border: 1px solid var(--gold); padding: 14px 22px;
+      border-radius: 8px; color: var(--gold); font-size: 14px; z-index: 20;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <div id="loading-badge">Loading Leba Whitebelly (2K PBR Hero Rig)…</div>
+
+  <div class="top-right">
+    <a href="./viewer.html?v=15">Cat Studio</a>
+    <a href="./index.html?v=15">← Templu 3D</a>
+  </div>
+
+  <aside class="panel">
+    <h1>Leba Whitebelly</h1>
+    <p class="sub">Single-cat 2K PBR shorthair vertical slice on a real 108-bone feline rig ($0 / zero Meshy).</p>
+    <div class="canon-box">
+      <b>Canon (DP / FV):</b> Black-and-white shorthair, white belly &amp; bib, asymmetric white splotch on her face, vivid lime-green eyes, unadorned deep-purple Guild tunic.
+    </div>
+
+    <div class="section">
+      <div class="section-title">1. Canon Wardrobe</div>
+      <div class="btn-grid single">
+        <button data-wardrobe="magician" class="active">Guild Magician · Unadorned Purple</button>
+        <button data-wardrobe="council">High Council · Gold Collar &amp; Hem Piping</button>
+        <button data-wardrobe="bare">Bare Shorthair · Inspect 2K Fur &amp; Belly</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">2. Animations (12 Pro Artist + Loaf)</div>
+      <div class="btn-grid">
+        <button data-clip="Cat_Walk" class="active">Walk (Real Gait)</button>
+        <button data-clip="Cat_Lick_Paw">Lick Paw &amp; Groom</button>
+        <button data-clip="Cat_Loaf">Cat Loaf</button>
+        <button data-clip="Cat_Idle">Idle (Alert)</button>
+        <button data-clip="Cat_Stalk_Hunt">Stalk / Sneak</button>
+        <button data-clip="Cat_Climb_Tree">Climb Ladder</button>
+        <button data-clip="Cat_Trot">Trot</button>
+        <button data-clip="Cat_Gallop_Run">Gallop / Run</button>
+        <button data-clip="Cat_Hiss_Defensive">Hiss (Arch Back)</button>
+        <button data-clip="Cat_Pounce_Attack">Pounce</button>
+        <button data-clip="Cat_Leap_Jump">Leap</button>
+        <button id="btn-pause">Pause Motion</button>
+      </div>
+      <div class="row">
+        <label for="speed-slider">Speed</label>
+        <input id="speed-slider" type="range" min="0" max="2" step="0.1" value="1.0" />
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">3. Camera Focus (360° Orbit)</div>
+      <div class="btn-grid">
+        <button data-cam="full" class="active">Full Body 3/4</button>
+        <button data-cam="face">Face &amp; Lime Eyes</button>
+        <button data-cam="splotch">White Splotch</button>
+        <button data-cam="side">Side Profile</button>
+        <button data-cam="belly">Paws &amp; Belly</button>
+        <button data-cam="back">Back &amp; Tail</button>
+      </div>
+      <div class="btn-grid" style="margin-top:6px;">
+        <button id="btn-spin">Auto-Spin: Off</button>
+        <button id="btn-light">Light: Studio</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Hero Asset Info</div>
+      <div id="mesh-stats" style="font-size:10.5px; color:var(--muted); line-height:1.5;">—</div>
+      <div class="credit">
+        Base anatomical rig &amp; feline locomotion adapted from
+        <a href="https://animalanimator.com/the-ultimate-sphinx-cat-reference-for-animal-animators/" target="_blank" rel="noopener">Sphynx Cat by animalanimator.com</a> (CC BY 4.0).
+      </div>
+    </div>
+  </aside>
+
+  <div class="status-bar">
+    <b>LEFT DRAG</b> Rotate 360° &nbsp;·&nbsp; <b>SCROLL</b> Zoom In/Out &nbsp;·&nbsp; <b>RIGHT DRAG</b> Pan
+  </div>
+
+  <script type="module" src="./js/leba-viewer.js?v=16"></script>
+</body>
+</html>
