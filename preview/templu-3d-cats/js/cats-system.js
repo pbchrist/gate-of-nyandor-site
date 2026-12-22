@@ -1,34 +1,23 @@
 import * as THREE from '../vendor/three.module.js';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import * as SkeletonUtils from '../vendor/SkeletonUtils.js';
-import { ART_MANIFEST } from '../config/art-manifest.js?v=13';
+import { ART_MANIFEST } from '../config/art-manifest.js?v=15';
+import {
+  LEGACY_COAT_MAP,
+  CANON_PRESETS,
+  preloadAllCatMaps,
+  synthesizeCatTexture,
+  applyBreedMorphs,
+} from './cat-coat-engine.js?v=15';
 
 // =========================================================================
-// REAL SCULPTED & RIGGED FELINE MAGE SYSTEM (GLB + ANIMATION MIXER)
+// REAL SCULPTED & RIGGED FELINE MAGE SYSTEM (v15 — BG3 COATS + CAT BEHAVIORS)
 // =========================================================================
-// Loads two Blender-rigged Hunyuan3D-2 .glb character assets once globally:
-//   1. cat-mage-quadruped.glb — All-fours walking house cat wearing draped purple Guild mantle
-//      Clips: QuadrupedWalk, QuadrupedIdle
-//   2. cat-mage-bipedal.glb   — Upright hind-leg cat mage in purple velvet robe & cowl
-//      Clips: OrbCast (forward arms, paws orbiting Voreath orb!), StackSearch,
-//             LadderClimb, Meditate, Seated
-// Applies smart fur-only canon coat tinting (preserving the deep royal-purple robe pixels)
-// so every named Nyandor cat has its distinct coat while sharing lightweight GPU assets.
-
-const COAT_PRESETS = {
-  // targetFur RGB (0..1) + saturation/value blend; purple robe pixels stay untouched!
-  doye:      { fur: [0.85, 0.62, 0.28], dark: 1.00, goldTrim: false }, // Warm golden tabby rosettes
-  soryn:     { fur: [0.22, 0.20, 0.26], dark: 0.36, goldTrim: false }, // Dark velvety night coat
-  leba:      { fur: [0.56, 0.42, 0.32], dark: 0.78, goldTrim: false }, // Warm brown tabby
-  chartruel: { fur: [0.44, 0.49, 0.59], dark: 0.72, goldTrim: false }, // Dusky blue-grey
-  firetooth: { fur: [0.92, 0.48, 0.18], dark: 1.02, goldTrim: true  }, // Bright ginger-orange Council
-  kaelen:    { fur: [0.64, 0.62, 0.68], dark: 0.85, goldTrim: true  }, // Silver-grey Senior Archivist
-  silver:    { fur: [0.68, 0.71, 0.77], dark: 0.88, goldTrim: false }, // Silver tabby Initiate
-  calico:    { fur: [0.80, 0.54, 0.30], dark: 0.92, goldTrim: false }, // Calico Initiate
-  charcoal:  { fur: [0.24, 0.23, 0.28], dark: 0.38, goldTrim: true  }, // Charcoal Council elder
-  cream:     { fur: [0.88, 0.79, 0.64], dark: 1.06, goldTrim: false }, // Cream Siamese acolyte
-  elder:     { fur: [0.78, 0.76, 0.82], dark: 0.96, goldTrim: true  }, // Silver-maned elder
-};
+// Loads all 4 v15 Blender-finalized Meshy GLBs (unadorned canon purple robes,
+// 20 3D whiskers, Skyrim/BG3 breed morphTargets, fixed non-moonwalking walk,
+// CatLoaf, CatSitGroom, CatSitAlert, OrbCast, StackSearch, LadderClimb, Seated).
+// Applies BG3 layered procedural coat, isolated heterochromia eyes, and
+// High Council collar/cuff gold piping ONLY for Council ranks.
 
 const matLadderWood = new THREE.MeshStandardMaterial({
   color: 0x4c2c18,
@@ -43,11 +32,10 @@ const matBrass = new THREE.MeshStandardMaterial({
 });
 
 // =========================================================================
-// GLOBAL GLB ASSET CACHE + SMART FUR-ONLY COAT TEXTURE VARIANTS
+// GLOBAL GLB & BG3 MAP CACHE
 // =========================================================================
 const gltfLoader = new GLTFLoader();
 let modelsPromise = null;
-const tintedTextureCache = new Map();
 
 function loadCatModels() {
   if (modelsPromise) return modelsPromise;
@@ -55,7 +43,7 @@ function loadCatModels() {
   const quadUrl = ART_MANIFEST.models?.cat_quadruped;
   const tunicBipedUrl = './assets/models/characters/cat-mage-tunic-bipedal.glb';
   const tunicQuadUrl = './assets/models/characters/cat-mage-tunic-quadruped.glb';
-  const bust = '?v=13';
+  const bust = '?v=15';
 
   const loadOne = (url) => new Promise((resolve) => {
     if (!url) return resolve(null);
@@ -66,7 +54,11 @@ function loadCatModels() {
           if (obj.isMesh) {
             obj.castShadow = true;
             obj.receiveShadow = true;
-            obj.frustumCulled = false; // prevent skinned-mesh culling pop
+            obj.frustumCulled = false;
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            mats.forEach((m) => {
+              if (m && m.map && !m.userData.origMap) m.userData.origMap = m.map;
+            });
           }
         });
         resolve(gltf);
@@ -79,7 +71,13 @@ function loadCatModels() {
     );
   });
 
-  modelsPromise = Promise.all([loadOne(bipedUrl), loadOne(quadUrl), loadOne(tunicBipedUrl), loadOne(tunicQuadUrl)]).then(([biped, quad, tunicBiped, tunicQuad]) => {
+  modelsPromise = Promise.all([
+    preloadAllCatMaps(),
+    loadOne(bipedUrl),
+    loadOne(quadUrl),
+    loadOne(tunicBipedUrl),
+    loadOne(tunicQuadUrl),
+  ]).then(([, biped, quad, tunicBiped, tunicQuad]) => {
     const bundle = { biped, quad, tunicBiped: tunicBiped || biped, tunicQuad: tunicQuad || quad };
     window.__TEMPLU_CAT_MODELS__ = {
       bipedLoaded: !!biped,
@@ -95,98 +93,31 @@ function loadCatModels() {
   return modelsPromise;
 }
 
-/**
- * Generates a cached CanvasTexture derived from the GLB's original diffuse map:
- * - Preserves royal-purple velvet robe pixels untouched (with optional warm gold sash accent for Seniors).
- * - Smoothly shifts orange/tabby fur pixels to match each character's canon coat color.
- */
-function getCoatVariantTexture(baseTex, coatKey, hasGold) {
-  if (!baseTex || !baseTex.image) return baseTex;
-  // Firetooth & Doye keep near-original rich warm tabby unless tinted
-  const key = `${baseTex.uuid}_${coatKey}_${hasGold ? 'g' : 'p'}`;
-  if (tintedTextureCache.has(key)) return tintedTextureCache.get(key);
-
-  const preset = COAT_PRESETS[coatKey] || COAT_PRESETS.silver;
-  const img = baseTex.image;
-  const w = img.width || img.naturalWidth || 512;
-  const h = img.height || img.naturalHeight || 512;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
-  ctx.drawImage(img, 0, 0, w, h);
-
-  try {
-    const imgData = ctx.getImageData(0, 0, w, h);
-    const d = imgData.data;
-    const [tr, tg, tb] = preset.fur;
-    const dark = preset.dark;
-
-    for (let i = 0; i < d.length; i += 4) {
-      const r = d[i] / 255;
-      const g = d[i + 1] / 255;
-      const b = d[i + 2] / 255;
-
-      // Smooth continuous mask for Nyandorian royal-purple robe pixels (keeps velvet folds silky!)
-      const purpleExcess = Math.min(b - g, (r - g * 0.78));
-      const robeWeight = Math.max(0, Math.min(1, (purpleExcess - 0.02) / 0.10));
-
-      if (robeWeight > 0.85) {
-        if (hasGold) {
-          d[i]     = Math.min(255, Math.round(r * 1.06 * 255));
-          d[i + 1] = Math.min(255, Math.round(g * 0.96 * 255));
-          d[i + 2] = Math.min(255, Math.round(b * 1.10 * 255));
-        }
-        continue;
-      }
-
-      // Preserve bright yellow-gold eye irises, white muzzle pads, and dark eye pupils cleanly
-      const lum = r * 0.299 + g * 0.587 + b * 0.114;
-      const isGoldenEye = (r > 0.74 && g > 0.58 && b < 0.22 && (g / Math.max(r, 0.01)) > 0.72);
-      if (isGoldenEye) continue;
-
-      // Smooth fur-only re-tint with ZERO hard blotchy threshold cutoff!
-      const warmFurScore = Math.max(0, Math.min(1, ((r - b) + 0.06) / 0.22));
-      const furWeight = (1.0 - robeWeight) * warmFurScore * (lum < 0.86 ? 1.0 : Math.max(0, (0.96 - lum) / 0.10));
-      if (furWeight > 0.01) {
-        const nr = lum * (0.24 + tr * 1.08) * dark;
-        const ng = lum * (0.24 + tg * 1.08) * dark;
-        const nb = lum * (0.24 + tb * 1.08) * dark;
-        d[i]     = Math.min(255, Math.max(0, Math.round((r * (1 - furWeight) + nr * furWeight) * 255)));
-        d[i + 1] = Math.min(255, Math.max(0, Math.round((g * (1 - furWeight) + ng * furWeight) * 255)));
-        d[i + 2] = Math.min(255, Math.max(0, Math.round((b * (1 - furWeight) + nb * furWeight) * 255)));
-      }
-    }
-    ctx.putImageData(imgData, 0, 0);
-  } catch (e) {
-    console.warn('[cats-system] Coat tint fallback:', e);
-    return baseTex;
-  }
-
-  const outTex = new THREE.CanvasTexture(canvas);
-  outTex.flipY = baseTex.flipY;
-  outTex.colorSpace = THREE.SRGBColorSpace;
-  outTex.wrapS = baseTex.wrapS;
-  outTex.wrapT = baseTex.wrapT;
-  outTex.needsUpdate = true;
-  tintedTextureCache.set(key, outTex);
-  return outTex;
+function resolveCatAppearance(coatKey, hasGold) {
+  const base = LEGACY_COAT_MAP[coatKey] || CANON_PRESETS[coatKey] || LEGACY_COAT_MAP.silver;
+  return {
+    ...base,
+    councilPiping: hasGold !== undefined && hasGold !== null ? !!hasGold : !!base.councilPiping,
+  };
 }
 
-function applyCoatMaterial(sceneClone, coatKey, hasGold) {
+function applyCoatMaterial(sceneClone, tag, appearanceCfg) {
   sceneClone.traverse((obj) => {
     if (!obj.isMesh || !obj.material) return;
     const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
     const cloned = mats.map((m) => {
       const nm = m.clone();
-      if (nm.map && !/^Mat_(Eye|Nose|Whisker|Gold|Sash|Robe|Cowl)/.test(nm.name || '')) {
-        nm.map = getCoatVariantTexture(nm.map, coatKey, hasGold);
+      const orig = m.userData.origMap || nm.map;
+      if (orig && nm.name !== 'Mat_Whisker') {
+        nm.userData.origMap = orig;
+        nm.map = synthesizeCatTexture(orig, tag, appearanceCfg, 512);
       }
       nm.needsUpdate = true;
       return nm;
     });
     obj.material = Array.isArray(obj.material) ? cloned : cloned[0];
   });
+  applyBreedMorphs(sceneClone, appearanceCfg);
 }
 
 // =========================================================================
@@ -198,19 +129,16 @@ export function addArchiveLadder(group, {
   const g = new THREE.Group();
   const railW = 0.56;
 
-  // Top brass rolling track bar mounted cleanly along the front face of the upper shelf
   const track = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 3.6, 8), matBrass);
   track.rotation.z = Math.PI / 2;
   track.position.set(0, height - 0.12, 0.06);
   g.add(track);
 
-  // Tilted ladder assembly: foot rests out in the aisle (+Z) and top hooks lean back onto the brass track (+0.06)
   const footZ = Math.sin(tilt) * height + 0.08;
   const lad = new THREE.Group();
   lad.position.set(0, 0, footZ);
   lad.rotation.x = -tilt;
 
-  // Twin wooden side rails
   [-railW / 2, railW / 2].forEach((rx) => {
     const rail = new THREE.Mesh(new THREE.BoxGeometry(0.065, height, 0.085), matLadderWood);
     rail.position.set(rx, height / 2, 0);
@@ -227,7 +155,6 @@ export function addArchiveLadder(group, {
     lad.add(wheel);
   });
 
-  // Wooden rungs spaced every 0.34m
   const rungCount = Math.floor((height - 0.45) / 0.34);
   for (let i = 0; i < rungCount; i++) {
     const rung = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, railW, 8), matLadderWood);
@@ -238,7 +165,6 @@ export function addArchiveLadder(group, {
 
   g.add(lad);
 
-  // Clickable lore hitbox on ladder
   const hit = new THREE.Mesh(new THREE.BoxGeometry(0.85, height, 0.9), new THREE.MeshBasicMaterial({ visible: false }));
   hit.position.set(0, height / 2, 0);
   hit.userData.interactive = {
@@ -259,7 +185,7 @@ export function addArchiveLadder(group, {
     group: g,
     basePos: new THREE.Vector3(x + localFoot.x, 0, z + localFoot.z),
     climbDir,
-    facingYaw: rotY, // Cat's front (-Z) faces straight into the ladder rungs & shelf!
+    facingYaw: rotY,
     maxClimb: height - 1.65,
   };
 }
@@ -269,23 +195,21 @@ export function addArchiveLadder(group, {
 // =========================================================================
 export function spawnLivingCat(group, anims, cfg) {
   const coatKey = cfg.coat || 'silver';
-  const preset = COAT_PRESETS[coatKey] || COAT_PRESETS.silver;
-  const hasGold = cfg.goldTrim !== undefined && cfg.goldTrim !== null ? cfg.goldTrim : preset.goldTrim;
+  const appearanceCfg = resolveCatAppearance(coatKey, cfg.goldTrim);
+  const hasGold = appearanceCfg.councilPiping;
 
   const root = new THREE.Group();
 
-  // Interactive click lore hitbox
   const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.35, 8), new THREE.MeshBasicMaterial({ visible: false }));
   hit.position.y = 0.72;
   hit.userData.interactive = {
     type: 'lore',
     title: cfg.name || 'Guild Magician',
     cite: cfg.cite || 'Aard Voreath Templu · Living Denizen',
-    text: cfg.bio || 'A purple-robed Guild Magician of Voreath—padding on all fours through the halls and rising onto hind legs whenever manipulating Voreath orbs or searching the Archive stacks.',
+    text: cfg.bio || 'A purple-robed Guild Magician of Voreath—padding on all fours through the halls, loafing or pausing to groom a paw, and rising onto hind legs whenever manipulating Voreath orbs or searching the Archive stacks.',
   };
   root.add(hit);
 
-  // Subtle ambient ground shadow disc so cats feel grounded on the amethyst stone
   const shadowDisc = new THREE.Mesh(
     new THREE.CircleGeometry(0.42, 18),
     new THREE.MeshBasicMaterial({ color: 0x090412, transparent: true, opacity: 0.34, depthWrite: false })
@@ -294,7 +218,6 @@ export function spawnLivingCat(group, anims, cfg) {
   shadowDisc.position.y = 0.012;
   root.add(shadowDisc);
 
-  // === HELD / FLOATING PROPS (Voreath Orb right between forward paws / Scroll when searching stacks) ===
   const orbGroup = new THREE.Group();
   const orbMat = new THREE.MeshStandardMaterial({
     color: 0xfff4d6,
@@ -333,7 +256,6 @@ export function spawnLivingCat(group, anims, cfg) {
 
   group.add(root);
 
-  // Container for rigged GLB instances (populated asynchronously once GLBs finish loading)
   const rigState = {
     ready: false,
     bipedRoot: null,
@@ -341,24 +263,25 @@ export function spawnLivingCat(group, anims, cfg) {
     bipedActions: {},
     currentBipedClip: null,
     quadRoot: null,
+    quadBaseY: 0,
     quadMixer: null,
     quadActions: {},
     currentQuadClip: null,
   };
 
-  // Senior Council, Archivist & patrolling wardens wear Robe + Cowl; apprentices/practitioners mix Tunic Only & Cowl!
   const useCowl = cfg.cowl !== undefined
     ? cfg.cowl
     : (hasGold || cfg.role === 'seated' || cfg.role === 'meditate' || ((cfg.name || '').length % 2 === 0));
+  const wPrefix = useCowl ? 'cowl' : 'tunic';
 
   loadCatModels().then(({ biped, quad, tunicBiped, tunicQuad }) => {
     const chosenBiped = useCowl ? biped : tunicBiped;
     const chosenQuad = useCowl ? quad : tunicQuad;
     if (chosenBiped) {
       const bClone = SkeletonUtils.clone(chosenBiped.scene);
-      bClone.scale.setScalar(1.08);
-      bClone.rotation.y = Math.PI; // Meshy GLB faces +Z -> rotate 180 deg to face -Z (Templu forward!)
-      applyCoatMaterial(bClone, coatKey, hasGold);
+      bClone.scale.setScalar(1.04);
+      bClone.rotation.y = Math.PI;
+      applyCoatMaterial(bClone, `${wPrefix}-bipedal`, appearanceCfg);
       const bMixer = new THREE.AnimationMixer(bClone);
       const bActions = {};
       for (const clip of chosenBiped.animations) {
@@ -373,14 +296,13 @@ export function spawnLivingCat(group, anims, cfg) {
 
     if (chosenQuad) {
       const qClone = SkeletonUtils.clone(chosenQuad.scene);
-      qClone.scale.setScalar(1.06);
-      qClone.rotation.y = Math.PI; // Meshy GLB faces +Z -> rotate 180 deg to face -Z (Templu forward!)
+      qClone.scale.setScalar(1.04);
+      qClone.rotation.y = Math.PI;
       qClone.updateMatrixWorld(true);
       const qBox = new THREE.Box3().setFromObject(qClone);
-      if (isFinite(qBox.min.y) && Math.abs(qBox.min.y) > 0.01) {
-        qClone.position.y -= qBox.min.y;
-      }
-      applyCoatMaterial(qClone, coatKey, hasGold);
+      const baseY = (isFinite(qBox.min.y) && Math.abs(qBox.min.y) > 0.01) ? -qBox.min.y : 0;
+      qClone.position.y = baseY;
+      applyCoatMaterial(qClone, `${wPrefix}-quadruped`, appearanceCfg);
       const qMixer = new THREE.AnimationMixer(qClone);
       const qActions = {};
       for (const clip of chosenQuad.animations) {
@@ -389,6 +311,7 @@ export function spawnLivingCat(group, anims, cfg) {
       qClone.visible = false;
       root.add(qClone);
       rigState.quadRoot = qClone;
+      rigState.quadBaseY = baseY;
       rigState.quadMixer = qMixer;
       rigState.quadActions = qActions;
     }
@@ -417,6 +340,12 @@ export function spawnLivingCat(group, anims, cfg) {
     if (!rigState.quadRoot) return;
     rigState.quadRoot.visible = true;
     if (rigState.bipedRoot) rigState.bipedRoot.visible = false;
+    // Smooth ground offset for CatLoaf & CatSitGroom/CatSitAlert so belly/haunches sit flush on stone!
+    let yOff = 0;
+    if (name === 'CatLoaf') yOff = 0.085;
+    else if (name === 'CatSitGroom' || name === 'CatSitAlert') yOff = 0.068;
+    rigState.quadRoot.position.y = rigState.quadBaseY + yOff;
+
     const act = rigState.quadActions[name] || Object.values(rigState.quadActions)[0];
     if (!act) return;
     act.timeScale = speed;
@@ -424,20 +353,30 @@ export function spawnLivingCat(group, anims, cfg) {
       const prev = rigState.quadActions[rigState.currentQuadClip];
       act.reset().play();
       if (prev && prev !== act) {
-        prev.crossFadeTo(act, 0.22, false);
+        prev.crossFadeTo(act, 0.30, false);
       }
       rigState.currentQuadClip = name;
     }
   }
 
-  // Per-cat AI state machine
+  // Per-cat AI state machine (with autonomous random Loaf / Groom / Sit behaviors!)
+  const pickIdleBehavior = () => {
+    const r = Math.random();
+    if (r < 0.38) return 'CatSitGroom';
+    if (r < 0.72) return 'CatLoaf';
+    if (r < 0.90) return 'CatSitAlert';
+    return 'QuadrupedIdle';
+  };
+
   const ai = {
-    role: cfg.role || 'patrol', // 'patrol' | 'orb_caster' | 'stack_searcher' | 'ladder_climber' | 'meditate' | 'seated'
+    role: cfg.role || 'patrol',
     phase: cfg.phase ?? Math.random() * 12,
-    posture: (cfg.role === 'orb_caster' || cfg.role === 'stack_searcher' || cfg.role === 'meditate' || cfg.role === 'seated') ? 1.0 : 0.0,
     wpIdx: 0,
-    speed: cfg.speed || 1.48,
+    // Natural feline stroll velocity matched to non-moonwalking QuadrupedWalk stride cycle!
+    speed: cfg.speed ? Math.min(cfg.speed, 1.08) : (0.86 + Math.random() * 0.16),
     pauseTimer: 0,
+    idleClip: pickIdleBehavior(),
+    idleSwitchTimer: 6 + Math.random() * 10,
     ladderState: 'climb_up',
     climbHeight: Math.random() * 1.4,
     ladderTimer: 0,
@@ -453,8 +392,7 @@ export function spawnLivingCat(group, anims, cfg) {
       scrollProp.visible = false;
     } else if (mode === 'seated') {
       playBiped('Seated', 0.8);
-      // Elevate seated Council elders onto their stone throne cushions so chest & paws clear the roundtable
-      if (rigState.bipedRoot) rigState.bipedRoot.position.y = 0.38;
+      if (rigState.bipedRoot) rigState.bipedRoot.position.y = 0.34;
       orbGroup.visible = false;
       scrollProp.visible = false;
     } else if (mode === 'climb') {
@@ -473,7 +411,6 @@ export function spawnLivingCat(group, anims, cfg) {
       shadowDisc.visible = true;
       orbGroup.visible = true;
       scrollProp.visible = false;
-      // Positioned cleanly in front of the bipedal cat's chest right between its forward-reaching orbiting paws!
       const a = t * 1.8 + ai.phase;
       orbGroup.position.set(
         Math.sin(a * 0.7) * 0.03,
@@ -488,9 +425,23 @@ export function spawnLivingCat(group, anims, cfg) {
       orbGroup.visible = false;
       scrollProp.visible = true;
       scrollProp.position.set(-0.11, 0.76, -0.34);
+    } else if (mode === 'loaf') {
+      playQuad('CatLoaf', 0.85);
+      shadowDisc.visible = true;
+      orbGroup.visible = false;
+      scrollProp.visible = false;
+    } else if (mode === 'groom') {
+      playQuad('CatSitGroom', 0.90);
+      shadowDisc.visible = true;
+      orbGroup.visible = false;
+      scrollProp.visible = false;
     } else {
-      // Quadruped walking or idling on all four paws!
-      playQuad(isMoving ? 'QuadrupedWalk' : 'QuadrupedIdle', isMoving ? (ai.speed * 0.95) : 0.85);
+      // Quadruped walking (stride-matched to eliminate foot slip!) or autonomous feline idle/loaf/groom!
+      if (isMoving) {
+        playQuad('QuadrupedWalk', ai.speed * 1.18);
+      } else {
+        playQuad(ai.idleClip || 'QuadrupedIdle', 0.88);
+      }
       shadowDisc.visible = true;
       orbGroup.visible = false;
       scrollProp.visible = false;
@@ -507,22 +458,12 @@ export function spawnLivingCat(group, anims, cfg) {
   anims.push((t, dt) => {
     const safeDt = Math.min(dt, 0.08);
 
-    if (ai.role === 'meditate') {
-      updateVisual(t, safeDt, 'meditate', false);
-      return;
-    }
-    if (ai.role === 'seated') {
-      updateVisual(t, safeDt, 'seated', false);
-      return;
-    }
-    if (ai.role === 'orb_caster') {
-      updateVisual(t, safeDt, 'orb', false);
-      return;
-    }
-    if (ai.role === 'stack_searcher') {
-      updateVisual(t, safeDt, 'stacks', false);
-      return;
-    }
+    if (ai.role === 'meditate') { updateVisual(t, safeDt, 'meditate', false); return; }
+    if (ai.role === 'seated')   { updateVisual(t, safeDt, 'seated', false); return; }
+    if (ai.role === 'orb_caster') { updateVisual(t, safeDt, 'orb', false); return; }
+    if (ai.role === 'stack_searcher') { updateVisual(t, safeDt, 'stacks', false); return; }
+    if (ai.role === 'loaf')     { updateVisual(t, safeDt, 'loaf', false); return; }
+    if (ai.role === 'groom')    { updateVisual(t, safeDt, 'groom', false); return; }
 
     if (ai.role === 'ladder_climber' && ai.ladder) {
       const L = ai.ladder;
@@ -556,9 +497,7 @@ export function spawnLivingCat(group, anims, cfg) {
         root.rotation.y = L.facingYaw;
         updateVisual(t, safeDt, 'search_top', false);
         ai.ladderTimer -= safeDt;
-        if (ai.ladderTimer <= 0) {
-          ai.ladderState = 'climb_down';
-        }
+        if (ai.ladderTimer <= 0) ai.ladderState = 'climb_down';
       } else if (ai.ladderState === 'climb_down') {
         ai.climbHeight -= safeDt * 0.80;
         root.position.copy(L.basePos).addScaledVector(L.climbDir, Math.max(0, ai.climbHeight));
@@ -568,7 +507,8 @@ export function spawnLivingCat(group, anims, cfg) {
           ai.climbHeight = 0;
           root.position.copy(L.basePos);
           ai.ladderState = waypoints.length > 1 ? 'wander' : 'pause_bottom';
-          ai.ladderTimer = 2.2;
+          ai.ladderTimer = 3.5;
+          ai.idleClip = pickIdleBehavior();
           ai.wpIdx = 0;
         }
       } else if (ai.ladderState === 'wander' && waypoints.length > 0) {
@@ -593,7 +533,7 @@ export function spawnLivingCat(group, anims, cfg) {
       return;
     }
 
-    // Default: QUADRUPED PATROL along waypoints, rising onto hind legs at stops to cast/search!
+    // Default: QUADRUPED PATROL along waypoints, randomly pausing to Loaf, Sit & Groom Paw, or Cast Orb!
     if (waypoints.length > 1) {
       if (ai.pauseTimer > 0) {
         ai.pauseTimer -= safeDt;
@@ -617,13 +557,26 @@ export function spawnLivingCat(group, anims, cfg) {
         let dy = wantYaw - root.rotation.y;
         while (dy > Math.PI) dy -= Math.PI * 2;
         while (dy < -Math.PI) dy += Math.PI * 2;
-        root.rotation.y += dy * Math.min(1, safeDt * 6.5);
+        root.rotation.y += dy * Math.min(1, safeDt * 6.0);
         updateVisual(t, safeDt, 'quad', true);
       } else {
         ai.wpIdx = (ai.wpIdx + 1) % waypoints.length;
-        if (cfg.pauseDuration) ai.pauseTimer = cfg.pauseDuration;
+        // Randomly pause at waypoints to loaf or sit back and groom paw (authentic cat life!)
+        if (cfg.pauseDuration) {
+          ai.pauseTimer = cfg.pauseDuration;
+          ai.idleClip = pickIdleBehavior();
+        } else if (Math.random() < 0.42) {
+          ai.pauseTimer = 4.5 + Math.random() * 5.0;
+          ai.idleClip = pickIdleBehavior();
+        }
       }
     } else {
+      // Stationary quadruped cat periodically cycles between Loafing, Sitting & Grooming, and Alert Sit!
+      ai.idleSwitchTimer -= safeDt;
+      if (ai.idleSwitchTimer <= 0) {
+        ai.idleClip = pickIdleBehavior();
+        ai.idleSwitchTimer = 7.0 + Math.random() * 9.0;
+      }
       updateVisual(t, safeDt, 'quad', false);
     }
   });

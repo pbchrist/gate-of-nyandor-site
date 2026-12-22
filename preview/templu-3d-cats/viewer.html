@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Nyandor Feline Mage · 360° Character Inspection Studio</title>
+  <title>Nyandor Feline Character Studio · 360° BG3-Style Creator</title>
   <style>
     :root {
       --bg: #110d18;
-      --panel: rgba(20, 15, 30, 0.92);
-      --border: rgba(212, 175, 95, 0.35);
+      --panel: rgba(18, 13, 28, 0.94);
+      --border: rgba(212, 175, 95, 0.36);
       --gold: #e6c273;
       --purple: #6b38b5;
       --text: #efe9f7;
@@ -21,48 +21,90 @@
     #stage:active { cursor: grabbing; }
 
     .panel {
-      position: fixed; top: 16px; left: 16px; width: 290px; max-height: calc(100vh - 32px);
-      overflow-y: auto; padding: 16px; border-radius: 10px;
+      position: fixed; top: 14px; left: 14px; width: 326px; max-height: calc(100vh - 28px);
+      overflow-y: auto; padding: 15px 15px 18px; border-radius: 10px;
       background: var(--panel); border: 1px solid var(--border);
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55); backdrop-filter: blur(10px);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.62); backdrop-filter: blur(10px);
       z-index: 10;
     }
-    .panel h1 { font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
-    .panel .sub { font-size: 12px; color: var(--muted); line-height: 1.4; margin-bottom: 14px; }
-    .section { margin-bottom: 14px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); }
-    .section-title { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
-    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .btn-grid.single { grid-template-columns: 1fr; }
+    .panel::-webkit-scrollbar { width: 6px; }
+    .panel::-webkit-scrollbar-thumb { background: rgba(212, 175, 95, 0.32); border-radius: 3px; }
+
+    .panel h1 { font-size: 15px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--gold); margin-bottom: 3px; }
+    .panel .sub { font-size: 11.5px; color: var(--muted); line-height: 1.4; margin-bottom: 10px; }
+    .canon-note {
+      font-size: 11px; color: #dcd0ef; line-height: 1.4; padding: 7px 9px;
+      background: rgba(74, 42, 128, 0.32); border-left: 2px solid var(--gold);
+      border-radius: 4px; margin-bottom: 10px;
+    }
+    .section { margin-bottom: 12px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,0.09); }
+    .section-title {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 7px;
+    }
+    .section-title span.val { color: var(--muted); font-size: 10px; text-transform: none; letter-spacing: 0.02em; }
+
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
     .btn-grid.tri { grid-template-columns: 1fr 1fr 1fr; }
 
     button {
-      background: rgba(54, 34, 86, 0.55); color: var(--text); border: 1px solid rgba(212, 175, 95, 0.25);
-      border-radius: 6px; padding: 7px 8px; font-size: 12px; font-family: inherit;
-      cursor: pointer; transition: all 0.15s ease; text-align: center;
+      background: rgba(54, 34, 86, 0.52); color: var(--text); border: 1px solid rgba(212, 175, 95, 0.24);
+      border-radius: 6px; padding: 6px 7px; font-size: 11.5px; font-family: inherit;
+      cursor: pointer; transition: all 0.14s ease; text-align: center;
     }
     button:hover { background: rgba(94, 56, 152, 0.72); border-color: var(--gold); }
     button.active {
-      background: linear-gradient(135deg, rgba(114, 58, 194, 0.92), rgba(74, 34, 134, 0.95));
-      border-color: var(--gold); color: #fff8e3; box-shadow: 0 0 12px rgba(230, 194, 115, 0.25);
+      background: linear-gradient(135deg, rgba(114, 58, 194, 0.94), rgba(74, 34, 134, 0.96));
+      border-color: var(--gold); color: #fff8e3; box-shadow: 0 0 10px rgba(230, 194, 115, 0.26);
     }
-    .row { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
-    .row label { font-size: 11px; color: var(--muted); white-space: nowrap; }
-    input[type="range"] { flex: 1; accent-color: var(--gold); }
+
+    .row { display: flex; gap: 7px; align-items: center; margin-top: 6px; }
+    .row label { font-size: 11px; color: var(--muted); white-space: nowrap; min-width: 66px; }
+    input[type="range"] { flex: 1; accent-color: var(--gold); cursor: pointer; }
+    input[type="color"] {
+      width: 34px; height: 24px; border: 1px solid var(--border); border-radius: 4px;
+      background: transparent; cursor: pointer; padding: 1px;
+    }
+    select {
+      flex: 1; background: rgba(34, 22, 56, 0.9); color: var(--text);
+      border: 1px solid var(--border); border-radius: 5px; padding: 5px 6px;
+      font-family: inherit; font-size: 11.5px; cursor: pointer;
+    }
+
+    .swatches { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .swatch {
+      width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.22);
+      cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease; padding: 0;
+    }
+    .swatch:hover { transform: scale(1.14); border-color: #fff; }
+    .swatch.active { border-color: var(--gold); box-shadow: 0 0 8px rgba(230,194,115,0.65); }
+
+    .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px; margin-top: 7px; }
+    .chk {
+      display: flex; align-items: center; gap: 5px; font-size: 11px; color: #ded4ee; cursor: pointer;
+    }
+    .chk input { accent-color: var(--gold); cursor: pointer; }
+
+    .slider-ends {
+      display: flex; justify-content: space-between; font-size: 9.5px; color: var(--muted);
+      margin-top: 2px; padding-left: 73px;
+    }
 
     .status-bar {
-      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-      padding: 8px 16px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border);
-      font-size: 12px; color: var(--muted); letter-spacing: 0.04em; z-index: 10; pointer-events: none;
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      padding: 7px 16px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border);
+      font-size: 11.5px; color: var(--muted); letter-spacing: 0.04em; z-index: 10; pointer-events: none;
     }
     .status-bar b { color: var(--gold); font-weight: normal; }
     .top-right {
-      position: fixed; top: 16px; right: 16px; display: flex; gap: 8px; z-index: 10;
+      position: fixed; top: 14px; right: 14px; display: flex; gap: 8px; z-index: 10;
     }
-    .top-right a {
+    .top-right a, .top-right button {
       text-decoration: none; background: var(--panel); color: var(--gold);
-      border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; font-size: 12px;
+      border: 1px solid var(--border); border-radius: 6px; padding: 7px 12px; font-size: 12px;
     }
-    .top-right a:hover { border-color: #fff0c2; background: rgba(64, 38, 102, 0.9); }
+    .top-right a:hover, .top-right button:hover { border-color: #fff0c2; background: rgba(64, 38, 102, 0.9); }
+
     #loading-badge {
       position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
       background: var(--panel); border: 1px solid var(--gold); padding: 14px 22px;
@@ -72,33 +114,131 @@
 </head>
 <body>
   <canvas id="stage"></canvas>
-  <div id="loading-badge">Loading 3D Feline Mage models…</div>
+  <div id="loading-badge">Loading BG3 Feline Mage Studio (v15)…</div>
 
   <div class="top-right">
-    <a href="./index.html?v=8">← Back to Templu 3D</a>
+    <button id="btn-randomize" title="Generate a random Nyandorian cat">Randomize Cat</button>
+    <a href="./index.html?v=15">← Back to Templu 3D</a>
   </div>
 
   <aside class="panel">
-    <h1>Feline Mage Studio</h1>
-    <p class="sub">360° character inspection turntable. Drag to orbit around face, paws, and robe; scroll to zoom in tight.</p>
+    <h1>Feline Character Studio</h1>
+    <p class="sub">BG3-style layered coat, heterochromia eyes, Skyrim breed morphs, canon Guild robes &amp; feline postures.</p>
+    <div id="canon-note" class="canon-note">Canon: brown fur with mocha swirls &amp; white muzzle (not black!). Unadorned Guild purple.</div>
 
+    <!-- 1. CANON PRESETS -->
     <div class="section">
-      <div class="section-title">1. Wardrobe</div>
+      <div class="section-title">1. Canon Character Presets</div>
       <div class="btn-grid">
-        <button data-wardrobe="tunic" class="active">Robe / Tunic Only</button>
-        <button data-wardrobe="cowl">Robe + Cowl</button>
+        <button data-preset="soryn" class="active">Sory’n of Tol</button>
+        <button data-preset="leba">Leba Whitebelly</button>
+        <button data-preset="chartruel">Chartru’el</button>
+        <button data-preset="doye">Doye Spottedlegs</button>
+        <button data-preset="iatris">Iatris (Sphynx)</button>
+        <button data-preset="ertree">Mother Ertree</button>
+        <button data-preset="firetooth">Firetooth (Council)</button>
+        <button data-preset="bushymane">Bushymane (Council)</button>
+        <button data-preset="bengal">Bengal Mage</button>
+        <button data-preset="siamese">Siamese Point</button>
       </div>
     </div>
 
+    <!-- 2. SKYRIM / BG3 BREED & BUILD MORPHS -->
     <div class="section">
-      <div class="section-title">2. Posture &amp; Animation</div>
+      <div class="section-title">
+        <span>2. Breed &amp; Build (3D Morphs)</span>
+        <span id="breed-label" class="val">Domestic Shorthair</span>
+      </div>
+      <div class="row">
+        <label for="breed-slider">Breed / Fur</label>
+        <input id="breed-slider" type="range" min="0" max="1" step="0.02" value="0.46" />
+      </div>
+      <div class="slider-ends">
+        <span>Sphynx</span><span>Bengal</span><span>Shorthair</span><span>Maine Coon</span>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <label for="stout-slider">Body Build</label>
+        <input id="stout-slider" type="range" min="0" max="1" step="0.02" value="0.08" />
+      </div>
+      <div class="slider-ends">
+        <span>Lean</span><span>Athletic</span><span>Stout / Rotund</span>
+      </div>
+    </div>
+
+    <!-- 3. BG3 LAYERED COAT & MARKINGS -->
+    <div class="section">
+      <div class="section-title">3. Coat &amp; Markings (3D Seamless)</div>
+      <div class="row">
+        <label for="pattern-select">Pattern</label>
+        <select id="pattern-select">
+          <option value="solid">Solid Coat</option>
+          <option value="mackerel">Mackerel Tabby (Stripes)</option>
+          <option value="classic_swirl" selected>Classic Mocha Swirl</option>
+          <option value="bengal_rosettes">Bengal Leopard Rosettes</option>
+          <option value="spotted">Spotted (Ocicat / Mau)</option>
+          <option value="calico">Calico / Tortie Patches</option>
+          <option value="tuxedo">Tuxedo / Bicolor</option>
+          <option value="colorpoint">Colorpoint Siamese</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>Base / Mark</label>
+        <input id="base-color" type="color" value="#7a5438" title="Base Coat Color" />
+        <input id="pattern-color" type="color" value="#361f12" title="Secondary / Pattern Color" />
+        <input id="pattern-intensity" type="range" min="0" max="1" step="0.05" value="0.84" title="Pattern Contrast" />
+      </div>
+      <div id="base-swatches" class="swatches"></div>
+      <div class="check-grid">
+        <label class="chk"><input id="chk-muzzle" type="checkbox" checked /> White Muzzle</label>
+        <label class="chk"><input id="chk-splotch" type="checkbox" /> Face Splotch (Leba)</label>
+        <label class="chk"><input id="chk-bib" type="checkbox" /> White Bib</label>
+        <label class="chk"><input id="chk-belly" type="checkbox" /> White Belly</label>
+        <label class="chk"><input id="chk-paws" type="checkbox" /> White Paws</label>
+      </div>
+    </div>
+
+    <!-- 4. ISOLATED EYES + HETEROCHROMIA -->
+    <div class="section">
+      <div class="section-title">
+        <span>4. Eyes (Isolated · No Fur Bleed)</span>
+        <label class="chk" style="text-transform:none; letter-spacing:0;">
+          <input id="chk-hetero" type="checkbox" /> Heterochromia
+        </label>
+      </div>
+      <div class="row">
+        <label id="lbl-left-eye">Eye Color</label>
+        <input id="left-eye-color" type="color" value="#e5a42c" />
+        <label id="lbl-right-eye" style="min-width:44px; display:none;">Right</label>
+        <input id="right-eye-color" type="color" value="#42a2ff" style="display:none;" />
+      </div>
+      <div id="eye-swatches" class="swatches"></div>
+    </div>
+
+    <!-- 5. CANON ROBES & PIPING -->
+    <div class="section">
+      <div class="section-title">5. Canon Guild Wardrobe</div>
       <div class="btn-grid">
-        <button data-posture="quad_walk">All Fours · Walk</button>
+        <button data-wardrobe="tunic" class="active">Tunic (No Cowl)</button>
+        <button data-wardrobe="cowl">Robe + Cowl</button>
+      </div>
+      <div class="btn-grid" style="margin-top:5px;">
+        <button data-rank="magician" class="active">Magician (Plain Purple)</button>
+        <button data-rank="council">High Council (Gold Piping)</button>
+      </div>
+    </div>
+
+    <!-- 6. CAT POSTURES & BEHAVIORS -->
+    <div class="section">
+      <div class="section-title">6. Cat Postures &amp; Behaviors</div>
+      <div class="btn-grid">
+        <button data-posture="quad_walk" class="active">All Fours · Walk</button>
         <button data-posture="quad_idle">All Fours · Idle</button>
-        <button data-posture="orb_cast" class="active">Hind Legs · Orb Cast</button>
+        <button data-posture="cat_loaf">Cat Loaf</button>
+        <button data-posture="cat_groom">Sit &amp; Groom Paw</button>
+        <button data-posture="cat_sit">Sit Alert</button>
+        <button data-posture="orb_cast">Hind Legs · Orb Cast</button>
         <button data-posture="stack_search">Hind Legs · Stacks</button>
         <button data-posture="ladder_climb">Hind Legs · Ladder</button>
-        <button data-posture="meditate">Meditate</button>
         <button data-posture="seated">Council Seated</button>
         <button id="btn-pause">Pause Motion</button>
       </div>
@@ -108,35 +248,24 @@
       </div>
     </div>
 
+    <!-- 7. CAMERA FOCUS -->
     <div class="section">
-      <div class="section-title">3. Camera Focus (360° Orbit)</div>
+      <div class="section-title">7. Camera Focus (360° Orbit)</div>
       <div class="btn-grid">
         <button data-cam="full" class="active">Full Body</button>
-        <button data-cam="face">Face Close-Up</button>
-        <button data-cam="paws">Paws &amp; Orb</button>
-        <button data-cam="back">Back View</button>
+        <button data-cam="face">Face &amp; Whiskers</button>
+        <button data-cam="paws">Paws / Side</button>
+        <button data-cam="back">Back / Tail</button>
       </div>
-      <div class="btn-grid" style="margin-top:6px;">
+      <div class="btn-grid" style="margin-top:5px;">
         <button id="btn-spin">Auto-Spin: Off</button>
         <button id="btn-light">Light: Studio</button>
       </div>
     </div>
 
     <div class="section">
-      <div class="section-title">4. Coat Color</div>
-      <div class="btn-grid tri">
-        <button data-coat="firetooth" class="active">Ginger</button>
-        <button data-coat="doye">Doye Gold</button>
-        <button data-coat="silver">Silver</button>
-        <button data-coat="soryn">Sory’n Dark</button>
-        <button data-coat="leba">Leba Brown</button>
-        <button data-coat="chartruel">Dusky Blue</button>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title">Mesh Info</div>
-      <div id="mesh-stats" style="font-size:11px; color:var(--muted); line-height:1.5;">—</div>
+      <div class="section-title">Rig &amp; Asset Info</div>
+      <div id="mesh-stats" style="font-size:10.5px; color:var(--muted); line-height:1.5;">—</div>
     </div>
   </aside>
 
@@ -144,6 +273,6 @@
     <b>LEFT DRAG</b> Rotate 360° &nbsp;·&nbsp; <b>SCROLL</b> Zoom In/Out &nbsp;·&nbsp; <b>RIGHT DRAG</b> Pan
   </div>
 
-  <script type="module" src="./js/character-viewer.js?v=13"></script>
+  <script type="module" src="./js/character-viewer.js?v=15"></script>
 </body>
 </html>

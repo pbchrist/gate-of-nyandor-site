@@ -2,7 +2,7 @@ import * as THREE from '../vendor/three.module.js';
 import { FLOORS } from './floors-data.js?v=13';
 import { ART_MANIFEST } from '../config/art-manifest.js?v=13';
 import { applyMagicWallShader, setSaltStoneRoomLights } from './magic-shader.js?v=13';
-import { spawnLivingCat, addArchiveLadder } from './cats-system.js?v=13';
+import { spawnLivingCat, addArchiveLadder } from './cats-system.js?v=15';
 import { addFaelspirePanorama } from './panorama-system.js?v=14';
 import { mountArchAsset } from './arch-kit.js?v=13';
 import {
