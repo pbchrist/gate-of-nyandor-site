@@ -24,7 +24,7 @@ export const COATS = {
   sablehook: { name: 'Sablehook', eye: '#c9c7b8', lid: '#1b1b20', book: true, s: 1.05 }, goldmuzzle: { name: 'Goldmuzzle', eye: '#c98d2e', lid: '#6a4c24', book: true, s: 1.08, stout: 1.14 }, shrikewhisker: { name: 'Shrikewhisker', eye: '#d8d04a', lid: '#4a3e38', book: true, s: 1.02, stout: .88 },
   palechant: { name: 'Palechant', eye: '#69b7b0', lid: '#d8c6a2', book: true, s: .93, stout: .92 }, cloudpelt: { name: 'Cloudpelt', eye: '#86a9d8', lid: '#a4a8b4', book: true, s: 1.03, stout: 1.14 }, ataxx: { name: 'Ataxx', eye: '#b7c4cc', lid: '#3a4550', book: true, s: 1 },
   ptaxx: { name: 'P’taxx of Tol', eye: '#8ed06a', lid: '#6a6c74', book: true, s: 1.04, stout: 1.1 }, vdath: { name: 'V’dath', eye: '#e3b23c', lid: '#33425a', book: true, s: .96 }, nonose: { name: 'No-Nose', eye: '#a7cf57', lid: '#6b4a2e', s: .9 }, feryn: { name: 'Fery’n', eye: '#d6a03a', lid: '#53381f', book: true, s: .96 }, lyra: { name: 'Lyra', eye: '#e0dc6a', lid: '#2a2c34', book: true, s: .97 },
-  hort: { name: 'Hort', eye: '#b9a04a', lid: '#8f7040', book: true, s: 1, bare: true }, cattinson: { name: 'Art Cattinson', eye: '#c6d05a', lid: '#3a3533', s: 1.06, stout: .9, bare: true }, spur: { name: 'Maidencoat Spur', eye: '#8ecb5a', lid: '#8f4a16', book: true, s: .95, stout: .92, bare: true }, tuftwallow: { name: 'Arthur Tuftwallow', eye: '#d8a848', lid: '#6f6a64', s: 1.02, bare: true },
+  hort: { name: 'Hort', eye: '#b9a04a', lid: '#8f7040', book: true, s: 1, bare: true }, cattinson: { name: 'Art Cattinson', eye: '#c6d05a', lid: '#3a3533', s: 1.06, stout: .9, bare: true }, spur: { name: 'Maidencoat Spur', eye: '#8ecb5a', lid: '#8f4a16', book: true, s: .95, stout: .92, bare: true, specs: '#c9a04a' }, tuftwallow: { name: 'Arthur Tuftwallow', eye: '#d8a848', lid: '#6f6a64', s: 1.02, bare: true, specs: '#b8bcc8' },
 };
 const EYES = { four: [[.0335, .5305], [-.0375, .5305], [.0128, .0092]], bare: [[.0330, .5435], [-.0365, .5435], [.0126, .0092]], stand: [[.0262, 1.0482], [-.0365, 1.0482], [.0116, .0088]] };
 
@@ -111,7 +111,7 @@ export class Cat {
   setForm(f) {
     if (this.form === f) return; this.form = f; if (this.b) this.b.model.visible = false; this.b = this.B[f] ||= new Body(this, f); if (!this.b.model.parent) this.root.add(this.b.model); this.b.model.visible = true;
     if (f === 'stand') { this.b.play('Walk', 0, { hold: true, at: 0 }); if (this.spec.hat && !this.hat) this.hat = hat(this.head); }
-    this.curName = null; if (f !== 'stand') this.play('Idle', 0);
+    if (this.spec.specs && f === 'bare' && !this.specs) this.specs = spectacles(this.b, this.spec.specs); this.curName = null; if (f !== 'stand') this.play('Idle', 0);
   }
   /** four: Idle Walk Trot Gallop_Run Stalk_Hunt Leap_Jump Loaf Lick_Paw Sit Hiss_Defensive Pounce_Attack Climb_Tree. stand: Stand. */
   play(name, fade = .28, o = {}) {
@@ -152,6 +152,13 @@ export class Cat {
   worldTurn(bone, q) { this.root.getWorldQuaternion(_q); bone.parent.getWorldQuaternion(_q2); const rel = _q4.copy(_q2).invert().multiply(_q), inv = _q5.copy(rel).invert(); bone.quaternion.premultiply(rel.multiply(q).multiply(inv)); bone.updateMatrixWorld(true); }
   headPos(v) { return this.head.getWorldPosition(v); }
   dispose() { for (const f in this.B) { this.B[f].mixer.stopAllAction(); this.B[f].mesh.material.dispose(); this.B[f].mesh.skeleton.dispose(); } this.root.removeFromParent(); }
+}
+/** Round wire spectacles, set on the bridge of the nose wherever the head goes. */
+function spectacles(b, col) {
+  const [L, R] = EYES.bare, P = b.mesh.geometry.attributes.position, zAt = (x, y) => { let z = -9; for (let i = 0; i < P.count; i++) if (Math.abs(P.getX(i) - x) < .008 && Math.abs(P.getY(i) - y) < .008) z = Math.max(z, P.getZ(i)); return z; }, z = Math.max(zAt(...L), zAt(...R)) + .009;
+  const m = new THREE.MeshStandardMaterial({ color: col, metalness: .9, roughness: .3 }), glass = new THREE.MeshStandardMaterial({ color: '#dfeaff', transparent: true, opacity: .14, roughness: .05, metalness: .2, depthWrite: false }), g = new THREE.Group(), r = .0225, mid = (L[0] + R[0]) / 2;
+  for (const [x, y] of [L, R]) { const s = Math.sign(x - mid), rim = new THREE.Mesh(new THREE.TorusGeometry(r, .0017, 8, 30), m), pane = new THREE.Mesh(new THREE.CircleGeometry(r, 24), glass); rim.position.set(x - mid + s * .002, y - L[1] - .001, 0); pane.position.copy(rim.position); rim.rotation.y = pane.rotation.y = s * .32; const arm = new THREE.Mesh(new THREE.CylinderGeometry(.0013, .0013, .07, 6), m); arm.rotation.x = Math.PI / 2; arm.position.set(rim.position.x + s * r * .95, .004, -.042); g.add(rim, pane, arm); }
+  const bridge = new THREE.Mesh(new THREE.TorusGeometry(.012, .0017, 8, 14, Math.PI), m); bridge.position.set(0, .001, .004); g.add(bridge); const sk = b.mesh.skeleton, i = sk.bones.indexOf(b.head); g.applyMatrix4(new THREE.Matrix4().makeTranslation(mid, L[1], z).premultiply(sk.boneInverses[i])); b.head.add(g); return g;
 }
 /** C.A.T.'s battered leather traveler's hat, pierced for the ears. */
 function hat(head) {

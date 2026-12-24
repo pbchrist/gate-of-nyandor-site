@@ -61,7 +61,7 @@ export class Npc {
 
 /** Follows, or frames a conversation. */
 export class Rig {
-  constructor(world) { this.w = world; this.yaw = 0; this.pitch = .3; this.dist = 2.7; this.zoom = 1; this.at = V(); this.pos = V(); this.look = V(); this.shot = null; this.idle = 9; this.fov = 56; this.d = 2.7; }
+  constructor(world) { this.w = world; this.yaw = 0; this.pitch = .3; this.dist = 2.35; this.zoom = 1; this.at = V(); this.pos = V(); this.look = V(); this.shot = null; this.idle = 9; this.fov = 56; this.d = 2.7; }
   snap(me) { this.at.copy(me.p); this.d = this.dist; this.fresh = true; }
   drag(dx, dy) { this.yaw -= dx * .0052; this.pitch = clamp(this.pitch + dy * .0042, -.22, 1.15); this.idle = 0; }
   update(dt, me) {

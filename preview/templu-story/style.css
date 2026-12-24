@@ -25,7 +25,7 @@ kbd{font:400 .78em/1 var(--cap);display:inline-grid;place-items:center;min-width
 #title h1{font:400 clamp(2.5rem,6.6vw,5.4rem)/1.02 "Cinzel Decorative",var(--cap);color:var(--cream);text-shadow:0 2px 30px #1a0b33;max-width:9.5em;text-wrap:balance}
 #title .lede{max-width:30em;margin:1em 0 1.6em;font-size:1.18em;line-height:1.45;color:#eadcf5;text-shadow:0 1px 10px #0d0618}
 #title .row{display:flex;flex-wrap:wrap;gap:.7em}#title .btn{font-size:.92em;padding:.95em 1.5em}
-#title .foot{margin-top:1.6em;color:var(--mute);font-size:.82em}
+#title .foot{max-width:26em;margin-top:1.6em;color:var(--mute);font-size:.82em}
 #poster{position:fixed;inset:0;background:#140c22 url(assets/art/templu-exterior.webp) center/cover;transition:opacity 1.2s}#poster.off{opacity:0;pointer-events:none}
 
 /* fade between floors */
@@ -57,7 +57,7 @@ body:not(.touch) :is(#stick,#pads){display:none}body.touch #prompt kbd{display:n
 
 /* talk */
 #talk{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;width:min(900px,calc(100vw - 28px));pointer-events:auto;animation:up .22s}
-.box{position:relative;display:grid;grid-template-columns:148px 1fr;min-height:158px;background:linear-gradient(180deg,#25173ff7,#170d2afa);border:1px solid var(--line);box-shadow:0 0 0 4px #170d2ae0,0 0 0 5px var(--soft),0 18px 50px #0009;cursor:pointer;text-align:left}
+.box{position:relative;width:100%;display:grid;grid-template-columns:148px 1fr;min-height:158px;background:linear-gradient(180deg,#25173ff7,#170d2afa);border:1px solid var(--line);box-shadow:0 0 0 4px #170d2ae0,0 0 0 5px var(--soft),0 18px 50px #0009;cursor:pointer;text-align:left}
 .box.solo{grid-template-columns:1fr}.box .face{align-self:end;height:184px;width:158px;margin:-34px 0 0 -4px;background:center bottom/contain no-repeat;filter:drop-shadow(0 4px 10px #0009)}
 .box .say{padding:20px 30px 34px 20px;font-size:1.2em;line-height:1.42;min-height:158px}.box.solo .say{padding-left:34px;font-style:italic}
 .box .who{display:block;font:400 .72em/1.3 var(--cap);color:var(--gold);margin-bottom:.35em;letter-spacing:.03em}.box .say.P{font-family:var(--hand);font-size:.98em;line-height:1.75;color:#ffc58a}.box .say.G{font-family:var(--cap);letter-spacing:.05em;font-size:1.05em}
@@ -133,3 +133,4 @@ body:not(.touch) :is(#stick,#pads){display:none}body.touch #prompt kbd{display:n
 .door .card img{width:min(210px,50vw);box-shadow:0 10px 30px #000a}.door .card{grid-template-columns:auto 1fr;gap:24px;width:min(720px,100%)}.door .card>div{display:grid;gap:.7em;align-content:center;justify-items:start}@media(max-width:560px){.door .card{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}.thought{animation-duration:var(--d)!important}}
 @media(max-width:620px){#quest{font-size:.88em}.tool{width:44px;height:44px}#title{background:linear-gradient(0deg,#0d0618f0 20%,#0d061866 70%,#0d061822)}.card{padding:22px 20px}.padrow{gap:8px}}
+body:has(.desk) #toasts{top:auto;bottom:18px;right:auto;left:16px;justify-items:start}.sheet:focus-visible{outline:none}#wiki .head{margin-bottom:1.4em}#wiki .head .meta{margin-bottom:0}
