@@ -6,7 +6,7 @@ import { SFX } from './audio.js';
 const V = () => new THREE.Vector3(), clamp = THREE.MathUtils.clamp, _a = V(), _b = V(), _c = V();
 export const turn = (a, b, k) => { const d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + d * k; };
 const NAT = { Walk: .53, Trot: .95, Gallop_Run: 2.6, Stalk_Hunt: .19 }; // metres a second at which each clip's paws grip the floor
-const gait = (cat, sp, stalk) => { const n = stalk ? 'Stalk_Hunt' : sp < 1.15 ? 'Walk' : sp < 2.7 ? 'Trot' : 'Gallop_Run'; cat.play(n, .22, { speed: clamp(sp / NAT[n] / cat.k, .5, stalk ? 3.2 : 2.4) }); };
+const gait = (cat, sp, stalk) => { const n = stalk ? 'Stalk_Hunt' : sp < 1.15 ? 'Walk' : sp < 2.7 ? 'Trot' : 'Gallop_Run'; const was = cat.b.cur, from = /Walk|Trot|Gallop/.test(cat.curName) && cat.curName !== n && was ? (was.time / was.getClip().duration) % 1 : null; cat.play(n, .26, { phase: from, speed: clamp(sp / NAT[n] / cat.k, .5, stalk ? 3.2 : 2.4) }); };
 
 export class Player {
   constructor(world) { this.w = world; this.cat = new Cat({ coat: 'leba', form: 'four' }); this.p = V(); this.v = V(); this.vy = 0; this.yaw = Math.PI; this.air = 0; this.still = 0; this.lean = 0; this.pose = null; this.stepT = 0; this.speed = 0; world.scene.add(this.cat.root); }
@@ -16,7 +16,7 @@ export class Player {
   /** wish: direction on the ground (length 0..1), and what the paws are doing. */
   update(dt, wish, { run, stalk, jump, npcs }) {
     const c = this.cat; if (c.upright) { this.sync(dt); return; }
-    const mag = Math.min(1, wish.length()), top = stalk ? .62 : run ? 4.4 : mag < .6 ? 1.05 : 2.05, want = mag > .08 ? top * (mag < .6 ? Math.max(.5, mag / .6) : 1) : 0;
+    const mag = Math.min(1, wish.length()), top = stalk ? .62 : run ? 4.4 : mag < .6 ? 1.05 : 1.9, want = mag > .08 ? top * (mag < .6 ? Math.max(.5, mag / .6) : 1) : 0;
     if (want) { const to = Math.atan2(wish.x, wish.z); const before = this.yaw; this.yaw = turn(this.yaw, to, 1 - Math.exp(-dt * (this.speed > 3 ? 7 : 11))); this.lean += (clamp(Math.atan2(Math.sin(before - this.yaw), Math.cos(before - this.yaw)) / Math.max(dt, .001) * .035 * this.speed / 3, -.22, .22) - this.lean) * Math.min(1, dt * 8); this.pose = null; } else this.lean *= 1 - Math.min(1, dt * 8);
     const k = 1 - Math.exp(-dt * (this.air > 0 ? 2.2 : want > this.speed ? 7 : 12)); this.speed += (want - this.speed) * k; if (this.speed < .04 && !want) this.speed = 0; const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw); this.v.set(fx * this.speed, 0, fz * this.speed);
     if (jump && this.air <= 0) { this.vy = 5.5; this.air = .001; this.hung = false; this.speed = Math.max(this.speed, want * .9); c.play('Leap_Jump', .08, { once: true, speed: 1.35, at: .12 }); SFX.jump(); }
@@ -46,11 +46,11 @@ export class Npc {
   head(v) { return this.cat.headPos(v); }
   update(dt, me, talking) {
     const c = this.cat, d = Math.hypot(me.p.x - this.p.x, me.p.z - this.p.z); this.d = d; this.t += dt;
-    if (talking) { this.yaw = turn(this.yaw, Math.atan2(me.p.x - this.p.x, me.p.z - this.p.z), Math.min(1, dt * 5)); if (this.act === 'walk') { c.walk = 0; c.play('Idle'); } }
+    if (talking) { const to = Math.atan2(me.p.x - this.p.x, me.p.z - this.p.z), off = Math.atan2(Math.sin(to - this.yaw), Math.cos(to - this.yaw)); this.yaw += clamp(off, -dt * 3.4, dt * 3.4) * Math.min(1, .25 + Math.abs(off)); const step = Math.abs(off) > .22; if (c.upright) c.walk = step ? .32 : 0; else if (step && !/Loaf|Sit|Lick/.test(this.act || '')) gait(c, .3, false); else if (this.act === 'walk' || !this.act) c.play('Idle'); }
     else if (this.path) {
       const [tx, tz] = this.path[this.i], dx = tx - this.p.x, dz = tz - this.p.z, l = Math.hypot(dx, dz), sp = this.speed || .75, hold = !this.watch && d < .75 || this.pause > 0; this.pause = Math.max(0, (this.pause || 0) - dt);
       if (l < .15) { this.i = (this.i + 1) % this.path.length; if (Math.random() < .5) this.pause = .6 + Math.random() * 1.2; } else if (!hold) { const a = Math.atan2(dx, dz); this.yaw = turn(this.yaw, a, 1 - Math.exp(-dt * 5)); const f = Math.max(.15, Math.cos(a - this.yaw)); this.p.x += Math.sin(this.yaw) * sp * f * dt; this.p.z += Math.cos(this.yaw) * sp * f * dt; this.p.y = this.w.ground(this.p.x, this.p.z, this.p.y, .1); if (c.upright) c.walk = sp; else gait(c, sp * f, false); } if (hold && l >= .15) { if (c.upright) c.walk = 0; else c.play('Idle'); }
-    } else { this.yaw = turn(this.yaw, this.home, Math.min(1, dt * 2)); if (!c.upright) c.play(this.act || 'Idle'); }
+    } else { const off = Math.abs(Math.atan2(Math.sin(this.home - this.yaw), Math.cos(this.home - this.yaw))); this.yaw = turn(this.yaw, this.home, Math.min(1, dt * 2)); if (c.upright) c.walk = off > .22 ? .32 : 0; if (!c.upright) c.play(this.act || 'Idle'); }
     c.lookAt(this.here && (talking || (d < 3.2 && !this.watch && !this.sleepy && this.stance !== 'read' && this.stance !== 'cast')) ? me.head(this.lk ||= V()) : null); if (this.sleepy) c.sleepy = !talking && d > 2; if (this.eye) this.eye.visible = this.hunting && !talking; this.sync(dt);
   }
   /** Can this watch see (or hear) her? */

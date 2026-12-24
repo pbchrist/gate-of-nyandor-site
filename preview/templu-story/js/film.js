@@ -10,7 +10,7 @@ export const SHOTS = {
   leba3: { me: [1.1, -.1, .5], to: [1, -.05, .3], look: 'me', fov: 40, dur: 8 },
   guardian: { from: [-5.2, .5, -8.6], to: [-5.8, .6, -9.4], look: [-8.4, 5, -13.6], fov: 58, dur: 10 },
   guardian2: { from: [-6.2, 4.6, -9.2], to: [-6.7, 5.6, -10.2], look: [-8.3, 7.2, -15.6], fov: 42, dur: 7 },
-  door: { from: [-1.8, .9, -13], to: [-.7, 1.3, -14.6], look: [0, 3, -22], toLook: [0, 2.7, -22], fov: 50, dur: 5 },
+  door: { from: [-1.8, 1.6, -12], to: [-.7, 3, -14.4], look: [0, 4.8, -22], toLook: [0, 4.5, -22], fov: 50, dur: 5 },
   pageface: { from: [1.75, 1.05, -2.1], to: [1.5, 1.0, -1.95], look: 'me', fov: 40, dur: 10 },
   pageface2: { from: [-1.5, 1.0, -1.9], to: [-1.25, .95, -1.75], look: 'me', fov: 36, dur: 10 },
   page: { from: [0, 2.3, -1.2], to: [0, 2.05, -1.45], look: [0, .5, -2.12], fov: 40, dur: 12 },

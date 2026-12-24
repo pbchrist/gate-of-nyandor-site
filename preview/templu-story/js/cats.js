@@ -106,11 +106,13 @@ class Body {
   }
   // the mixer skips bones whose clip value has not changed, so our own turns are undone by hand each frame
   keep() { this.clean ||= Object.values(this.bones).map((o) => [o, new THREE.Quaternion()]); for (const [o, q] of this.clean) q.copy(o.quaternion); }
+  /** No joint turns faster than a cat could turn it: when three clips cross, a paw may not flick through itself. */
+  ease(dt) { const top = Math.max(.12, dt * 46); for (const c of this.clean) { const [o, , last] = c; if (!last) { c[2] = o.quaternion.clone(); continue; } const a = last.angleTo(o.quaternion); if (a > top && dt < .2) o.quaternion.copy(last.rotateTowards(o.quaternion, top)); else last.copy(o.quaternion); } }
   unpose() { if (this.clean) for (const [o, q] of this.clean) o.quaternion.copy(q); }
-  play(name, fade, { speed = 1, once = false, at = null, hold = false } = {}) {
+  play(name, fade, { speed = 1, once = false, at = null, hold = false, phase = null } = {}) {
     const clip = clips[this.form][name]; if (!clip) return null; const a = (this.actions[name] ||= this.mixer.clipAction(clip));
     if (this.cur === a) { a.timeScale = hold ? 0 : speed; if (at !== null && (once || hold)) a.time = at; if (once && !a.isRunning()) { a.reset(); a.play(); } return a; }
-    a.reset(); a.timeScale = hold ? 0 : speed; if (at !== null) a.time = at; a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat); a.clampWhenFinished = once; a.fadeIn(fade).play(); this.cur?.fadeOut(fade); this.cur = a; return a;
+    a.reset(); a.timeScale = hold ? 0 : speed; if (at !== null) a.time = at; else if (phase !== null) a.time = phase * clip.duration; a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat); a.clampWhenFinished = once; a.fadeIn(fade).play(); this.cur?.fadeOut(fade); this.cur = a; return a;
   }
 }
 
@@ -135,7 +137,7 @@ export class Cat {
   }
   lookAt(v) { this.look = v; }
   update(dt) {
-    this.t += dt; const b = this.b; b.unpose(); b.mixer.update(dt); b.keep(); if (this.upright) this.standing(dt); else this.tail(dt); this.gaze(dt);
+    this.t += dt; const b = this.b; b.unpose(); b.mixer.update(dt); b.keep(); if (!this.upright) b.ease(dt); if (this.upright) this.standing(dt); else this.tail(dt); this.gaze(dt);
     if ((this.blinkT -= dt) < 0) { this.blinkT = 1.6 + Math.random() * 5; this.blink = this.sleepy ? 0 : 1; }
     this.blink = Math.max(0, this.blink - dt * 5); const lid = this.asleep ? 1 : S(Math.min(1, this.blink) * Math.PI); b.u.uBlink.value += ((this.asleep ? 1 : Math.max(lid, this.sleepy ? .55 : 0)) - b.u.uBlink.value) * Math.min(1, dt * 22);
     b.u.uPupil.value += (this.pupil - b.u.uPupil.value) * Math.min(1, dt * 4);

@@ -85,6 +85,20 @@ export function armor(B, x, z, ry, col = '#d9b256') { B.at(x, 0, z, ry, () => { 
 export function inlay(B, x, y, z, d, k = 4, ry = 0) { B.add(`inlay:${k}`, P.plane(), x, y + .006, z, d, d, 1, '#ffffff', -PI / 2, 0, ry); B.add('gold', P.tor(.012), x, y + .004, z, d, d, 1, GOLD, PI / 2); }
 /** Where somebody has been studying on the floor and not tidied up. */
 export function nook(B, x, z, ry = 0, big = true) { B.at(x, 0, z, ry, () => { cushion(B, 0, 0, undefined, .62); if (big) cushion(B, .62, -.34, undefined, .48); openBook(B, -.1, .012, .62, .3, .46); bookStack(B, -.6, 0, .1, 4 + (B.r() * 4 | 0)); for (let i = 0; i < 3; i++) scroll(B, .5 + i * .09, 0, .5 + B.r() * .2, B.r(), .36); candles(B, -.62, 0, .55, 3); quill(B, .32, .0, .72); papers(B, .2, 0, 1, 4, .9); }); }
+/** A Councilmember's seat: oak and velvet, ears on the crest, a small brass cat keeping each arm. Faces +z. */
+export function throne(B, dye) {
+  B.box('wood', 0, .1, 0, .94, .16, .82, DARK); B.box('gold', 0, .25, 0, .97, .03, .85, GOLD); for (const s of [-1, 1]) for (const z of [-.34, .34]) B.add('wood', P.lathe('paw', [[0, 0], [.5, 0], [.56, .2], [.42, .5], [.34, .7], [.4, 1]], 12), s * .4, 0, z, .17, .12, .17, WOOD);
+  B.add('cloth', P.sph(), 0, .3, .02, .86, .18, .76, dye);
+  for (const s of [-1, 1]) {
+    B.box('wood', s * .44, .26, .02, .09, .3, .1, WOOD); B.box('wood', s * .44, .26, .32, .09, .3, .09, WOOD); B.box('wood', s * .44, .54, .02, .13, .06, .74, WOOD); B.add('cloth', P.sph(), s * .44, .6, -.02, .11, .05, .5, dye); B.inst('sit', s * .44, .6, .3, .2, 0, GOLD);
+    B.add('wood', P.lathe('post', [[.5, 0], [.5, .06], [.34, .09], [.42, .3], [.3, .5], [.42, .7], [.34, .88], [.5, .92], [.5, 1]], 14), s * .43, .2, -.38, .12, 1.3, .12, WOOD); B.add('gold', P.lathe('fin', [[0, 0], [.4, 0], [.5, .25], [.3, .5], [.1, .7], [0, 1]], 12), s * .43, 1.5, -.38, .12, .2, .12, GOLD);
+    B.add('wood', P.cone(4), s * .27, 1.72, -.38, .24, .3, .08, WOOD, 0, 0, s * -.24); B.add('cloth', P.cone(4), s * .27, 1.7, -.35, .13, .18, .05, dye, 0, 0, s * -.24);
+  }
+  B.box('wood', 0, .3, -.38, .8, 1.26, .07, DARK); B.add('wood', P.archfill(), 0, 1.5, -.345, .84, .3, 1, WOOD); B.add('wood', P.archfill(), 0, 1.5, -.415, .84, .3, 1, WOOD, 0, PI); B.box('gold', 0, 1.47, -.38, .84, .035, .1, GOLD);
+  for (const [z, r] of [[-.33, 0], [-.43, PI]]) B.at(0, 0, z, r, () => { // buttoned velvet before, the Guild's paw behind
+    B.box('cloth', 0, .42, 0, .64, .98, .035, dye); if (!r) for (let a = 0; a < 3; a++) for (let b = 0; b < 4 - a % 2; b++) B.add('gold', P.sph(), (b - (3 - a % 2) / 2) * .16, .66 + a * .28, .022, .03, .03, .02, GOLD);
+    else { B.add('gold', P.tor(.05), 0, .92, .025, .42, .42, .4, GOLD); B.add('gold', P.sph(), 0, .89, .025, .16, .13, .04, GOLD); for (const u of [-.13, -.05, .05, .13]) B.add('gold', P.sph(), u, 1.03 - Math.abs(u) * .5, .025, .06, .08, .04, GOLD); } for (const e of [-1, 1]) B.box('gold', e * .33, .42, .01, .025, .98, .04, GOLD); for (const y of [.42, 1.38]) B.box('gold', 0, y, .01, .68, .025, .04, GOLD); });
+}
 export function basin(B, x, z, s = 1, col = '#6ac8ff') {
   const cream = '#f3dfbf'; B.add('stone', P.lathe('basin', [[0, 0], [.44, 0], [.44, .05], [.38, .07], [.38, .1], [.24, .14], [.17, .2], [.15, .34], [.2, .37], [.2, .41], [.15, .44], [.2, .54], [.5, .76], [.54, .8], [.54, .86], [.45, .86], [.36, .72], [0, .68]], 32), x, 0, z, s, s, s, cream);
   for (const [y, w, t] of [[.86, 1.02, .025], [.785, 1.05, .018], [.39, .42, .05], [.06, .88, .02]]) B.add('gold', P.tor(t), x, s * y, z, s * w, s * w, s * .5, GOLD, PI / 2);
