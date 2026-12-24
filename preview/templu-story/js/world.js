@@ -6,7 +6,7 @@ import { UnrealBloomPass } from '../vendor/post/UnrealBloomPass.js';
 import { OutputPass } from '../vendor/post/OutputPass.js';
 import { Builder, cut, AMETHYST, GLOW, pending, tex } from './kit.js';
 import { FLOORS } from './floors.js';
-import { bakeStatue, guardEyes, CAT_U } from './cats.js';
+import { stones, guardEye, CAT_U } from './cats.js';
 import { RIFT } from './rift.js';
 
 export const QUALITY = { min: { px: .7, lights: 2, shadow: 0, bloom: false }, low: { px: 1, lights: 4, shadow: 0, bloom: false }, mid: { px: 1.5, lights: 6, shadow: 1024, bloom: false }, high: { px: 2, lights: 8, shadow: 2048, bloom: true } };
@@ -35,11 +35,11 @@ export class World {
   resize(w, h) { this.w = w; this.h = h; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.comp?.setPixelRatio(this.r.getPixelRatio()); this.comp?.setSize(w, h); GLOW.uPx.value = h * this.r.getPixelRatio() / (2 * Math.tan(this.cam.fov * Math.PI / 360)); }
   statues() {
     if (this.sg) return this.sg; const m = (o) => new THREE.MeshStandardMaterial({ roughness: .42, metalness: .35, envMapIntensity: 1.2, ...o });
-    const up = bakeStatue('Lick_Paw', .12, .0035, ['Lick_Paw', 1.35, /^(scapula|upperarm|forearm|hand|f_digit\w*|jnt_(wrist|elbow|shoulder))R?.*R_/]); const gem = m({ roughness: .26, metalness: .08, emissive: '#2c1458', emissiveIntensity: .5, envMapIntensity: 1.5 }); gem.onBeforeCompile = (s) => { // the same amethyst as the walls: clouded, cracked, and lit a little from within
+    const gem = m({ roughness: .34, metalness: .06, emissive: '#2c1458', emissiveIntensity: .5, envMapIntensity: 1.5 }); gem.onBeforeCompile = (s) => { // the same amethyst as the walls: clouded, cracked, and lit a little from within
       s.uniforms.uT = AMETHYST.uT; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vG;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvG=position*8.6;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vG; uniform float uT; float gh(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); } float gn(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(gh(i),gh(i+vec3(1,0,0)),f.x),mix(gh(i+vec3(0,1,0)),gh(i+vec3(1,1,0)),f.x),f.y),mix(mix(gh(i+vec3(0,0,1)),gh(i+vec3(1,0,1)),f.x),mix(gh(i+vec3(0,1,1)),gh(i+vec3(1,1,1)),f.x),f.y),f.z); }`).replace('#include <color_fragment>', `#include <color_fragment>
-float g1=gn(vG*.9), g2=gn(vG*2.3+g1*2.), g3=gn(vG*vec3(9.,2.4,9.)); float ck=smoothstep(.93,1.,1.-abs(gn(vG*1.15+7.)*2.-1.))+.6*smoothstep(.95,1.,1.-abs(gn(vG*2.6+3.)*2.-1.)); diffuseColor.rgb*=mix(vec3(.42,.3,.62),vec3(1.18,1.05,1.2),g1*.55+g2*.45)*(.82+.3*g3);`).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance*=.4+g2*1.3; totalEmissiveRadiance+=vec3(.42,.2,.8)*ck*(.5+.2*sin(uT*.8+vG.y*.6));'); };
-    return this.sg = { eyes: { geometry: guardEyes(up.userData.at), material: new THREE.MeshBasicMaterial({ vertexColors: true }) }, sit: { geometry: bakeStatue('Lick_Paw', .12, .012), material: m({}) }, raise: { geometry: up, material: gem } };
+float g1=gn(vG*.9), g2=gn(vG*2.3+g1*2.), g3=gn(vG*vec3(9.,2.4,9.)); float ck=smoothstep(.93,1.,1.-abs(gn(vG*1.15+7.)*2.-1.))+.6*smoothstep(.95,1.,1.-abs(gn(vG*2.6+3.)*2.-1.)); diffuseColor.rgb*=mix(vec3(.42,.3,.62),vec3(1.18,1.05,1.2),g1*.55+g2*.45)*(.82+.3*g3);`).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance*=.4+g2*1.3; totalEmissiveRadiance+=vec3(.24,.11,.48)*ck*(.5+.2*sin(uT*.8+vG.y*.6));'); };
+    return this.sg = { eyes: { geometry: guardEye(), material: new THREE.MeshBasicMaterial({ vertexColors: true }) }, sit: { geometry: stones.sit, material: m({}) }, raise: { geometry: stones.raised, material: gem } };
   }
   async load(id) {
     this.unload(); const F = this.F = FLOORS[id], B = this.B = new Builder(hash(id)); F.build(B); this.floor = B.build(this.statues()); this.scene.add(this.floor);

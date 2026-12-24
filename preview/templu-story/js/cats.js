@@ -40,6 +40,7 @@ const coatURL = (coat, form) => `coats/${form}-${coat}.webp`;
 export async function loadCats(root = 'assets/', forms = ['four', 'stand', 'bare']) {
   base = root; const L = new GLTFLoader();
   await Promise.all(forms.map(async (f) => { const g = await L.loadAsync(`${base}models/${f}.glb`); body[f] = g.scene; clips[f] = {}; for (const a of g.animations) clips[f][a.name.replace(/^Cat_/, '')] = a; }));
+  (await L.loadAsync(`${base}models/statues.glb`)).scene.traverse((o) => { if (o.isMesh) stones[o.name] = o.geometry.scale(STONE_K, STONE_K, STONE_K); });
 }
 
 function furMaterial(form, coat, stream) {
@@ -192,21 +193,13 @@ function hat(head) {
   const crown = new THREE.LatheGeometry([[.056, 0], [.056, .03], [.05, .062], [.036, .076], [.018, .07], [0, .066]].map(([x, y]) => new THREE.Vector2(x, y)), 28); const bd = new THREE.CylinderGeometry(.058, .058, .014, 28, 1, true); bd.translate(0, .012, 0); g.add(new THREE.Mesh(brim, m), new THREE.Mesh(crown, m), new THREE.Mesh(bd, band)); g.traverse((o) => { o.castShadow = true; }); g.position.set(-.004, .112, .004); g.rotation.set(-.12, .3, .07); head.add(g); return g;
 }
 
-/** Freeze the bare cat in a pose and thin it out: statues and stone Guardians. */
-export function bakeStatue(clip, t, cell = .011, paw = null) { // paw: [clip, time, bones] borrows one leg from another pose
-  const m = cloneSkinned(body.bare); let me; m.traverse((o) => { if (o.isSkinnedMesh) me = o; }); const mx = new THREE.AnimationMixer(m); mx.clipAction(clips.bare[clip]).play(); mx.setTime(t); if (paw) { const q = []; m.traverse((o) => { if (o.isBone && !paw[2].test(o.name)) q.push([o, o.quaternion.clone(), o.position.clone()]); }); mx.stopAllAction(); mx.clipAction(clips.bare[paw[0]]).play(); mx.setTime(paw[1]); for (const [o, r, p] of q) { o.quaternion.copy(r); o.position.copy(p); } } m.updateMatrixWorld(true); me.skeleton.update();
-  const at = {}; m.traverse((o) => { if (/^(eyeL|eyeR|head)_/.test(o.name)) at[o.name.split('_')[0]] = o.getWorldPosition(new THREE.Vector3()); });
-  const g = me.geometry, n = g.attributes.position.count, key = new Map(), sum = [], id = new Int32Array(n), v = new THREE.Vector3();
-  for (let i = 0; i < n; i++) { me.getVertexPosition(i, v); const k = `${Math.round(v.x / cell)},${Math.round(v.y / cell)},${Math.round(v.z / cell)}`; let j = key.get(k); if (j === undefined) { j = sum.length; key.set(k, j); sum.push([0, 0, 0, 0]); } const s = sum[j]; s[0] += v.x; s[1] += v.y; s[2] += v.z; s[3]++; id[i] = j; }
-  const pos = new Float32Array(sum.length * 3); let lo = 9; sum.forEach((s, i) => { pos[i * 3] = s[0] / s[3]; pos[i * 3 + 1] = s[1] / s[3]; pos[i * 3 + 2] = s[2] / s[3]; lo = Math.min(lo, pos[i * 3 + 1]); }); for (let i = 1; i < pos.length; i += 3) pos[i] -= lo;
-  const ix = [], seen = new Set(), a = g.index.array; for (let i = 0; i < a.length; i += 3) { const x = id[a[i]], y = id[a[i + 1]], z = id[a[i + 2]]; if (x === y || y === z || x === z) continue; const k = [x, y, z].sort((p, q) => p - q).join(); if (seen.has(k)) continue; seen.add(k); ix.push(x, y, z); }
-  const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(pos, 3)); o.setIndex(ix); for (const k in at) at[k].y -= lo; o.userData.at = at; o.computeVertexNormals(); return o;
+/** The carved cats, from tools/sculpt-statues.py: `sit` for every plinth, `raised` for the door Guardians. */
+export const stones = {};
+/** A stone Guardian's open eye, burning in the socket that was carved for it. */
+export function guardEye() {
+  const out = [], put = (c, r, d, sx, sy, sz) => { const g = new THREE.SphereGeometry(r, 28, 18).scale(sx, sy, sz).translate(0, 0, d).rotateY(-.55).translate(-.0455, .786, .163).scale(STONE_K, STONE_K, STONE_K).toNonIndexed(), n = g.attributes.position.count, a = new Float32Array(n * 3), k = new THREE.Color(c); for (let i = 0; i < n; i++) k.toArray(a, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); out.push(g); };
+  put('#ffb020', .0185, 0, 1.56, 1.02, 1); put('#1a0626', .0185, .0014, .2, .94, .97);
+  const n = out.reduce((a, g) => a + g.attributes.position.count, 0), o = new THREE.BufferGeometry(); for (const k of ['position', 'color']) { const a = new Float32Array(n * 3); let i = 0; for (const g of out) { a.set(g.attributes[k].array, i); i += g.attributes[k].array.length; } o.setAttribute(k, new THREE.BufferAttribute(a, 3)); } return o;
 }
-/** A stone Guardian's eyes: one wide open and burning, one shut. In the statue's own space. */
-export function guardEyes(at) {
-  const f = at.eyeL.clone().add(at.eyeR).multiplyScalar(.5).sub(at.head).setY(0).normalize(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), f), out = [], put = (g, c, p, d, sx, sy, sz) => { g.scale(sx, sy, sz); g.applyQuaternion(q); g.translate(p.x + f.x * d, p.y, p.z + f.z * d); const n = g.attributes.position.count, a = new Float32Array(n * 3), k = new THREE.Color(c); for (let i = 0; i < n; i++) k.toArray(a, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); out.push(g.toNonIndexed()); };
-  const mid = at.eyeL.clone().add(at.eyeR).multiplyScalar(.5), L = mid.clone().lerp(at.eyeL, .74), R = mid.clone().lerp(at.eyeR, .74); L.y -= .0125; R.y -= .0125;
-  put(new THREE.SphereGeometry(.0155, 20, 14), '#ffb020', L, .007, 1.05, .92, 1); put(new THREE.SphereGeometry(.0155, 14, 12), '#1a0626', L, .0128, .2, .82, .72); put(new THREE.TorusGeometry(.012, .0011, 6, 16, Math.PI).rotateZ(Math.PI), '#3a1668', R, .0145, 1, .45, 1);
-  const n = out.reduce((a, g) => a + g.attributes.position.count, 0), o = new THREE.BufferGeometry(); for (const [k, c] of [['position', 3], ['color', 3]]) { const a = new Float32Array(n * c); let i = 0; for (const g of out) { a.set(g.attributes[k].array, i); i += g.attributes[k].array.length; } o.setAttribute(k, new THREE.BufferAttribute(a, c)); } return o;
-}
+const STONE_K = .803; // the sculpts are one unit tall, a living cat sits at about three quarters of one
 const _v = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _q4 = new THREE.Quaternion(), _q5 = new THREE.Quaternion(), _q6 = new THREE.Quaternion(), _e = new THREE.Euler();

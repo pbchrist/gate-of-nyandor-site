@@ -30,7 +30,7 @@ Text that belongs to a book stays sealed until the reader answers two watchwords
 
 ## How it is put together
 
-`main.js` ties it together. `floors.js`, `props.js` and `kit.js` build the rooms from merged pieces, `world.js` lights them and answers collisions, `rift.js` cuts the other telling into a sphere, `cats.js` and `actors.js` are the cats, `fx.js` the candle and motes, `folio.js` the papers, satchel and Casebook, `wiki.js` the Index, `audio.js` makes every sound in code.
+`main.js` ties it together. `floors.js`, `props.js` and `kit.js` build the rooms from merged pieces, `world.js` lights them and answers collisions, `rift.js` cuts the other telling into a sphere, `cats.js` and `actors.js` are the cats, `tools/sculpt-statues.py` carves the stone ones (`assets/models/statues.glb`), `fx.js` the candle and motes, `folio.js` the papers, satchel and Casebook, `wiki.js` the Index, `audio.js` makes every sound in code.
 
 Coats are repainted by the scripts in `tools/`.
 
