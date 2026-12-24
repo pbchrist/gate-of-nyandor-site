@@ -3,7 +3,7 @@ import * as THREE from '../vendor/three.module.js';
 import { S, save, wipe, data, bead, watchwords, BOOK } from './save.js';
 import * as UI from './ui.js';
 import { SFX, wake, ambience, tick as hum, setSound } from './audio.js';
-import { openIndex, loadIndex, titleOf, recordOf, isOpen } from './wiki.js';
+import { openIndex, loadIndex, titleOf, recordOf, isOpen, terms, brief } from './wiki.js';
 import { paper, satchel, proof, loadPapers } from './folio.js';
 import { STORY, ORDER, INK, WHO, interactables } from './story.js';
 import { TALK } from './cast.js';
@@ -78,6 +78,7 @@ async function talk(n) {
       await UI.say(topics[i][1]); S.topics[`${key}:${i}`] = 1; save(); g.find(topics[i][2]); }
   } finally { talkNow = null; UI.setNpc(null); me.cat.lookAt(null); me.cat.talking = 0; stand(false); release(); goal(); }
 }
+UI.hooks.terms = terms; UI.hooks.brief = brief;
 UI.hooks.speak = (k, coat, dur) => { for (const n of npcs) n.cat.talking = 0; if (!me) return; me.cat.talking = 0; if (!k) return; if (k === 'L') { me.cat.talking = dur; talkNow?.speakTo?.(me); return; } const n = k === '#' ? talkNow : npcs.find((x) => x.coat === WHO[k]?.[1]); if (n) { n.cat.talking = dur; if (n === talkNow) n.speakTo?.(n); } };
 
 /* ------------------------------------------------------------ using things */

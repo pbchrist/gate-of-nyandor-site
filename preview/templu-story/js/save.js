@@ -1,5 +1,5 @@
 // What the reader has done and proven. Kept only in this browser.
-const KEY = 'nyandor-templu-story-1', blank = () => ({ f: {}, found: {}, reader: null, rounds: {}, ling: [], contra: [], pins: [], cases: {}, words: {}, strikes: {}, faces: {}, topics: {}, echoes: {}, items: {}, floor: null, been: {}, opts: { q: 'auto', sound: true, big: false } });
+const KEY = 'nyandor-templu-story-1', blank = () => ({ f: {}, found: {}, reader: null, rounds: {}, ling: [], contra: [], pins: [], cases: {}, words: {}, strikes: {}, faces: {}, topics: {}, echoes: {}, told: {}, items: {}, floor: null, been: {}, opts: { q: 'auto', sound: true, big: false } });
 export let S = blank(); try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) S = Object.assign(S, o, { opts: Object.assign(S.opts, o.opts) }); } catch { /* private mode: play on, unsaved */ }
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* as above */ } };
 export const wipe = () => { const o = S.opts, w = S.words; for (const k of Object.keys(S)) delete S[k]; Object.assign(S, blank(), { opts: o, words: w }); save(); };
