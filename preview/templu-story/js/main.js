@@ -12,7 +12,11 @@ let echoes = {}; // what a reader can blurt out to a cat, once they've proven th
 let arrived = null; // the doorway is safe: nobody hunts her until she steps out of it
 
 const { $, touch } = UI, V = () => new THREE.Vector3(), Q = new URLSearchParams(location.search), wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
-const AMB = { EXT: [98, 0], F1: [110, 0], F2: [123.5, 0], F3: [92.5, 1], F4: [130.8, 0], F5: [87.3, 1], F6: [116.5, 0], B1: [82.4, 1], B2: [77.8, 1], B3: [98, 0], B4: [73.4, 1], B5: [65.4, 0], B6: [61.7, 1] };
+// [root note, minor?, what the air is doing, [what happens in it, about every so many seconds]]
+const AMB = {
+  EXT: [98, 0, ['wind', 'water'], [['bird', 14], ['leaf', 6]]], F1: [110, 0, ['fire', 'hush'], [['spit', .8], ['paws', 24], ['leaf', 17]]], F2: [123.5, 0, ['fire'], [['ring', 5], ['glass', 6], ['spit', 2]]], F3: [92.5, 1, ['draft', 'fire'], [['spit', 1.2], ['scrape', 19]]], F4: [130.8, 0, ['water'], [['drip', 2.6], ['tock', 3], ['glass', 15]]], F5: [87.3, 1, ['wind'], [['creak', 9], ['spit', 3]]], F6: [116.5, 0, ['wind', 'draft'], [['glass', 7]]],
+  B1: [82.4, 1, ['hush', 'draft'], [['leaf', 4], ['creak', 9], ['spit', 2.5]]], B2: [77.8, 1, ['draft'], [['leaf', 8], ['tock', 9]]], B3: [98, 0, ['hush'], [['leaf', 6], ['glass', 9], ['spit', 2.5]]], B4: [73.4, 1, ['deep', 'draft'], [['scrape', 13], ['creak', 11], ['drip', 9]]], B5: [65.4, 0, ['breath', 'deep'], [['ring', 12], ['spit', 4]]], B6: [61.7, 1, ['deep'], [['groan', 13], ['drip', 7]]],
+};
 /** What opens the way on from each floor. */
 const DONE = { F3: 'F3done', F4: 'F4done', F5: 'writ', F2: 'F2done', B1: 'B1done', B2: 'B2done', B3: 'locus', B4: 'B4done', B5: 'B5done', F1: 'writ', EXT: 'gate' };
 let W, me, rig, motes, candle, shell, RIFT, Actors, FX, COATS, npcs = [], items = [], doors = {}, near = null, talkNow = null, started = false, travelling = false, riftWant = false, riftR = 0, catching = false, time = 0;
@@ -140,7 +144,8 @@ function step(dt) {
   const stalk = free && (key.q || key.control || stalkHeld), pose = me.pose; if (!travelling && (free || !talkNow)) me.update(dt, wish, { run: key.shift || stick.run, stalk, jump: free && jumpQ, npcs }); else me.sync(dt); if (!free) me.pose = pose; jumpQ = false;
   const hunt = hunted(); for (const n of npcs) { n.hunting = n.watch && hunt; n.update(dt, me, n === talkNow); if (n.hunting && free && !catching) { const v = n.sees(me, W); n.alert = Math.max(0, n.alert + (v === 2 ? dt * (n.d < 1.4 ? 4 : 1.5) / mercy() : v === 1 ? dt * 1.6 : -dt * 1.2)); if (n.eye) { n.eye.material.uniforms.k.value = .3 + n.alert * .7; n.eye.material.uniforms.c.value.set(n.alert > .35 ? '#ff5a3a' : '#ffb45a'); } if (n.alert > .3 && v) n.yaw = Actors.turn(n.yaw, Math.atan2(me.p.x - n.p.x, me.p.z - n.p.z), dt * 3); if (n.alert >= 1) caught(n); } }
   riftR += ((riftWant ? 3.4 : 0) - riftR) * Math.min(1, dt * 4); if (riftR < .02) riftR = 0; RIFT.uRiftR.value = riftR; RIFT.uRiftC.value.set(me.p.x, me.p.y + .7, me.p.z); shell.update(RIFT.uRiftC.value, riftR); candle.update(dt, me); motes.update(dt); rig.update(dt, me); W.update(dt, me.p); if (glowUp) W.r.toneMappingExposure += (((W.F.mood.exp || 1.1) + glowUp * .28) - W.r.toneMappingExposure) * dt;
-  if (free) { STORY[S.floor].tick?.(g); if (!UI.busy()) scan(); if ((beat = (beat + 1) % 15) === 0) goal(); mark(); hum(dt); }
+  if (free) { STORY[S.floor].tick?.(g); if (!UI.busy()) scan(); if ((beat = (beat + 1) % 15) === 0) goal(); mark(); }
+  hum(dt, candle?.on, riftWant);
 }
 function mark() { const m = UI.H.mark, q = g.goal, p = q && at(q[1]); if (!p) { m.hidden = true; return; } const d = Math.hypot(p.x - me.p.x, p.z - me.p.z); m.hidden = d < 1.5 && Math.abs(p.y - me.p.y) < 1; if (m.hidden) return; _p.set(p.x, p.y + 1.55, p.z).project(W.cam); let { x, y } = _p; const back = _p.z > 1; if (back) { x = -x; y = -1; } const ex = 1 - 60 / innerWidth, ey = 1 - 110 / innerHeight; x = Math.max(-ex, Math.min(ex, x)); y = Math.max(-ey * .8, Math.min(1 - 2 * 130 / innerHeight, y)); if (back) x = x > 0 ? ex : -ex; m.style.transform = `translate(${(x + 1) / 2 * innerWidth}px,${(1 - y) / 2 * innerHeight}px)`; $('b', m).textContent = d > 4 ? `${Math.round(d)}` : ''; }
 let last = 0, slow = 0, fast = 0, frames = 0; function loop(t) {

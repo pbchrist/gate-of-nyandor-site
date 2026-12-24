@@ -210,7 +210,7 @@ function merge(list) { list = list.map((g) => g.index ? g.toNonIndexed() : g); c
 /* ================================================================== builder */
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color(), _v = new THREE.Vector3(), _n = new THREE.Matrix3();
 export class Builder {
-  constructor(seed = 1) { this.batch = new Map(); this.stack = [new THREE.Matrix4()]; this.boxes = []; this.lights = []; this.glows = []; this.anims = []; this.extra = new THREE.Group(); this.insts = new Map(); this.r = rng(seed); this.stream = null; this.spots = {}; this.zones = []; }
+  constructor(seed = 1) { this.batch = new Map(); this.stack = [new THREE.Matrix4()]; this.boxes = []; this.lights = []; this.glows = []; this.anims = []; this.extra = new THREE.Group(); this.insts = new Map(); this.r = rng(seed); this.stream = null; this.spots = {}; this.zones = []; this.soft = []; }
   get M() { return this.stack[this.stack.length - 1]; }
   at(x, y, z, ry, f) { const m = new THREE.Matrix4().makeRotationY(ry || 0).setPosition(x, y, z); this.stack.push(this.M.clone().multiply(m)); f(this); this.stack.pop(); return this; }
   w(x, y, z) { return new THREE.Vector3(x, y, z).applyMatrix4(this.M); }

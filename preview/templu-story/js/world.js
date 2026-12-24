@@ -64,6 +64,8 @@ vec3 g=floor(d*150.); float s=step(.9975,h(g))*smoothstep(.12,.5,d.y); c+=s*(.5+
   stream() { return RIFT.uRiftSide.value ? 'dp' : 'fv'; }
   /** Highest surface under a point that a cat at height y could be standing on. */
   ground(x, z, y, r = .1, step = .34) { let g = this.F.id === 'EXT' || true ? 0 : -9; for (const b of this.boxes) { if (b.off || !this.live(b, x, z)) continue; if (x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r && b.y1 <= y + step && b.y1 > g) g = b.y1; } return g; }
+  /** What a paw comes down on. */
+  tread(p) { if (this.F.tread) { const k = this.F.tread(p); if (k) return k; } if (p.y < .2) for (const [x, z, w, d] of this.B.soft) if (Math.abs(p.x - x) < w && Math.abs(p.z - z) < d) return 'rug'; return p.y > .3 && this.F.climb || 'stone'; }
   live(b, x, z) { if (!b.stream) return true; const c = RIFT.uRiftC.value, inside = RIFT.uRiftR.value > .05 && Math.hypot(x - c.x, z - c.z) < RIFT.uRiftR.value; return (inside !== !!RIFT.uRiftSide.value ? 'dp' : 'fv') === b.stream; }
   /** Slide a circle out of everything taller than a step. */
   push(p, y, r, step = .34, tall = .4) { for (let it = 0; it < 3; it++) for (const b of this.boxes) { if (b.off || b.y1 <= y + step || b.y0 >= y + tall) continue; const cx = Math.max(b.x0, Math.min(p.x, b.x1)), cz = Math.max(b.z0, Math.min(p.z, b.z1)); let dx = p.x - cx, dz = p.z - cz, d = dx * dx + dz * dz; if (d >= r * r || !this.live(b, p.x, p.z)) continue; if (d > 1e-8) { d = Math.sqrt(d); p.x += dx / d * (r - d); p.z += dz / d * (r - d); } else { const o = [[p.x - b.x0 + r, -1, 0], [b.x1 - p.x + r, 1, 0], [p.z - b.z0 + r, 0, -1], [b.z1 - p.z + r, 0, 1]].sort((a, c) => a[0] - c[0])[0]; p.x += o[1] * o[0]; p.z += o[2] * o[0]; } } return this.keepIn(p); }
