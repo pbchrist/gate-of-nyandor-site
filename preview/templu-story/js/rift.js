@@ -20,5 +20,14 @@ vRW=(modelMatrix*rw_).xyz;`);
 float rd=distance(vRW,uRiftC)+sin(vRW.x*7.+uTimeR*3.)*.05+sin(vRW.y*9.-uTimeR*4.)*.05-uRiftR;
 bool insideR=rd<0.; float here=insideR?1.-uRiftSide:uRiftSide; if(abs(here-uMine)>.5) discard;`)
     .replace('#include <dithering_fragment>', `#include <dithering_fragment>
-if(uRiftR>.01){ float eg=smoothstep(.22,0.,abs(rd)); gl_FragColor.rgb+=mix(vec3(.31,.58,.97),vec3(.95,.47,.3),uMine)*eg*1.6; }`);
+if(uRiftR>.01){ float eg=smoothstep(.1,0.,abs(rd)); gl_FragColor.rgb+=mix(vec3(.31,.58,.97),vec3(.95,.47,.3),uMine)*eg*1.3; }`);
+}
+
+/** Everything else in the room takes the other telling's light while it is inside the sphere: copper and shadow. */
+export function gradeRift(s) {
+  Object.assign(s.uniforms, { uRiftC: RIFT.uRiftC, uRiftR: RIFT.uRiftR, uTimeR: RIFT.uTimeR });
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGW;').replace('#include <project_vertex>', '#include <project_vertex>\nvGW=(modelMatrix*vec4(transformed,1.)).xyz;');
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vGW; uniform vec3 uRiftC; uniform float uRiftR,uTimeR;').replace('#include <tonemapping_fragment>', `
+if(uRiftR>.01){ float gd=distance(vGW,uRiftC)+sin(vGW.x*7.+uTimeR*3.)*.05+sin(vGW.z*9.-uTimeR*4.)*.05-uRiftR, gi=smoothstep(.05,-.05,gd); vec3 c0=gl_FragColor.rgb; float gl=dot(c0,vec3(.35,.4,.25)); vec3 cu=mix(vec3(.62,.16,.05),vec3(1.75,.80,.36),clamp(gl*1.6,0.,1.))*gl*1.2; gl_FragColor.rgb=mix(c0,cu,gi*.82); gl_FragColor.rgb+=vec3(1.,.42,.16)*(smoothstep(.55,0.,-gd)*gi*.28+smoothstep(.06,0.,abs(gd))*.9); }
+#include <tonemapping_fragment>`);
 }

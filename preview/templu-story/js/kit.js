@@ -1,7 +1,7 @@
 // Everything the rooms are made of. A Builder collects thousands of small pieces and merges them
 // into one mesh per material, so a crowded library still costs about twenty draw calls.
 import * as THREE from '../vendor/three.module.js';
-import { applyRift } from './rift.js';
+import { applyRift, gradeRift } from './rift.js';
 
 const PI = Math.PI, TAU = PI * 2;
 export const rng = (seed) => { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
@@ -135,6 +135,7 @@ export function mat(key) {
   }
   if (stream) { m.userData.stream = stream; m.onBeforeCompile = (s) => applyRift(s, m); }
   if (kind === 'wall') crystalWall(m, 2.1, '#5a2aa8'); if (kind === 'floor') crystalWall(m, 2.3, '#1c0d38');
+  if (!stream && !/^(pool|shade|glow|runes|jar)$/.test(kind)) { const was = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { was?.call(m, s, r); gradeRift(s); }; }
   m.customProgramCacheKey = () => `${kind}${stream ? 'R' : ''}`; m.name = key; M.set(key, m); return m;
 }
 

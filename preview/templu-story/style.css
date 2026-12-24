@@ -138,3 +138,4 @@ body.touch #prompt{bottom:244px}
 @media(max-width:900px){body:has(.desk) #toasts{top:10px;bottom:auto}.deskbar{position:sticky;bottom:-14px;padding:10px 0 14px;background:linear-gradient(0deg,#0d0618 70%,#0d061800);z-index:6}}
 @media(max-width:760px){#wiki header{flex-wrap:nowrap;gap:10px}#wiki .ct,#wiki.reading header h2{display:none}#wiki.reading header{justify-content:space-between}.pane header h2{font-size:1.05em}.pane:not(#wiki) header h2{display:none}.tabs{flex:1}.pane .body{padding-top:18px}}
 @media(max-width:900px){.desk,.desk.casing{place-items:start stretch;align-content:start}}
+@media(max-width:900px){body:has(#wiki) #toasts{top:auto;bottom:16px}}
