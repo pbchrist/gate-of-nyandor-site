@@ -18,7 +18,7 @@ export const COATS = {
   syrass: { name: 'Senior Instructor Syrass', eye: '#39d3c4', lid: '#5e5a5c', book: true, s: 1.04, stout: .93 },
   kaelen: { name: "Senior Archivist K'aelen", eye: '#6fb8ec', lid: '#a58a70', s: .98 },
   bushymane: { name: "U'tara Bushymane", eye: '#e6cc52', lid: '#9a9ba3', book: true, s: 1.05, stout: 1.16 },
-  cat: { name: 'C.A.T.', eye: '#ffb22e', lid: '#4c443e', book: true, s: 1.02, hat: true },
+  cat: { grey: true, name: 'C.A.T.', eye: '#ffb22e', lid: '#4c443e', book: true, s: 1.02, hat: true },
   axmar: { name: 'Professor Axmar', eye: '#d9b25a', lid: '#5a4a3c', s: 1.04 }, vella: { name: 'Senior Instructor Vella', eye: '#7fc06a', lid: '#7a5c3a', s: 1 }, vindra: { name: 'Senior Magician V’indra', eye: '#f0c84a', lid: '#1c2436', s: 1 },
   perran: { name: 'Perran Whitepeet', eye: '#8fc7e8', lid: '#a08f7c', s: 1.03, stout: .9 }, lyrell: { name: 'Lyrell', eye: '#e8b93a', lid: '#7a2a12', s: .95 }, blueye: { name: 'Trag’os Blueye', eye: '#4aa3ea', lid: '#b98a82', book: true, s: 1, stout: .92 },
   sablehook: { name: 'Sablehook', eye: '#c9c7b8', lid: '#1b1b20', book: true, s: 1.05 }, goldmuzzle: { name: 'Goldmuzzle', eye: '#c98d2e', lid: '#6a4c24', book: true, s: 1.08, stout: 1.14 }, shrikewhisker: { name: 'Shrikewhisker', eye: '#d8d04a', lid: '#4a3e38', book: true, s: 1.02, stout: .88 },
@@ -63,8 +63,9 @@ vec3 eyePaint(vec3 col){ vec2 c=vBind.x>0.?uEL:uER; float sd=vBind.x>0.?1.:-1.; 
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n{ float fk=(1.-gEye)*(1.-vCl)*.8; material.specularColor*=1.-fk; material.specularF90*=1.-fk; } // fur scatters; it does not shine like plastic')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(gEye>.0) normal=normalize(mix(normal,normalize(vNormal),gEye));')
       .replace('#include <opaque_fragment>', `float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);
-vec3 tint=mix(diffuseColor.rgb*1.2+.05,diffuseColor.rgb*2.6+vec3(.05,.015,.09),vCl);
-outgoingLight+=tint*uRim*fr*.55*(1.-gEye); outgoingLight+=uIris*gEye*(.16+uGlow);
+float hi=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),dye=smoothstep(.12,.4,(hi-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)))/max(hi,.001)); // undyed wool does not catch the purple
+vec3 tint=mix(diffuseColor.rgb*1.2+.05,diffuseColor.rgb*2.6+vec3(.05,.015,.09)*dye,vCl);
+outgoingLight+=tint*mix(uRim,mix(vec3(.72,.68,.62),uRim,dye),vCl)*fr*.55*(1.-gEye); outgoingLight+=uIris*gEye*(.16+uGlow);
 #include <opaque_fragment>`);
     applyRift(s, m);
   };
@@ -174,7 +175,7 @@ function spectacles(b, col) {
 }
 /** C.A.T.'s battered leather traveler's hat, pierced for the ears. */
 function hat(head) {
-  const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: '#6a4227', roughness: .78, side: THREE.DoubleSide }), band = new THREE.MeshStandardMaterial({ color: '#2c1a10', roughness: .6 });
+  const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: '#4b2f1e', roughness: .86, side: THREE.DoubleSide }), band = new THREE.MeshStandardMaterial({ color: '#2c1a10', roughness: .6 });
   const brim = new THREE.LatheGeometry([[.052, .012], [.085, .004], [.108, -.004], [.126, .002], [.127, .006]].map(([x, y]) => new THREE.Vector2(x, y)), 36), p = brim.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), r = Math.hypot(p.getX(i), p.getZ(i)); p.setY(i, p.getY(i) - Math.max(0, r - .07) * .12 * Math.abs(Math.sin(a)) + Math.max(0, r - .08) * .3 * Math.cos(a) ** 2); } brim.computeVertexNormals();
   const crown = new THREE.LatheGeometry([[.056, 0], [.056, .03], [.05, .062], [.036, .076], [.018, .07], [0, .066]].map(([x, y]) => new THREE.Vector2(x, y)), 28); const bd = new THREE.CylinderGeometry(.058, .058, .014, 28, 1, true); bd.translate(0, .012, 0); g.add(new THREE.Mesh(brim, m), new THREE.Mesh(crown, m), new THREE.Mesh(bd, band)); g.traverse((o) => { o.castShadow = true; }); g.position.set(-.004, .112, .004); g.rotation.set(-.12, .3, .07); head.add(g); return g;
 }
