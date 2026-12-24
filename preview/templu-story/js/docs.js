@@ -20,3 +20,14 @@ export const FOLIO_DP = {
   'b1-mokto-memo': ['To Archivist K’aelen: the purge of the primers is complete. It was not soon enough.', 'Somebody has found the matches.'],
   'b3-locus': ['The rock is not on the rock any more. The surveyor has drawn a circle there and pressed so hard that the paper tore.', 'Underneath: “It was half this size yesterday.”'],
 };
+/** Shown in front of a page whose real text belongs to the books, until the reader proves it. */
+export const FRONT = {
+  'b4-tol-deed': { title: 'Property & Household Roll: Tol Manor, Ebon Heights', body: ['A household deed: the house, the family, and the staff who keep it.', 'Half the page is under smoke. Where the staff are listed, two different paws have written in the same space.'] },
+  'b5-nekonomicon': { title: 'The last page of the Nekonomicon', body: ['Thirty-two pawprints in living ink, still faintly warm.', 'Leba’s is halfway down. Beside it the vellum is bare, one paw wide.'] },
+};
+/** Small repairs, where the published page speaks of buttons that this place does not have. */
+export const MEND = [['Open the First Era Key at the top right. Match the three claws below: three letters, one surname—the Archmage the Guild still fears naming aloud.', 'Match the three claws below: three letters, one surname—the Archmage the Guild still fears naming aloud.'], ['Decode with the First Era Key (top right) — three letters, the last First Era Archmage’s surname.', 'Three letters: the last First Era Archmage’s surname. The alphabet is in your satchel.'], ['Switch back to Chartru’el’s Map and click the dark anomaly pulsing in the bottom-left woods outside the Southwest Gate.', 'Chartru’el drew it on his map, bottom left, in ink that only shows when it’s warm.'], ['Check the stonemason’s survey beside this folio.', 'Check the stonemason’s survey, up on the balcony.'], [' (use the First Era Key in the top right)', ''], [' (use the Heat-Ink flame or the Ziggurat Survey)', ' (warm the page, or look at the survey on the balcony)'], [' (Heat-Ink or M’okto’s Memo)', ' (warm the page, or read M’okto’s memo)']];
+/** Where each page is found, for the satchel. */
+export const WHERE = { notice: 'EXT', roll: 'F1', 'f1-vulgate': 'F1', primer: 'F2', plaque: 'F3', notebook: 'F4', scope: 'F5', 'f1-survey': 'F6', 'b1-tol-roll': 'B1', 'b1-mokto-memo': 'B1', 'b2-fracture-assessment': 'B2', 'b3-locus': 'B3', dossier1: 'B4', dossier2: 'B4', dossier3: 'B4', 'b4-tol-deed': 'B4', oath: 'B5', 'b5-nekonomicon': 'B5' };
+/** Pages that belong wholly to a book. They turn up in the satchel on their floor, under smoke until proven. */
+export const SMOKED = { 'b4-sol-sketch': ['B4', 'fv', 2], 'b4-orachys-counter': ['B4', 'fv', 3], 'b5-first-era-secret': ['B5', 'dp', 2], 'b6-vault': ['B6', 'fv', 3], 'b6-severing': ['B6', 'fv', 3] };

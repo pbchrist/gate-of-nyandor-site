@@ -1,0 +1,92 @@
+// Paper. Every page has up to four faces: what it says, what the candle finds under that, and both again in the other telling.
+import { S, save, data, esc, unsealed, bead, watchwords, BOOK } from './save.js';
+import { DOCS, FOLIO_DP, FRONT, MEND, WHERE, SMOKED } from './docs.js';
+import { $, el, overlay, PAW, ICON, toast, touch, clawKey, hooks } from './ui.js';
+import { SFX } from './audio.js';
+import { FLOORS_NAME } from './names.js';
+
+let F, X; export async function loadPapers() { F ||= await data('folios'); X ||= await data('sealed'); return F; }
+const mend = (t) => MEND.reduce((a, [x, y]) => a.replace(x, y), t);
+const REDACT = { 'sol-name': ['Denidrata Sol', () => S.f.rift], 'ptaxx-name': ['P’taxx of Tol', () => S.found.ptaxx] };
+const rich = (t) => esc(mend(t)).replace(/\[\[claim:([\w-]+)\|(.*?)\]\]/g, (_, id, s) => `<button class="claim${S.pins.includes(id) ? ' pinned' : ''}" data-claim="${id}">${s}</button>`).replace(/\[\[redact:([\w-]+)\]\]/g, (_, id) => REDACT[id]?.[1]() ? `<span class="bar gone">${REDACT[id][0]}</span>` : '<span class="bar" role="img" aria-label="struck out">██████ ██████ ███</span>').replace('{{reveal}}', '<span class="bar gone">a natural wellspring</span>');
+const P = (a, c = '') => a.map((t) => typeof t === 'string' ? `<p class="${c}">${rich(t)}</p>` : t.quote ? `<p><em>${rich(t.quote)}</em></p>${t.cite ? `<p class="ref">${esc(t.cite)}</p>` : ''}` : `<p class="struck">${rich(t.struck)}</p><p>${rich(t.truth)}</p>`).join('');
+const loose = (d, k) => { const b = d[k]; if (!b) return null; return k.endsWith('nk') ? b.map((t) => `<p class="hand">${rich(t.replace(/^\*/, ''))}</p>`).join('') : `<h2>${esc(d.title)}</h2>${P(b)}`; };
+const side = (q, title) => `<p class="ref">${esc(q.stream)}</p>${title ? `<h2>${esc(title)}</h2>` : ''}<p class="verdict ${q.verdictClass || ''}">${esc(q.verdict)}</p>${P(q.body)}${q.note ? `<p class="note">${rich(q.note)}</p>` : ''}`;
+const smoke = (b, n) => `<div class="smoke"><p>This part belongs to <em>${BOOK[b]}</em>. If you’ve read it, prove it, and the smoke will clear.</p><button class="btn gold" data-prove="${b}:${n}">I’ve read this</button></div>`;
+
+/** Build the four faces of a page. */
+function faces(id) {
+  const d = DOCS[id]; if (d) return { center: d.center, fv: loose(d, 'body'), fvInk: loose(d, 'ink'), dp: loose(d, 'dp'), dpInk: loose(d, 'dpInk') };
+  let f = F.folios[id]; const sealed = !f; f ||= X.folios[id];
+  if (f.kind === 'dossier') { const g = f.firstEra ? `<p class="fe" role="img" aria-label="Three claw marks">${String.fromCharCode(...f.firstEra.codes)}</p><p class="ref">${esc(mend(f.firstEra.hint))}</p>` : '', head = `<span class="stamp">${esc(f.stamp)}</span><h2>${esc(f.title)}</h2><p class="ref">${esc(f.ref)}</p>`, c = f.contraband; return { fv: head + P(f.paragraphs) + g, fvInk: `<span class="stamp">${esc(c.stamp)}</span><h2>${esc(c.title)}</h2>${P(c.paragraphs)}`, dp: FOLIO_DP[id] ? `${head}${P(FOLIO_DP[id])}` : null, dpInk: null }; }
+  if (f.kind === 'quadrant') {
+    const o = {}, req = (k, b, n) => { const lay = X.layers.find((l) => l.art === id && l.key === k); const q = lay ? lay.layer : f[k], need = lay ? [lay.telling, lay.bead] : sealed ? [b, n] : null; return need && !bead(...need) ? smoke(...need) : side(q, k.endsWith('Guild') ? f.title : ''); };
+    o.fv = req('fvGuild', 'fv', 3); o.fvInk = req('fvStray', 'fv', 3); o.dp = req('dpGuild', 'dp', 3); o.dpInk = req('dpStray', 'dp', 3);
+    if (FRONT[id]) for (const k of ['fv', 'dp']) if (o[k].startsWith('<div class="smoke')) o[k] = `<h2>${esc(FRONT[id].title)}</h2>${P(FRONT[id].body)}${o[k]}`; return o;
+  }
+  const head = `<h2>${esc(f.title)}</h2>`, whisper = (a) => a.map((t) => `<p class="hand">${rich(t)}</p>`).join('');
+  if (f.kind === 'sol-sketch') return { fv: `${head}<img src="assets/art/sol-sketch.webp" alt="A charcoal drawing of a twisted tree over a perfect black circle">`, fvInk: whisper(f.ptaxx) };
+  if (f.kind === 'counter') return { fv: `${head}${f.log.map(([a, b]) => `<p><strong>${esc(a)}</strong> ${rich(b)}</p>`).join('')}`, fvInk: whisper(f.ptaxx) };
+  if (f.kind === 'severing-web') return { fv: `${head}<p class="ref">${esc(f.cite)}</p>${P(f.stages)}` };
+  if (f.kind === 'cipher-secret') return { fv: `${head}<p class="fe" style="font-size:2.2em">${String.fromCharCode(...f.cipherCodes)}</p><p>${esc(mend(f.prompt))}</p>`, fvInk: whisper([f.ptaxx[0]]) };
+  return { fv: `${head}${P(f.blank)}<p class="verdict">Lives not yet written</p>${P(f.forks)}`, fvInk: `<p class="ref">${esc(f.whisperEyebrow)}</p>${whisper(f.whisper)}` };
+}
+const titleOf = (id) => DOCS[id]?.title || (F.folios[id] || X.folios[id]).title;
+export const versions = (id) => { const f = faces(id); return ['n', ...(f.fvInk ? ['c'] : []), ...(f.dp ? ['r'] : [])]; };
+/** How many pages have been seen changing, out of how many can. */
+export const changed = () => { let a = 0, b = 0; for (const id of Object.keys(WHERE)) for (const v of versions(id)) if (v !== 'n') { b++; if (S.pages?.[id]?.[v]) a++; } return [a, b]; };
+const mark = (id, v) => { const p = ((S.pages ||= {})[id] ||= {}); if (p[v]) return; p[v] = 1; save(); if (v !== 'n') { SFX.find(); const [a, b] = changed(); if (WHERE[id]) toast(v === 'c' ? 'The candle found more on this page' : 'This page reads differently in the other telling', `Changed pages ${a} of ${b}`); } };
+
+/* ------------------------------------------------------------ cases */
+const casesOpen = () => F.cases.filter((c) => S.been[c.floor.toUpperCase()] && [...c.a, ...c.b].length && c.gates.every((g) => bead(g.telling, g.bead)));
+const label = (id) => F.labels[id] || X.labels?.[id] || id;
+const sideOf = (c, id) => c.a.includes(id) ? 'a' : c.b.includes(id) ? 'b' : null;
+/** Pin a claim. When two pinned claims contradict each other, the case is proven. */
+function pin(id) { if (S.pins.includes(id)) S.pins = S.pins.filter((x) => x !== id); else { S.pins.push(id); if (S.pins.length > 2) S.pins.shift(); } SFX.pin(); save(); if (S.pins.length < 2) return null; const [a, b] = S.pins, c = F.cases.find((k) => sideOf(k, a) && sideOf(k, b) && sideOf(k, a) !== sideOf(k, b)); if (!c) return { miss: true }; if (S.cases[c.id]) return { old: c }; S.cases[c.id] = 1; S.pins = []; save(); return { won: c }; }
+const slots = () => [0, 1].map((i) => S.pins[i] ? `<button class="slot full" data-unpin="${S.pins[i]}">${esc(label(S.pins[i]))}</button>` : `<div class="slot">${i ? 'and a page that says otherwise' : 'Pin an underlined claim'}</div>`).join('');
+export function proof(c) { return new Promise((done) => { SFX.stamp(); setTimeout(SFX.win, 250); const n = el(`<div class="veil proof"><div class="card"><p class="seal">Proven</p><h2>${esc(c.title)}</h2><p>${esc(c.verdict.replace(/^PROVEN: /, ''))}</p><p style="font-family:var(--hand);color:#ffc58a;line-height:1.9">${esc(c.ptaxx)}</p><button class="btn gold">Close the case</button></div></div>`), end = () => { close(); done(); }, close = overlay(n, { label: 'Case proven', onClose: end }); $('button', n).onclick = end; $('button', n).focus(); }); }
+
+/* ------------------------------------------------------------ the reader */
+/** Open a page. Resolves when it is put down; the value is the case proven while reading it, if any. */
+export async function paper(id, { lit = false, dp = false } = {}) {
+  await loadPapers(); let f = faces(id), t = dp ? 22 : 100, on = lit && !!f.fvInk, whole = false, won = null, x = 50, y = 30; const can = !!S.f.candle, tear = () => !!S.f.rift && !!f.dp, sm = SMOKED[id];
+  if (sm && !bead(sm[1], sm[2]) && !(await watchwords(sm[1], sm[2]))) return null; mark(id, 'n'); SFX.page();
+  return new Promise((done) => {
+    const hasClaims = () => /data-claim/.test(Object.values(f).join('')), n = el('<div class="veil desk" style="--fr:150px"></div>'); let sheet;
+    const draw = () => {
+      f = faces(id); const ply = (h, c) => h ? `<div class="ply ${c} ${f.center ? 'center' : ''}">${h}</div>` : '', cased = hasClaims(); n.classList.toggle('casing', cased);
+      n.innerHTML = `<div class="sheet ${tear() ? 'tear' : ''}" tabindex="0" aria-label="${esc(titleOf(id))}"><div class="in"><div class="telling fv">${ply(f.fv, 'pap')}${ply(f.fvInk, 'ink')}</div>${tear() ? `<div class="telling dp">${ply(f.dp, 'pap')}${ply(f.dpInk || (f.fvInk ? '<p class="hand">Nothing here takes the heat. In this telling, nobody dared.</p>' : ''), 'ink')}</div><div class="split" role="slider" tabindex="0" aria-label="Drag the Rift" aria-valuemin="0" aria-valuemax="100"></div>` : ''}<div class="glow"></div><svg class="wick" viewBox="0 0 30 66"><path d="M15 2c7 9 8 16 0 22-8-6-7-13 0-22z" fill="#ffd070"/><path d="M15 11c3 5 3.5 9 0 12-3.500-3-3-7 0-12z" fill="#fff6d8"/><rect x="9" y="27" width="12" height="38" rx="2" fill="#efdcae"/><path d="M15 27v-4" stroke="#4a2a12" stroke-width="1.5"/></svg></div></div>${cased ? `<section class="case"><h3>Casebook</h3>${slots()}<p class="msg" role="status"></p></section>` : ''}<div class="deskbar">${can && f.fvInk ? `<button class="btn" data-c>${touch ? '' : '<kbd>C</kbd>'}Candle</button><button class="btn" data-w hidden>Warm the whole page</button>` : ''}${tear() ? `<button class="btn" data-r>${touch ? '' : '<kbd>R</kbd>'}Other telling</button>` : ''}<button class="btn gold" data-x>Put it down</button></div>`;
+      sheet = $('.sheet', n); state(); $('[data-x]', n).onclick = end; const c = $('[data-c]', n); if (c) c.onclick = candle; const w = $('[data-w]', n); if (w) w.onclick = () => { whole = !whole; state(); }; const r = $('[data-r]', n); if (r) r.onclick = rift;
+      n.querySelectorAll('[data-claim]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); put(b.dataset.claim); }; }); n.querySelectorAll('[data-unpin]').forEach((b) => { b.onclick = () => put(b.dataset.unpin); });
+      n.querySelectorAll('[data-prove]').forEach((b) => { b.onclick = async () => { const [k, m] = b.dataset.prove.split(':'); if (await watchwords(k, +m)) { SFX.win(); redraw(); } }; });
+      const inn = $('.in', n), track = (e) => { const q = inn.getBoundingClientRect(); x = e.clientX - q.left; y = e.clientY - q.top; if (e.pointerType === 'touch') y -= 46; pos(); if (on && ((t > 50 ? f.fvInk : f.dpInk))) lingering(); }; sheet.onpointermove = track; sheet.onpointerdown = track;
+      const sp = $('.split', n); if (sp) { sp.onpointerdown = (e) => { e.stopPropagation(); sp.setPointerCapture(e.pointerId); sp.onpointermove = (m) => { const q = inn.getBoundingClientRect(); t = Math.max(0, Math.min(100, (m.clientX - q.left) / q.width * 100)); state(); }; }; sp.onpointerup = () => { sp.onpointermove = null; }; sp.onkeydown = (e) => { const d = { ArrowLeft: -6, ArrowRight: 6 }[e.key]; if (d) { t = Math.max(0, Math.min(100, t + d)); state(); } }; }
+      sheet.onscroll = () => $('.in', n).style.setProperty('--sy', `${sheet.scrollTop}px`);
+    };
+    let warm = 0; const lingering = () => { if (++warm > 14) mark(id, 'c'); }, pos = () => { const i = $('.in', n); i.style.setProperty('--fx', `${x}px`); i.style.setProperty('--fy', `${y}px`); };
+    const state = () => { n.classList.toggle('lit', on); n.classList.toggle('whole', on && whole); n.style.setProperty('--t', `${t}%`); $('[data-c]', n)?.classList.toggle('on', on); const w = $('[data-w]', n); if (w) { w.hidden = !on; w.classList.toggle('on', whole); } $('[data-r]', n)?.classList.toggle('dpon', t < 50); if (t < 60 && tear()) mark(id, 'r'); if (on && whole) mark(id, 'c'); $('.split', n)?.setAttribute('aria-valuenow', Math.round(t)); };
+    const candle = () => { on = !on; if (!on) whole = false; else { SFX.candle(); const q = $('.in', n).getBoundingClientRect(); if (x < 60) { x = q.width / 2; y = 190 + sheet.scrollTop; } pos(); } state(); }, rift = () => { const to = t > 50 ? 0 : 100; SFX[to ? 'unrift' : 'rift'](); const a = t, s = performance.now(); const go = (m) => { const k = Math.min(1, (m - s) / 650); t = a + (to - a) * (1 - (1 - k) ** 3); state(); if (k < 1 && n.isConnected) requestAnimationFrame(go); }; requestAnimationFrame(go); };
+    const redraw = () => { const s = sheet.scrollTop; draw(); sheet.scrollTop = s; pos(); };
+    const put = async (c) => { const r = pin(c); redraw(); const m = $('.msg', n); if (r?.miss) { m.textContent = 'Those two don’t quarrel. Try another pair.'; $('.case', n)?.classList.add('no'); } else if (r?.old) m.textContent = 'You’ve proven that one already.'; else if (r?.won) { won = r.won; await proof(r.won); redraw(); $('.msg', n).textContent = 'Case closed.'; } };
+    const end = () => { SFX.page(); close(); done(won); }, close = overlay(n, { label: titleOf(id), onClose: end, keys: (e) => { if (/^[cC]$/.test(e.key) && can && f.fvInk) { candle(); return true; } if (/^[rR]$/.test(e.key) && tear()) { rift(); return true; } if (e.key === 'e' || e.key === 'E') { end(); return true; } } });
+    draw(); pos(); sheet.focus({ preventScroll: true });
+  });
+}
+
+/* ------------------------------------------------------------ satchel */
+/** Cases, papers, cats met, the way round, and the claw alphabet. Resolves with what the reader chose to do. */
+export async function satchel({ tab = 'cases', order, cats, here }) {
+  await loadPapers(); return new Promise((done) => {
+    const n = el('<div class="pane"><header><h2>Satchel</h2><div class="tabs"></div><button class="btn" data-x>Close</button></header><div class="body"></div></div>'), end = (v) => { close(); done(v); }, close = overlay(n, { label: 'Satchel', onClose: () => end(null), keys: (e) => { if (e.key === 'Tab' && !e.shiftKey && document.activeElement === document.body) { end(null); return true; } } }), T = { cases: 'Casebook', papers: 'Papers', cats: 'Cats', way: 'The Templu', claws: 'First Era' }; $('[data-x]', n).onclick = () => end(null);
+    const show = (k) => {
+      tab = k; $('.tabs', n).innerHTML = Object.entries(T).map(([a, b]) => `<button data-t="${a}" class="${a === k ? 'on' : ''}">${b}</button>`).join(''); n.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => show(b.dataset.t); }); const B = $('.body', n);
+      if (k === 'cases') { const cs = casesOpen(), later = F.cases.filter((c) => S.been[c.floor.toUpperCase()] && !cs.includes(c)).length; B.innerHTML = `<p class="lead">${cs.length ? 'Find two pages that can’t both be true. Open one, pin the underlined claim, then pin the claim that breaks it.' : 'Empty, so far. When two pages disagree, this is where you’ll prove it.'}</p>${cs.length ? `<div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));max-width:560px;margin-bottom:22px">${slots()}</div>` : ''}<div class="list">${cs.map((c) => `<div class="it ${S.cases[c.id] ? 'ok' : ''}"><h3>${esc(c.title)}</h3><p>${esc(mend(S.cases[c.id] ? c.verdict.replace(/^PROVEN: /, '') : c.hint))}</p></div>`).join('')}</div>${later ? `<p class="lead" style="margin-top:22px">${later} more ${later > 1 ? 'cases wait' : 'case waits'} for readers of the books. Prove what you’ve read on a smoked page to open ${later > 1 ? 'them' : 'it'}.</p>` : ''}${cs.length ? '<h2 style="margin:28px 0 12px">Papers to hand</h2>' : ''}<div class="list" id="pp"></div>`; papers($('#pp', n), true); n.querySelectorAll('[data-unpin]').forEach((b) => { b.onclick = () => { pin(b.dataset.unpin); show('cases'); }; }); }
+      if (k === 'papers') { const [a, b] = changed(); B.innerHTML = `<p class="lead">Every page you’ve read, to read again. ${S.f.candle ? `Changed pages found: ${a} of ${b}. Some only change under the candle${S.f.rift ? ', and some only in the other telling' : ''}.` : ''}</p><div class="list" id="pp"></div>`; papers($('#pp', n)); }
+      if (k === 'cats') { const met = cats.filter(([c]) => S.faces[c]).length; B.innerHTML = `<p class="lead">Cats you’ve talked to tonight: ${met} of ${cats.length}.</p><div class="cats">${cats.map(([c, name, fl]) => `<button class="${S.faces[c] ? '' : 'un'}" data-cat="${c}"><i></i><span>${S.faces[c] ? esc(name) : `Someone in ${esc(FLOORS_NAME[fl])}`}</span></button>`).join('')}</div>`; let i = 0; const bs = [...n.querySelectorAll('[data-cat]')]; bs.forEach((b) => { b.onclick = () => S.faces[b.dataset.cat] && end({ index: S.faces[b.dataset.cat] }); }); const paint = () => { if (!n.isConnected || i >= bs.length) return; const b = bs[i++]; const u = hooks.portrait(b.dataset.cat, (v) => { $('i', b).style.backgroundImage = `url(${v})`; }); if (u) $('i', b).style.backgroundImage = `url(${u})`; setTimeout(paint, 30); }; paint(); }
+      if (k === 'way') { const rows = [...order].sort((a, b) => { const v = (x) => x === 'EXT' ? .5 : x[0] === 'F' ? +x[1] : -x[1]; return v(b) - v(a); }); B.innerHTML = `<p class="lead">Go back to any floor you’ve walked.</p><div class="tower">${rows.map((id) => { const v = id === 'EXT' ? 7 : id[0] === 'F' ? +id[1] : +id[1]; return `<button data-go="${id}" ${S.been[id] ? '' : 'disabled'} class="${id === here ? 'here' : ''}" style="max-width:${id[0] === 'B' ? 100 - v * 6 : 100 - (v % 7) * 6}%"><b>${id === 'EXT' ? 'Gate' : id}</b><span>${S.been[id] ? esc(FLOORS_NAME[id]) : 'Not yet walked'}</span><small>${id === here ? 'You’re here' : ''}</small></button>`; }).join('')}</div>`; n.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => end(b.dataset.go === here ? null : { go: b.dataset.go }); }); }
+      if (k === 'claws') B.innerHTML = `<p class="lead">First Era claws. It was on the nursery wall.</p><div class="claws">${clawKey()}</div>`;
+    };
+    const papers = (box, only) => { const have = Object.keys(S.pages || {}).filter((id) => WHERE[id] && (!only || /data-claim/.test(Object.values(faces(id)).join('')))), sm = only ? [] : Object.entries(SMOKED).filter(([, [fl]]) => S.been[fl]); box.innerHTML = have.map((id) => `<button class="it" data-p="${id}"><h3>${esc(titleOf(id))}</h3><small>${esc(FLOORS_NAME[WHERE[id]])}</small><span class="seen" style="padding:0" aria-label="versions seen">${versions(id).filter((v) => v === 'n' || (v === 'c' ? S.f.candle : S.f.rift)).map((v) => `<i class="${S.pages[id][v] ? v : ''}"></i>`).join('')}</span></button>`).join('') + sm.map(([id, [, b, m]]) => `<button class="it ${bead(b, m) ? '' : 'dim'}" data-p="${id}"><h3>${bead(b, m) ? esc(titleOf(id)) : 'A page under smoke'}</h3><small>${bead(b, m) ? BOOK[b] : `For readers of ${BOOK[b]}`}</small></button>`).join(''); box.querySelectorAll('[data-p]').forEach((b) => { b.onclick = async () => { const w = await paper(b.dataset.p); if (w) return end({ won: w }); show(tab); }; }); };
+    show(tab); $('.tabs .on', n).focus();
+  });
+}

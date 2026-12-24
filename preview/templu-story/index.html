@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Aard Voreath Templu</title>
+<meta name="description" content="A name has been struck from the roll. Walk the Templu by candlelight, talk to the cats who live there, and find out who struck it.">
+<meta name="theme-color" content="#140c22">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" as="image" href="assets/art/templu-exterior.webp">
+</head>
+<body class="pre">
+<canvas id="view" aria-label="The Templu"></canvas>
+<div id="poster"></div>
+<div id="hud"></div>
+<div id="fade" aria-live="polite"></div>
+<main id="title">
+  <h1>Aard Voreath Templu</h1>
+  <p class="lede">Thirty-three young cats went up the mountain. Thirty-two names are on the roll. You’re the friend who can count.</p>
+  <div class="row"><button class="btn gold" id="go" disabled>Lighting the lamps…</button><button class="btn" id="again" hidden>Start over</button><button class="btn" id="toindex">Open the Index</button></div>
+  <p class="foot">A story and a living Index of Nyandor, for cats who have read both books and cats who have read none.</p>
+</main>
+<div id="toasts" role="status"></div>
+<noscript>The Templu needs JavaScript to open its doors.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
