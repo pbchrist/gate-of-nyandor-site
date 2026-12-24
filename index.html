@@ -251,6 +251,8 @@ h2 em,h1 em{color:var(--gold-soft)}
 /* ---------- OTHER DOORS + FOOTER ---------- */
 .doors{padding-block:clamp(60px,9vw,90px) 20px;text-align:center}
 .doors p{margin:0 auto 10px;max-width:40ch;font-style:italic;color:var(--muted);font-size:21px}
+.pressnote{margin:26px auto 0;font-style:italic;font-size:20px;color:var(--muted);text-align:center}
+.pressnote a{color:var(--gold-soft);text-underline-offset:3px}
 .doors a{color:var(--gold-soft);text-underline-offset:3px}
 footer{position:relative;z-index:1;text-align:center;padding:30px max(16px,env(safe-area-inset-right,0px)) calc(110px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));font:15px/1.6 var(--sans);color:#6f7792}
 footer .press{font:italic 17px/1.5 var(--book);margin:0 0 6px}
@@ -1768,6 +1770,7 @@ if('IntersectionObserver' in window&&!reduce){new IntersectionObserver(function(
         </div>
       </div>
     </div>
+    <p class="pressnote">Published by <a href="https://hornblowerpress.com/" target="_blank" rel="noopener" data-cta="hornblower-buy">Hornblower Press</a>, Faelspire. See the full catalogue.</p>
     <p class="pricenote">Amazon list prices at the time of writing. The price at Amazon checkout is the one that counts.</p>
   </div>
 </section>
@@ -1783,7 +1786,7 @@ if('IntersectionObserver' in window&&!reduce){new IntersectionObserver(function(
       <input type="hidden" name="fields[timestream]" value="homepage" />
       <button class="btn" type="submit">Signal</button>
     </div>
-    <p class="done">Your signal is received. Look for a message from the Gate, and confirm it.</p>
+    <p class="done">Your signal is received. Look for a message from the Gate, and confirm it. While you wait, <a href="https://hornblowerpress.com/" target="_blank" rel="noopener" data-cta="hornblower-signup" style="color:inherit;text-underline-offset:3px">visit the pressroom at 41 Ink Street</a>.</p>
   </form>
 </section>
 
@@ -1802,11 +1805,12 @@ if('IntersectionObserver' in window&&!reduce){new IntersectionObserver(function(
 <section class="band doors" aria-label="Other ways in">
   <p>Already finished a book? <a href="twolegger/">Step through the Gate.</a></p>
   <p>Want to be inside the story as it’s written? <a href="https://www.patreon.com/cw/TheGateofNyandor" target="_blank" rel="noopener">Join the Clowder on Patreon.</a></p>
+  <p>Care to see who prints all this? <a href="https://hornblowerpress.com/" target="_blank" rel="noopener" data-cta="hornblower-doors">Hornblower Press</a></p>
   <p>Rather have your fantasy prescribed? <a href="protocol/">The Nyandor Protocol™</a></p>
 </section>
 
 <footer>
-  <p class="press">Hornblower Press · 41 Ink Street, Lower Commerce, Faelspire</p>
+  <p class="press"><a href="https://hornblowerpress.com/" target="_blank" rel="noopener" data-cta="hornblower-footer" style="color:inherit;text-underline-offset:3px">Hornblower Press</a> · 41 Ink Street, Lower Commerce, Faelspire</p>
   <p style="margin:0">© 2026 Patrick Christell · The Gate of Nyandor™ · <a href="/privacy/" style="color:inherit;font-size:.72em;opacity:.75">Privacy</a></p>
 </footer>
 
