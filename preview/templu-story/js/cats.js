@@ -19,10 +19,13 @@ export const COATS = {
   kaelen: { name: "Senior Archivist K'aelen", eye: '#6fb8ec', lid: '#a58a70', s: .98 },
   bushymane: { name: "U'tara Bushymane", eye: '#e6cc52', lid: '#9a9ba3', book: true, s: 1.05, stout: 1.16 },
   cat: { name: 'C.A.T.', eye: '#ffb22e', lid: '#4c443e', book: true, s: 1.02, hat: true },
-  tabby: { name: 'Acolyte', eye: '#a8c94e', lid: '#5a4a38', s: .96 }, calico: { name: 'Acolyte', eye: '#c9cf4e', lid: '#c98a52', s: .95 }, ginger: { name: 'Acolyte', eye: '#e2b23a', lid: '#c27a35', s: 1 },
+  axmar: { name: 'Professor Axmar', eye: '#d9b25a', lid: '#5a4a3c', s: 1.04 }, vella: { name: 'Senior Instructor Vella', eye: '#7fc06a', lid: '#7a5c3a', s: 1 }, vindra: { name: 'Senior Magician V’indra', eye: '#f0c84a', lid: '#1c2436', s: 1 },
+  perran: { name: 'Perran Whitepeet', eye: '#8fc7e8', lid: '#a08f7c', s: 1.03, stout: .9 }, lyrell: { name: 'Lyrell', eye: '#e8b93a', lid: '#7a2a12', s: .95 }, blueye: { name: 'Trag’os Blueye', eye: '#4aa3ea', lid: '#b98a82', book: true, s: 1, stout: .92 },
+  sablehook: { name: 'Sablehook', eye: '#c9c7b8', lid: '#1b1b20', book: true, s: 1.05 }, goldmuzzle: { name: 'Goldmuzzle', eye: '#c98d2e', lid: '#6a4c24', book: true, s: 1.08, stout: 1.14 }, shrikewhisker: { name: 'Shrikewhisker', eye: '#d8d04a', lid: '#4a3e38', book: true, s: 1.02, stout: .88 },
+  palechant: { name: 'Palechant', eye: '#69b7b0', lid: '#d8c6a2', book: true, s: .93, stout: .92 }, cloudpelt: { name: 'Cloudpelt', eye: '#86a9d8', lid: '#a4a8b4', book: true, s: 1.03, stout: 1.14 }, ataxx: { name: 'Ataxx', eye: '#b7c4cc', lid: '#3a4550', book: true, s: 1 },
+  ptaxx: { name: 'P’taxx of Tol', eye: '#8ed06a', lid: '#6a6c74', book: true, s: 1.04, stout: 1.1 }, vdath: { name: 'V’dath', eye: '#e3b23c', lid: '#33425a', book: true, s: .96 }, nonose: { name: 'No-Nose', eye: '#a7cf57', lid: '#6b4a2e', s: .9 }, feryn: { name: 'Fery’n', eye: '#d6a03a', lid: '#53381f', book: true, s: .96 }, lyra: { name: 'Lyra', eye: '#e0dc6a', lid: '#2a2c34', book: true, s: .97 },
+  hort: { name: 'Hort', eye: '#b9a04a', lid: '#8f7040', book: true, s: 1, bare: true }, cattinson: { name: 'Art Cattinson', eye: '#c6d05a', lid: '#3a3533', s: 1.06, stout: .9, bare: true }, spur: { name: 'Maidencoat Spur', eye: '#8ecb5a', lid: '#8f4a16', book: true, s: .95, stout: .92, bare: true }, tuftwallow: { name: 'Arthur Tuftwallow', eye: '#d8a848', lid: '#6f6a64', s: 1.02, bare: true },
 };
-const HAS = { four: ['leba', 'soryn', 'doye', 'chartruel', 'mokto', 'syrass', 'tabby', 'calico', 'ginger'], stand: ['leba', 'soryn', 'doye', 'chartruel', 'orachys', 'mokto', 'firetooth', 'syrass', 'kaelen', 'bushymane', 'cat', 'calico', 'ginger'] };
-const STANDIN = { four: { orachys: 'mokto', kaelen: 'ginger', firetooth: 'ginger', bushymane: 'chartruel', cat: 'syrass' }, stand: { tabby: 'soryn' } };
 const EYES = { four: [[.0335, .5305], [-.0375, .5305], [.0128, .0092]], bare: [[.0330, .5435], [-.0365, .5435], [.0126, .0092]], stand: [[.0262, 1.0482], [-.0365, 1.0482], [.0116, .0088]] };
 
 export const CAT_U = { uTime: { value: 0 }, uRim: { value: new THREE.Color('#d9c4ff') } };
@@ -30,7 +33,7 @@ let base = 'assets/'; const body = {}, clips = {}, tex = new Map();
 const TL = new THREE.TextureLoader();
 function T(url, srgb) { if (!tex.has(url)) { const t = TL.load(base + url); t.flipY = false; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; tex.set(url, t); } return tex.get(url); }
 export const warmCoat = (coat, form = 'four') => new Promise((ok) => { const u = coatURL(coat, form); if (tex.get(u)?.image) return ok(); TL.load(base + u, (t) => { t.flipY = false; t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace; if (!tex.has(u)) tex.set(u, t); ok(); }, undefined, () => ok()); });
-const coatURL = (coat, form) => form === 'bare' ? 'coats/bare-ginger.webp' : `coats/${form}-${HAS[form].includes(coat) ? coat : STANDIN[form][coat] || 'ginger'}.webp`;
+const coatURL = (coat, form) => `coats/${form}-${coat}.webp`;
 
 export async function loadCats(root = 'assets/', forms = ['four', 'stand', 'bare']) {
   base = root; const L = new GLTFLoader();
@@ -39,7 +42,7 @@ export async function loadCats(root = 'assets/', forms = ['four', 'stand', 'bare
 
 function furMaterial(form, coat, stream) {
   const m = new THREE.MeshStandardMaterial({ map: T(coatURL(coat, form), true), normalMap: T(`coats/${form}-normal.webp`), roughness: .82, metalness: 0 }); m.normalScale.set(.9, .9);
-  const c = COATS[coat] || COATS.ginger, e = EYES[form]; m.userData.stream = stream;
+  const c = COATS[coat] || COATS.leba, e = EYES[form]; m.userData.stream = stream;
   const u = m.userData.u = { uEL: { value: new THREE.Vector2(...e[0]) }, uER: { value: new THREE.Vector2(...e[1]) }, uES: { value: new THREE.Vector2(...e[2]) }, uIris: { value: new THREE.Color(c.eye) }, uLid: { value: new THREE.Color(c.lid) }, uPupil: { value: .3 }, uBlink: { value: 0 }, uGaze: { value: new THREE.Vector2() }, uGlow: { value: 0 }, uZ: { value: form === 'stand' ? .05 : .36 }, ...CAT_U };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
@@ -99,8 +102,8 @@ class Body {
 }
 
 export class Cat {
-  constructor({ coat = 'ginger', form = 'four', scale = 1, stream = null } = {}) {
-    this.coat = COATS[coat] ? coat : 'ginger'; this.spec = COATS[this.coat]; this.stream = stream; this.root = new THREE.Group(); this.root.name = `cat:${coat}`; const k = scale * this.spec.s, st = this.spec.stout || 1; this.k = k; this.root.scale.set(k * st, k, k * (1 + (st - 1) * .5));
+  constructor({ coat = 'leba', form = 'four', scale = 1, stream = null } = {}) {
+    this.coat = COATS[coat] ? coat : 'leba'; this.spec = COATS[this.coat]; this.stream = stream; this.root = new THREE.Group(); this.root.name = `cat:${coat}`; const k = scale * this.spec.s, st = this.spec.stout || 1; this.k = k; this.root.scale.set(k * st, k, k * (1 + (st - 1) * .5));
     this.B = {}; this.t = Math.random() * 20; this.look = null; this.lookW = 0; this.ly = this.lp = 0; this.blinkT = 1 + Math.random() * 4; this.blink = 0; this.talking = 0; this.pupil = .3; this.stance = 'rest'; this.w = {}; this.walk = 0; this.wph = 0; this.setForm(form);
     this.play(form === 'stand' ? 'Stand' : 'Idle', 0);
   }

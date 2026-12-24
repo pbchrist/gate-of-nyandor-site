@@ -21,7 +21,7 @@ fp=pos[fur];cp=pos[cloth];k=np.random.default_rng(2).permutation(len(fp))[:15000
 free=cKDTree(fp[k]);d,_=free.query(cp,distance_upper_bound=.03);D=np.full((r,r),1.,'f4');D[cloth]=np.minimum(d,1)
 # hem and cuff bands by height so hidden gaps under the robe still get trim
 D=D[ii[0],ii[1]];np.save('/tmp/D.npy',D)
-band=up(np.clip((.0085-D)/.003,0,1)*np.clip((D-.0005)/.001,0,1))
+band=up(np.clip((.0135-D)/.003,0,1)*np.clip((D-.0005)/.001,0,1))
 band=nd.gaussian_filter(band,1)
 mm=mask[...,None]
 lumO=O.mean(2,keepdims=True)
@@ -39,4 +39,4 @@ for s in sys.argv[4:]:
     if trim=='white': L=robe.mean(2,keepdims=True);rb=np.clip((L*1.6+.52)*np.array([1.0,.985,.95]),0,1)
     if trim=='gold': b=band[...,None];rb=rb*(1-b)+np.array([.86,.62,.22])*np.clip(hf,.7,1.3)*b
     o=I*(1-mm)+rb*mm;Image.fromarray((np.clip(o,0,1)*255).astype('u1')).resize((1536,1536) if name.endswith('leba') else (1024,1024),Image.LANCZOS).save(f'{sys.argv[3]}{name}.webp',quality=86);print(name)
-Image.fromarray((np.stack([band,mask,mask*0],2)*255).astype('u1')).resize((512,512)).save(f'/tmp/mask-{os.path.basename(sys.argv[3])}.png')
+Image.fromarray((np.stack([band,mask,mask*0],2)*255).astype('u1')).resize((512,512)).save(f'/tmp/cat/mask-{os.path.basename(sys.argv[3])}.png')
