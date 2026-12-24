@@ -86,7 +86,7 @@ async function talk(n) {
   } finally { talkNow = null; UI.setNpc(null); me.cat.lookAt(null); me.cat.talking = 0; stand(false); release(); goal(); }
 }
 UI.hooks.terms = terms; UI.hooks.brief = brief;
-UI.hooks.speak = (k, coat, dur) => { for (const n of npcs) n.cat.talking = 0; if (!me) return; me.cat.talking = 0; if (!k) return; if (k === 'L') { me.cat.talking = dur; talkNow?.speakTo?.(me); return; } const n = k === '#' ? talkNow : npcs.find((x) => x.coat === WHO[k]?.[1]); if (n) { n.cat.talking = dur; if (n === talkNow) n.speakTo?.(n); } };
+UI.hooks.speak = (k, coat, dur) => { for (const n of npcs) n.cat.talking = 0; if (!me) return; me.cat.talking = 0; if (!k) return; if (k === 'L') { me.cat.talking = dur; talkNow?.speakTo?.(me); return; } const n = k === '#' ? talkNow : npcs.find((x) => x.coat === WHO[k]?.[1]); if (n) { n.cat.talking = dur; if (n === talkNow || (talkNow && n.p.distanceTo(me.p) < 4)) talkNow.speakTo?.(n); } };
 
 /* ------------------------------------------------------------ using things */
 async function use() {

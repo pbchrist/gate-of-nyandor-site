@@ -46,10 +46,14 @@ function furMaterial(form, coat, stream) {
   const u = m.userData.u = { uEL: { value: new THREE.Vector2(...e[0]) }, uER: { value: new THREE.Vector2(...e[1]) }, uES: { value: new THREE.Vector2(...e[2]) }, uIris: { value: new THREE.Color(c.eye) }, uLid: { value: new THREE.Color(c.lid) }, uPupil: { value: .3 }, uBlink: { value: 0 }, uGaze: { value: new THREE.Vector2() }, uGlow: { value: 0 }, uZ: { value: form === 'stand' ? .05 : .36 }, ...CAT_U };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 _cloth; varying float vCl; varying vec3 vBind;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCl=_cloth.x; vBind=position;');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 _cloth; varying float vCl; varying vec3 vBind,vBN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCl=_cloth.x; vBind=position; vBN=normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying float vCl; varying vec3 vBind; uniform vec2 uEL,uER,uES,uGaze; uniform vec3 uIris,uLid,uRim; uniform float uPupil,uBlink,uGlow,uZ;
-float gEye=0.; float gSpec=0.;
+varying float vCl; varying vec3 vBind,vBN; uniform vec2 uEL,uER,uES,uGaze; uniform vec3 uIris,uLid,uRim; uniform float uPupil,uBlink,uGlow,uZ;
+float gEye=0.; float gSpec=0.; float gFur=.5;
+float fh(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float fn(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(fh(i),fh(i+vec3(1,0,0)),f.x),mix(fh(i+vec3(0,1,0)),fh(i+vec3(1,1,0)),f.x),f.y),mix(mix(fh(i+vec3(0,0,1)),fh(i+vec3(1,0,1)),f.x),mix(fh(i+vec3(0,1,1)),fh(i+vec3(1,1,1)),f.x),f.y),f.z); }
+/* Hairs, combed down the sides and back along the crown. They fade out before they can shimmer. */
+float hairs(vec3 b, vec3 n, float k){ vec3 w=b+vec3(sin(b.y*60.)*.002,0.,sin(b.x*70.)*.002); float a=fn(w*vec3(360.,54.,360.)*k)*.62+fn(w*vec3(760.,110.,760.)*k)*.38, t=fn(w*vec3(360.,360.,54.)*k)*.62+fn(w*vec3(760.,760.,110.)*k)*.38; float px=length(fwidth(b))*360.*k; return mix(.5,mix(a,t,smoothstep(.45,.8,n.y)),smoothstep(1.6,.4,px)); }
 vec3 eyePaint(vec3 col){ vec2 c=vBind.x>0.?uEL:uER; float sd=vBind.x>0.?1.:-1.; vec2 p=vBind.xy-c; p.x*=sd; p.y-=p.x*.16; vec2 q=p/uES;
   float alm=length(vec2(q.x,q.y*(1.+.28*q.x*q.x))); if(vBind.z<uZ||alm>1.32) return col;
   float in_=smoothstep(1.03,.93,alm); vec2 g=q-vec2(uGaze.x*sd,uGaze.y)*.22; g.x*=uES.x/uES.y; float r=length(g);
@@ -58,14 +62,14 @@ vec3 eyePaint(vec3 col){ vec2 c=vBind.x>0.?uEL:uER; float sd=vBind.x>0.?1.:-1.; 
   ir*=1.-.55*smoothstep(.1,.95,q.y); gSpec=smoothstep(.2,.1,length(g-vec2(-.26,.34)))+.5*smoothstep(.12,.05,length(g-vec2(.3,-.28)));
   float lid=smoothstep(.03,-.03,q.y-(1.05-2.15*uBlink)); vec3 e=mix(uLid*(.9+.5*q.y*.3),ir,lid); gSpec*=lid; gEye=in_*lid; e+=vec3(1.)*gSpec*.9;
   vec3 o=mix(col*mix(1.,.16,smoothstep(1.32,1.02,alm)),e,in_); return o; }`)
-      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb=eyePaint(diffuseColor.rgb);')
+      .replace('#include <map_fragment>', '#include <map_fragment>\nif(vCl<.5){ gFur=hairs(vBind,normalize(vBN),uZ<.1?1.:.62); float lum=dot(diffuseColor.rgb,vec3(.3,.6,.1)); diffuseColor.rgb*=mix(1.,.42+gFur*1.16,uZ<.1?.8:.4); diffuseColor.rgb+=vec3(.052,.046,.056)*smoothstep(.45,.85,gFur)*smoothstep(.12,.0,lum); }\ndiffuseColor.rgb=eyePaint(diffuseColor.rgb);')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.74,vCl),.09,gEye);')
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n{ float fk=(1.-gEye)*(1.-vCl)*.8; material.specularColor*=1.-fk; material.specularF90*=1.-fk; } // fur scatters; it does not shine like plastic')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(gEye>.0) normal=normalize(mix(normal,normalize(vNormal),gEye));')
       .replace('#include <opaque_fragment>', `float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);
 float hi=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),dye=smoothstep(.12,.4,(hi-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)))/max(hi,.001)); // undyed wool does not catch the purple
 vec3 tint=mix(diffuseColor.rgb*1.2+.05,diffuseColor.rgb*2.6+vec3(.05,.015,.09)*dye,vCl);
-outgoingLight+=tint*mix(uRim,mix(vec3(.72,.68,.62),uRim,dye),vCl)*fr*.55*(1.-gEye); outgoingLight+=uIris*gEye*(.16+uGlow);
+outgoingLight+=tint*mix(uRim,mix(vec3(.72,.68,.62),uRim,dye),vCl)*fr*(vCl>.5?.55:.3+gFur*.6)*(1.-gEye); outgoingLight+=uIris*gEye*(.16+uGlow);
 #include <opaque_fragment>`);
     applyRift(s, m);
   };

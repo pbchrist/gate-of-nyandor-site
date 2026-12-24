@@ -23,7 +23,10 @@ const STACK = [], top = (n) => STACK[STACK.length - 1] === n && !document.queryS
 function trap(e, n) { const f = [...n.querySelectorAll('button,a[href],input,[tabindex="0"]')].filter((x) => !x.disabled && x.offsetParent); if (!f.length) return e.preventDefault(); const i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1 || i < 0) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
 
 /* ------------------------------------------------------------ toasts */
-export function toast(title, small = '', click) { const t = el(`<button class="toast">${PAW}<span>${small ? `<small>${esc(small)}</small>` : ''}${esc(title)}</span></button>`); if (click) t.onclick = click; $('#toasts').append(t); while ($('#toasts').children.length > 3) $('#toasts').firstChild.remove(); setTimeout(() => { t.classList.add('bye'); setTimeout(() => t.remove(), 420); }, 4200); }
+export function toast(title, small = '', click) {
+  if (small === 'New in the Index') { const had = $('#toasts [data-n]'); if (had && document.body.classList.contains('busy')) { const n = +had.dataset.n + 1; had.dataset.n = n; $('small', had).textContent = `${n} new in the Index`; had.querySelector('b').textContent = title; had.onclick = click; clearTimeout(had.tm); had.tm = setTimeout(had.bye, 4200); return; } }
+  const t = el(`<button class="toast">${PAW}<span>${small ? `<small>${esc(small)}</small>` : ''}<b>${esc(title)}</b></span></button>`); if (small === 'New in the Index') t.dataset.n = 1; if (click) t.onclick = click; $('#toasts').append(t); while ($('#toasts').children.length > 3) $('#toasts').firstChild.remove(); t.bye = () => { t.classList.add('bye'); setTimeout(() => t.remove(), 420); }; t.tm = setTimeout(t.bye, 4200);
+}
 
 /* ------------------------------------------------------------ dialogue */
 let npcNow = null; export const setNpc = (n) => { npcNow = n; };

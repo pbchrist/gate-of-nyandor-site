@@ -147,3 +147,4 @@ body.touch #prompt{bottom:244px}
 
 /* the camera's own moments */
 body::before,body::after{content:'';position:fixed;left:0;right:0;height:0;background:#07030f;z-index:11;pointer-events:none;transition:height .5s}body::before{top:0}body::after{bottom:0}body.film::before,body.film::after{height:7vh}body.film #toasts{opacity:0}
+.toast b{font-weight:400}
