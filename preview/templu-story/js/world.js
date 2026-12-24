@@ -48,9 +48,9 @@ export class World {
     const night = kind === 'night', t = tex('./assets/art/pano-faelspire-360.webp'); const m = this.skyM = new THREE.Mesh(new THREE.SphereGeometry(200, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { map: { value: t }, uN: { value: night ? 1 : 0 }, uT: AMETHYST.uT },
       vertexShader: 'varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: `uniform sampler2D map; uniform float uN,uT; varying vec3 vD; float h(vec3 p){ return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5); }
-void main(){ vec3 d=normalize(vD); vec2 uv=vec2(atan(d.z,d.x)/6.28318+.5,asin(d.y)/3.14159+.5); vec3 c=textureLod(map,uv,0.).rgb; c=pow(c,vec3(1.)); if(uN>.5){ c=mix(c*vec3(.5,.45,.85),c,.35); }
+void main(){ vec3 d=normalize(vD); vec2 uv=vec2(atan(d.z,d.x)/6.28318+.5,asin(d.y)/3.14159+.5); { vec2 q=(uv-vec2(.6562,.640))*vec2(2.,1.); float k=smoothstep(.034,.02,length(q)); uv.x+=k*.03*(q.x<0.?-1.:1.); } vec3 c=textureLod(map,uv,0.).rgb; c=pow(c,vec3(1.)); if(uN>.5){ c=mix(c*vec3(.5,.45,.85),c,.35); }
 else { float hz=exp(-max(d.y,0.)*3.2); c=c*1.15+mix(vec3(.10,.07,.26),vec3(.62,.27,.24),hz)*.62*smoothstep(-.12,.06,d.y); }
-for(int i=0;i<3;i++){ vec3 sd=normalize(i==0?vec3(.62,.30,-.72):i==1?vec3(.80,.21,-.56):vec3(.50,.17,-.85)); vec3 sc=i==0?vec3(1.,.74,.3):i==1?vec3(1.,.36,.34):vec3(.42,.62,1.); float a=acos(clamp(dot(d,sd),-1.,1.)), z=i==0?.05:.034; if(uN<.5) c+=sc*(smoothstep(z,z*.8,a)*1.2+exp(-a*9.)*.42); }
+for(int i=0;i<3;i++){ vec3 sd=normalize(i==0?vec3(.62,.30,-.72):i==1?vec3(.80,.21,-.56):vec3(.50,.17,-.85)); vec3 sc=i==0?vec3(1.,.40,.06):i==1?vec3(.93,.24,.30):vec3(.50,.58,1.); float a=acos(clamp(dot(d,sd),-1.,1.)), z=i==0?.062:i==1?.040:.027; if(uN<.5){ float in_=smoothstep(z,z*.93,a), r=clamp(a/z,0.,1.); c+=sc*exp(-a*8.)*.30*(1.-in_); c=mix(c,mix(mix(sc,vec3(1.,.95,.82),i==0?.16:.3),sc*.86,r*r),in_); } }
 vec3 g=floor(d*150.); float s=step(.9975,h(g))*smoothstep(.12,.5,d.y); c+=s*(.5+.5*sin(uT*2.+h(g+1.)*40.))*vec3(1.,.93,.82)*(uN>.5?1.:.25); gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
 }` })); m.renderOrder = -10; m.frustumCulled = false; this.scene.add(m);

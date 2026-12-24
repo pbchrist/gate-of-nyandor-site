@@ -60,6 +60,7 @@ export class Npc {
 }
 
 /** Follows, or frames a conversation. */
+const SLIDE = [[0, .35], [.4, .1], [-.4, .1], [.8, .15], [-.8, .15], [0, .75], [.6, .6], [-.6, .6], [1.2, .2], [-1.2, .2], [1.2, .7], [-1.2, .7], [1.8, .4], [-1.8, .4]];
 export class Rig {
   constructor(world) { this.w = world; this.yaw = 0; this.pitch = .3; this.dist = 2.35; this.zoom = 1; this.at = V(); this.pos = V(); this.look = V(); this.shot = null; this.idle = 9; this.fov = 56; this.d = 2.7; }
   snap(me) { this.at.copy(me.p); this.d = this.dist; this.fresh = true; }
@@ -68,7 +69,13 @@ export class Rig {
     const cam = this.w.cam; this.idle += dt; const k = this.fresh ? 1 : 1 - Math.exp(-dt * 9);
     if (this.shot) { const s = this.shot(); if (s) { const q = this.fresh || this.cut ? 1 : 1 - Math.exp(-dt * 4.5); this.pos.lerp(s.pos, q); this.look.lerp(s.look, q); this.fov += ((s.fov || 38) * (this.w.w < this.w.h ? 1.4 : 1) - this.fov) * q; this.cut = this.fresh = false; cam.position.copy(this.pos); cam.lookAt(this.look); if (Math.abs(cam.fov - this.fov) > .01) { cam.fov = this.fov; this.w.resize(this.w.w, this.w.h); } return; } }
     this.at.lerp(_a.set(me.p.x, me.y ?? me.p.y, me.p.z), k); if (me.speed > .3 && this.idle > 1.1) { const back = me.yaw + Math.PI, off = Math.atan2(Math.sin(back - this.yaw), Math.cos(back - this.yaw)); if (Math.abs(off) < 2.5) this.yaw += off * Math.min(1, dt * .85 * Math.min(1, me.speed / 2)); }
-    const want = this.dist * this.zoom * (me.speed > 3 ? 1.12 : 1), cp = Math.cos(this.pitch); _b.copy(this.at); _b.y += .52; _c.set(Math.sin(this.yaw) * cp, Math.sin(this.pitch), Math.cos(this.yaw) * cp).multiplyScalar(want).add(_b); if (_c.y < .16) _c.y = .16; const hit = this.w.ray(_b, _c, .16, .55), far = Math.max(.55, want * hit - .04);
+    const want = this.dist * this.zoom * (me.speed > 3 ? 1.12 : 1); _b.copy(this.at); _b.y += .52;
+    const reach = (yaw, pitch) => { const cp = Math.cos(pitch); _c.set(Math.sin(yaw) * cp, Math.sin(pitch), Math.cos(yaw) * cp).multiplyScalar(want).add(_b); if (_c.y < .16) _c.y = .16; return want * this.w.ray(_b, _c, .16, .55) - .04; };
+    // With her back to a wall the camera would be squeezed into the stone, so it slides round and up to the nearest open view.
+    let oy = 0, op = 0, best = reach(this.yaw, this.pitch); const ok = Math.min(1.35, want * .8);
+    if (best < ok) for (const [y, p] of SLIDE) { const pt = Math.min(1.3, this.pitch + p), r = reach(this.yaw + y, pt); if (r > best + .12) { best = r; oy = y; op = pt - this.pitch; if (r >= ok) break; } }
+    const e = this.fresh ? 1 : 1 - Math.exp(-dt * 6); this.oy = (this.oy || 0) + (oy - (this.oy || 0)) * e; this.op = (this.op || 0) + (op - (this.op || 0)) * e;
+    const far = Math.max(.28, reach(this.yaw + this.oy, this.pitch + this.op));
     this.d = this.fresh || far < this.d ? Math.min(far, this.fresh ? far : this.d + (far - this.d) * Math.min(1, dt * 18)) : this.d + (far - this.d) * Math.min(1, dt * 3); _c.sub(_b).normalize().multiplyScalar(this.d).add(_b); const q = this.fresh ? 1 : this.back > 0 ? 1 - Math.exp(-dt * 7) : 1; this.back = Math.max(0, (this.back || 0) - dt); this.pos.lerp(_c, q); this.look.lerp(_b, q); this.fresh = false; const f = (this.w.w < this.w.h ? 70 : 56) + (me.speed > 3 ? 5 : 0); this.fov += (f - this.fov) * Math.min(1, dt * 4); cam.position.copy(this.pos); cam.lookAt(this.look); if (Math.abs(cam.fov - this.fov) > .02) { cam.fov = this.fov; this.w.resize(this.w.w, this.w.h); }
   }
 }
