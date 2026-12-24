@@ -7,6 +7,7 @@ import { openIndex, loadIndex, titleOf, recordOf, isOpen } from './wiki.js';
 import { paper, satchel, proof, loadPapers } from './folio.js';
 import { STORY, ORDER, INK, WHO, interactables } from './story.js';
 import { TALK } from './cast.js';
+let arrived = null; // the doorway is safe: nobody hunts her until she steps out of it
 
 const { $, touch } = UI, V = () => new THREE.Vector3(), Q = new URLSearchParams(location.search), wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
 const AMB = { EXT: [98, 0], F1: [110, 0], F2: [123.5, 0], F3: [92.5, 1], F4: [130.8, 0], F5: [87.3, 1], F6: [116.5, 0], B1: [82.4, 1], B2: [77.8, 1], B3: [98, 0], B4: [73.4, 1], B5: [65.4, 0], B6: [61.7, 1] };
@@ -51,7 +52,7 @@ async function cast() { const L = STORY[S.floor].cast(g); for (const n of npcs) 
 async function travel(id, spot) {
   if (travelling) return; travelling = true; UI.hush(true); UI.prompt(null); near = null; const from = S.floor; const { FLOORS } = Actors; await UI.card(FLOORS[id], ORDER); if (riftWant) g.riftOn(false);
   S.floor = id; doors = {}; for (const n of npcs) n.dispose(); npcs = []; rig.shot = null; await wait(.05); await W.load(id); S.been[id] = 1; save(); await cast(); candle.ink(INK[id] || []); items = interactables(id); W.openGate(!!S.f[DONE[id]]); if (id === 'F2') for (const l of S.ling || []) lingam(l); if (id === 'B6' && S.f.ended) portals();
-  const p = W.spots[spot] || W.spots[`from:${from}`] || W.spots.start || W.spots[Object.keys(W.spots).find((k) => k.startsWith('from:'))]; me.place(p.x, p.y, p.z, p.ry || 0); rig.yaw = me.yaw + Math.PI; rig.pitch = .3; rig.snap(me); ambience(AMB[id]); glowUp = S.f.ended && id === 'B6' ? .4 : 0; for (let i = 0; i < 3; i++) step(.05); goal(); tools(); await wait(.55); UI.uncard(); await wait(.3); UI.hush(false); travelling = false; await STORY[id].enter?.(g); goal();
+  const p = W.spots[spot] || W.spots[`from:${from}`] || W.spots.start || W.spots[Object.keys(W.spots).find((k) => k.startsWith('from:'))]; me.place(p.x, p.y, p.z, p.ry || 0); rig.yaw = me.yaw + Math.PI; rig.pitch = .3; rig.snap(me); arrived = { x: p.x, z: p.z }; ambience(AMB[id]); glowUp = S.f.ended && id === 'B6' ? .4 : 0; for (let i = 0; i < 3; i++) step(.05); goal(); tools(); await wait(.55); UI.uncard(); await wait(.3); UI.hush(false); travelling = false; await STORY[id].enter?.(g); goal();
 }
 function goal() { const q = started && STORY[S.floor]?.goal(g); g.goal = q || null; UI.quest(q ? q[0] : '', q ? 'Now' : ''); UI.H.bag?.classList.toggle('nudge', q?.[1] === 'casebook'); }
 function tools() { UI.H.candle.hidden = !S.f.candle; UI.H.rift.hidden = !S.f.rift; }
@@ -108,8 +109,8 @@ function pointers() {
 /* ------------------------------------------------------------ the night watch */
 const CAUGHT = { goldmuzzle: [['#', 'Hoy! Who’s that? Magician Whitebelly? It’s past the bell, there’s a good cat. Down you go.']], cloudpelt: [['#', 'Halt! Oh, it’s you. I’m meant to walk you back. I’m so sorry. I’m sure it’s nothing personal.']], palechant: [['#', 'Tail.'], ['#', 'Back to the stair, Magician. You were doing so well.']] };
 const mercy = () => 1 + .35 * Math.min(4, S.f.caught || 0); // each time she's walked back, they look a little less hard
-async function caught(n) { if (travelling || catching) return; S.f.caught = (S.f.caught || 0) + 1; save(); catching = true; SFX.seen(); talkNow = n; UI.setNpc(n); n.speakTo = frameTalk(n); await UI.say(CAUGHT[n.coat]); talkNow = null; UI.setNpc(null); UI.hush(true); $('#fade').innerHTML = ''; $('#fade').classList.add('on'); await wait(.5); const p = W.spots[S.floor === 'F5' ? 'from:F4' : 'from:B3']; me.place(p.x, p.y, p.z, p.ry); rig.shot = null; rig.yaw = me.yaw + Math.PI; rig.snap(me); npcs.forEach((k) => { k.alert = 0; }); await wait(.3); UI.uncard(); UI.hush(false); catching = false; UI.tip('stalk'); }
-const hunted = () => (S.floor === 'F5' && !S.f.writ) || (S.floor === 'B4' && !S.f.deed);
+async function caught(n) { if (travelling || catching) return; S.f.caught = (S.f.caught || 0) + 1; save(); catching = true; SFX.seen(); talkNow = n; UI.setNpc(n); n.speakTo = frameTalk(n); await UI.say(CAUGHT[n.coat]); talkNow = null; UI.setNpc(null); UI.hush(true); $('#fade').innerHTML = ''; $('#fade').classList.add('on'); await wait(.5); const p = W.spots[S.floor === 'F5' ? 'from:F4' : 'from:B3']; me.place(p.x, p.y, p.z, p.ry); arrived = { x: p.x, z: p.z }; rig.shot = null; rig.yaw = me.yaw + Math.PI; rig.snap(me); npcs.forEach((k) => { k.alert = 0; }); await wait(.3); UI.uncard(); UI.hush(false); catching = false; UI.tip('stalk'); }
+const hunted = () => { if (arrived && Math.hypot(me.p.x - arrived.x, me.p.z - arrived.z) > 1) arrived = null; return !arrived && ((S.floor === 'F5' && !S.f.writ) || (S.floor === 'B4' && !S.f.deed)); };
 
 /* ------------------------------------------------------------ every frame */
 const wish = V(), _p = V();

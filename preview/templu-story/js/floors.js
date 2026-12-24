@@ -34,12 +34,14 @@ export const FLOORS = {
       B.at(2.8, 0, -13.2, 0, () => K.lectern(B, 0, 0, 0));
     } },
 
-  F1: { id: 'F1', short: 'F1', name: 'The Great Training Hall', sub: 'Ground floor', cite: 'DP pp. 87–92, 120', mood: { hemi: ['#d8c2ff', '#8a5a50', 1.25], key: ['#ffd9a8', 1.6, [6, 14, 8]], fog: ['#2c1a4c', .012] },
+  F1: { id: 'F1', short: 'F1', name: 'The Great Training Hall', sub: 'Ground floor', cite: 'DP pp. 87–92, 120', view: 'dusk', mood: { hemi: ['#d8c2ff', '#8a5a50', 1.25], key: ['#ffd9a8', 1.6, [6, 14, 8]], fog: ['#2c1a4c', .012] },
     build(B) {
       const W = 20, D = 30, H = 8.4;
       K.room(B, { w: W, d: D, h: H, bayW: 2.9, sides: {
         n: { doors: [[0, 2.6, 3.8], [6.6, 2.2, 3.2]], bays: ['scrolls', 'tap', 'niche'] }, s: { doors: [[0, 3.4, 4.6]], bays: ['tap', 'niche'] },
         w: { doors: [[0, 2.4, 3.4]], bays: ['books', 'art:art-frieze-illumination:2.3:1.3', 'niche', 'window', 'tap'] }, e: { doors: [[0, 2.4, 3.4]], bays: ['window', 'art:art-frieze-pact:2.3:1.3', 'niche', 'books', 'tap'] } } });
+      // the front door stands open on the plaza
+      B.box('floor', 0, -.1, D / 2 + 9, 30, .1, 18, '#fff'); B.box('stone', 0, 0, D / 2 + 17.6, 30, .8, .5, STONE); for (const s of [-1, 1]) { for (let i = 0; i < 3; i++) { tree(B, s * (4 + i * 3.4), D / 2 + 9 + i * 3, 5.5 + i, i + (s > 0 ? 1 : 0)); B.box('stone', s * 2.6, 0, D / 2 + 3 + i * 5, .7, .24, .7, STONE); B.add('iron', P.cyl(8), s * 2.6, 1.4, D / 2 + 3 + i * 5, .08, 2.4, .08, '#6a6474'); B.add('glow', P.sph(), s * 2.6, 2.78, D / 2 + 3 + i * 5, .3, .34, .3, '#ffe0a0'); B.glow(s * 2.6, 2.78, D / 2 + 3 + i * 5, 2.2, '#ffb45e', .8); B.pool(s * 2.6, .02, D / 2 + 3 + i * 5, 2.6, '#ffb45e', .4); } }
       // the three great friezes, high on the walls
       B.at(0, 0, -D / 2, 0, () => { K.framed(B, 'art:art-frieze-pact', 0, 4.95, 4.8, 2.7); B.pool(0, 6.3, .1, 3.4, '#ffcf8a', .3, 0); }); B.at(-W / 2, 0, 0, PI / 2, () => { K.framed(B, 'art:art-frieze-illumination', 0, 4.4, 5.4, 3.04); B.pool(0, 5.9, .1, 3.6, '#ffcf8a', .3, 0); }); B.at(W / 2, 0, 0, -PI / 2, () => { K.framed(B, 'art:art-frieze-binding', 0, 4.4, 5.4, 3.04); B.pool(0, 5.9, .1, 3.6, '#ffcf8a', .3, 0); });
       for (const s of [-1, 1]) for (let i = 0; i < 5; i++) K.column(B, s * 6.4, -11 + i * 5.5, H, .36);
@@ -131,7 +133,7 @@ export const FLOORS = {
       for (const [x, z] of [[-4.4, -4.4], [4.4, -4.4], [-4.4, 4.4], [4.4, 4.4]]) K.clawBrazier(B, x, H, z, 3.4, 1);
       // the scar: amethyst that ran like wax
       B.at(-9.6, 0, 9, 0, () => { for (let i = 0; i < 26; i++) { const a = B.r() * TAU, r = Math.sqrt(B.r()) * 2; B.add('gloss', P.sph(), Math.sin(a) * r, .02, Math.cos(a) * r, .5 + B.r() * .9, .1 + B.r() * .34, .5 + B.r() * .9, ['#5a2a9a', '#7a3fd0', '#38165e', '#1c0d30'][i % 4]); } for (let i = 0; i < 9; i++) K.shard(B, (B.r() - .5) * 3, 0, (B.r() - .5) * 3, .3 + B.r() * .5, '#6a35b4', 1.6); B.light(0, 1, 0, '#8a4cf0', 6, 5, .05); }); K.telescope(B, -11, 5, -2.3, 1.2);
-      B.at(0, 0, 8, PI, () => { K.doorway(B, { o: 0, dw: 2.1, dh: 3 }, 3.2, '#fff'); K.stairDown(B, 0, -.7, 0, 1.9); });
+      B.at(0, 0, 8, PI, () => { K.doorway(B, { o: 0, dw: 2.1, dh: 3 }, 3.2, '#fff'); K.stairDown(B, 0, -.7, 0, 1.9, true); });
       B.spot('from:F5', 0, 0, 6, PI).spot('to:F5', 0, 0, 8.1).spot('mokto', -8.4, 0, 6.8, -.9).spot('scar', -9.2, 0, 8.4, -.6).spot('view', -11.6, 0, 10.6, -2.4).spot('stoneA', 11.4, 0, -11.2, -.7).spot('stoneB', 0, 1.0, 0, 0);
     } },
 
