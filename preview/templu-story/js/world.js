@@ -6,7 +6,7 @@ import { UnrealBloomPass } from '../vendor/post/UnrealBloomPass.js';
 import { OutputPass } from '../vendor/post/OutputPass.js';
 import { Builder, cut, AMETHYST, GLOW, pending, tex } from './kit.js';
 import { FLOORS } from './floors.js';
-import { bakeStatue } from './cats.js';
+import { bakeStatue, guardEyes } from './cats.js';
 import { RIFT } from './rift.js';
 
 export const QUALITY = { low: { px: 1, lights: 4, shadow: 0, bloom: false }, mid: { px: 1.5, lights: 6, shadow: 1024, bloom: false }, high: { px: 2, lights: 8, shadow: 2048, bloom: true } };
@@ -35,7 +35,7 @@ export class World {
   resize(w, h) { this.w = w; this.h = h; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.comp?.setPixelRatio(this.r.getPixelRatio()); this.comp?.setSize(w, h); GLOW.uPx.value = h * this.r.getPixelRatio() / (2 * Math.tan(this.cam.fov * Math.PI / 360)); }
   statues() {
     if (this.sg) return this.sg; const m = (o) => new THREE.MeshStandardMaterial({ roughness: .42, metalness: .35, envMapIntensity: 1.2, ...o });
-    return this.sg = { sit: { geometry: bakeStatue('Lick_Paw', .12, .012), material: m({}) }, raise: { geometry: bakeStatue('Lick_Paw', 1.35, .008), material: m({ roughness: .5, metalness: .1, emissive: '#2c1458', emissiveIntensity: .8 }) } };
+    const up = bakeStatue('Lick_Paw', .12, .0035, ['Lick_Paw', 1.35, /^(scapula|upperarm|forearm|hand|f_digit\w*|jnt_(wrist|elbow|shoulder))R?.*R_/]); return this.sg = { eyes: { geometry: guardEyes(up.userData.at), material: new THREE.MeshBasicMaterial({ vertexColors: true }) }, sit: { geometry: bakeStatue('Lick_Paw', .12, .012), material: m({}) }, raise: { geometry: up, material: m({ roughness: .5, metalness: .1, emissive: '#2c1458', emissiveIntensity: .8 }) } };
   }
   async load(id) {
     this.unload(); const F = this.F = FLOORS[id], B = this.B = new Builder(hash(id)); F.build(B); this.floor = B.build(this.statues()); this.scene.add(this.floor);

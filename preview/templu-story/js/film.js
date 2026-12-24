@@ -8,8 +8,8 @@ export const SHOTS = {
   friend: { from: [2.6, 2.6, 18.2], to: [1.6, 1.1, 16.4], look: 'me', fov: 46, dur: 9 },
   leba: { me: [1.5, .1, .55], to: [1.25, .05, .25], look: 'me', fov: 36, dur: 14 },
   leba3: { me: [1.1, -.1, .5], to: [1, -.05, .3], look: 'me', fov: 40, dur: 8 },
-  guardian: { from: [-5.2, .5, -8.6], to: [-5.8, .6, -9.4], look: [-8.5, 4.3, -13.6], fov: 58, dur: 10 },
-  guardian2: { from: [-6.6, 3.2, -9.6], to: [-7, 4, -10.4], look: [-8.4, 5.4, -13.6], fov: 44, dur: 6 },
+  guardian: { from: [-5.2, .5, -8.6], to: [-5.8, .6, -9.4], look: [-8.4, 5, -13.6], fov: 58, dur: 10 },
+  guardian2: { from: [-6.2, 4.6, -9.2], to: [-6.7, 5.6, -10.2], look: [-8.3, 7.2, -15.6], fov: 42, dur: 7 },
   leba2: { me: [1.7, .3, -.6], to: [1.9, .5, -.8], look: 'me', fov: 38, dur: 18 },
 };
 /** The first look at each floor. */
