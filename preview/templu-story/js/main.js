@@ -42,7 +42,7 @@ export const g = {
   on: (spot, r, h) => { const p = at(spot); return p && Math.hypot(me.p.x - p.x, me.p.z - p.z) < r && me.p.y >= p.y - .12 && (p.y > .2 || me.p.y > (h || 0) - .3); }, grounded: () => me.grounded, onMap: () => S.floor === 'B3' && me.grounded && me.p.y > .3 && me.p.y < .6 && Math.hypot(me.p.x, me.p.z) < 5,
   proven: (id) => !!S.cases[id], get candleOn() { return !!candle?.on; }, get riftIsOn() { return riftWant; },
   riftOn(v) { riftWant = v; UI.H.rift.classList.toggle('on', v); },
-  finale() { for (let i = 0; i < 9; i++) setTimeout(() => motes.burst(V().set((Math.random() - .5) * 3, .6, -2 + Math.random()), ['#ffd070', '#7db0ff', '#ff9d68'][i % 3], 60, 2.6, 2.6), i * 260); glowUp = 1; },
+  async finale(shot, n = 3) { UI.hush(true); revealing = true; film(SHOTS[shot]); for (let i = 0; i < 9; i++) setTimeout(() => motes.burst(V().set((Math.random() - .5) * 3, .6, -2 + Math.random()), ['#ffd070', '#7db0ff', '#ff9d68'][i % 3], 60, 2.6, 2.6), i * 260); glowUp = 1; await wait(n); revealing = false; UI.hush(false); },
   async gate(shot, n = 2.8) { UI.hush(true); film(SHOTS[shot]); revealing = true; W.openGate(true, true); SFX.gong(); await wait(n); revealing = false; UI.hush(false); film(null); },
   async doors() { S.f.ended = 1; portals(); await cast(); goal(); },
 };
