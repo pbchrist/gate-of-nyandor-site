@@ -29,7 +29,13 @@ export const g = {
   sound: (k) => SFX[k]?.(), chime: (n = 1) => SFX.chime(n),
   open() { W.openGate(true, true); SFX.gong(); UI.toast(S.floor[0] === 'F' && S.floor !== 'F1' ? 'The stair up is open' : 'The stair down is open'); }, travel,
   face(spot) { const p = at(spot), t = V().set(p.x, p.y + 1.5, p.z); hold(() => ({ pos: V().set(me.p.x + (me.p.x - p.x) * .5 + .5, me.p.y + .8, me.p.z + (me.p.z - p.z) * .5 + .4), look: t, fov: 48 })); },
-  async pawsitions(name, n, id) { stand(true, 'cast'); const p = at(id); me.yaw = Math.atan2(p.x - me.p.x, p.z - me.p.z) || me.yaw; front(1.9); const ok = await UI.pawsitions(name, n); stand(false); release(); return ok; },
+  async pawsitions(name, n, id) { stand(true, 'cast'); const p = at(id); me.yaw = Math.atan2(p.x - me.p.x, p.z - me.p.z) || me.yaw;
+    // from the side, so the cat and the stone she is waking are both in the picture above the pads
+    const L = V().set(p.x, p.y, p.z); if (W.F.id === 'F2') { const b = W.boxes.filter((q) => q.y1 > 2 && q.y1 < 2.6 && Math.hypot((q.x0 + q.x1) / 2 - p.x, (q.z0 + q.z1) / 2 - p.z) < 1.9)[0]; if (b) L.set((b.x0 + b.x1) / 2, 0, (b.z0 + b.z1) / 2); } me.yaw = Math.atan2(L.x - me.p.x, L.z - me.p.z) || me.yaw;
+    const m = me.p.clone().lerp(L, .5), d = L.clone().sub(me.p).setY(0).normalize(), far = 3.1; let sd = 1, bk = 0; for (const [q, t] of [[1, .5], [-1, .5], [1, 0], [-1, 0], [1, 1], [-1, 1]]) { const c = V().set(m.x + d.z * far * q - d.x * t * 1.6, 1.3, m.z - d.x * far * q - d.z * t * 1.6), k = Math.min(1, W.ray(me.head(V()), c, .15)) - (npcs.some((n) => Math.hypot(n.p.x - c.x, n.p.z - c.z) < 1.1) ? .5 : 0); if (k > bk + .02) { bk = k; sd = [q, t]; } }
+    rig.cut = true; hold(() => ({ pos: V().set(m.x + d.z * far * sd[0] - d.x * sd[1] * 1.6, me.p.y + 1.35, m.z - d.x * far * sd[0] - d.z * sd[1] * 1.6), look: V().set(m.x, me.p.y + .4, m.z), fov: 48 }));
+    UI.hooks.pad = (i, no) => { const c = ['#7fd08a', '#ffb25a', '#6fb4ff', '#d6b0ff'][i]; if (no) return motes.burst(V().set(L.x, 1.2, L.z), '#6a4a90', 14, .8, .7); motes.burst(me.head(V()).addScaledVector(d, .35).setY(me.p.y + .75), c, 16, .7, .8); motes.burst(V().set(L.x, me.p.y + .5 + i * .45, L.z), c, 34, 1.3, 1.1); };
+    const ok = await UI.pawsitions(name, n); UI.hooks.pad = () => {}; stand(false); release(); return ok; },
   async stillness() { me.pose = 'Loaf'; me.cat.play('Loaf'); let a = 0; hold(() => { a += .002; return { pos: V().set(me.p.x + Math.sin(a) * 2.6, me.p.y + 1.5, me.p.z + Math.cos(a) * 2.6), look: V().set(me.p.x, me.p.y + .2, me.p.z), fov: 46 }; }); const ok = await UI.stillness(); release(); return ok; },
   lock: UI.lock, write: UI.writeName, book: UI.book, sealed: async (id) => { await paper(id, {}); return !!(S.pages?.[id]); },
   lingam(id) { lingam(id); SFX.win(); motes.burst(V().copy(at(id)).setY(1.4), '#ffe0a0', 90, 2, 1.8); }, burst(spot) { const p = at(spot); motes.burst(V().set(p.x, p.y + .2, p.z), '#ffd070', 70, 1.8, 1.6); },

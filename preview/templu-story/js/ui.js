@@ -12,7 +12,7 @@ document.body.classList.toggle('big', !!S.opts.big);
 
 let depth = 0; export const busy = () => depth > 0;
 export const hush = (on) => { depth = Math.max(0, depth + (on ? 1 : -1)); document.body.classList.toggle('busy', depth > 0); };
-export const hooks = { portrait: () => '', speak: () => {}, cam: () => {}, quality: () => {} };
+export const hooks = { portrait: () => '', speak: () => {}, pad: () => {}, cam: () => {}, quality: () => {} };
 /** Put up an overlay that takes over the keyboard until it is removed. keys(e) returns true when it used the key. */
 export function overlay(node, { keys, onClose, label } = {}) {
   const back = document.activeElement; hush(true); if (label) { node.setAttribute('role', 'dialog'); node.setAttribute('aria-modal', 'true'); node.setAttribute('aria-label', label); } document.body.append(node); let open = true;
@@ -24,7 +24,7 @@ function trap(e, n) { const f = [...n.querySelectorAll('button,a[href],input,[ta
 
 /* ------------------------------------------------------------ toasts */
 export function toast(title, small = '', click) {
-  if (small === 'New in the Index') { const had = $('#toasts [data-n]'); if (had && document.body.classList.contains('busy')) { const n = +had.dataset.n + 1; had.dataset.n = n; $('small', had).textContent = `${n} new in the Index`; had.querySelector('b').textContent = title; had.onclick = click; clearTimeout(had.tm); had.tm = setTimeout(had.bye, 4200); return; } }
+  if (small === 'New in the Index') { const had = $('#toasts [data-n]'); if (had) { const n = +had.dataset.n + 1; had.dataset.n = n; $('small', had).textContent = `${n} new in the Index`; had.querySelector('b').textContent = title; had.onclick = click; clearTimeout(had.tm); had.tm = setTimeout(had.bye, 4200); return; } }
   const t = el(`<button class="toast">${PAW}<span>${small ? `<small>${esc(small)}</small>` : ''}<b>${esc(title)}</b></span></button>`); if (small === 'New in the Index') t.dataset.n = 1; if (click) t.onclick = click; $('#toasts').append(t); while ($('#toasts').children.length > 3) $('#toasts').firstChild.remove(); t.bye = () => { t.classList.add('bye'); setTimeout(() => t.remove(), 420); }; t.tm = setTimeout(t.bye, 4200);
 }
 
@@ -75,11 +75,11 @@ const COLS = ['#7fd08a', '#ffb25a', '#6fb4ff', '#d6b0ff'];
 export function pawsitions(name, n) {
   return new Promise((done) => {
     const v = el(`<div class="veil game"><div class="card"><p class="eyebrow">${esc(name)}</p><h2>Watch the pads. Give them back.</h2><div class="steps"></div><div class="padrow">${COLS.map((c, i) => `<button class="pad" style="--c:${c}" aria-label="Pad ${i + 1}">${PAW}${touch ? '' : `<small>${i + 1}</small>`}</button>`).join('')}</div><p class="msg" role="status">Breathe in.</p><button class="btn ghost" data-x>Let it go for now</button></div></div>`), pads = [...v.querySelectorAll('.pad')], msg = $('.msg', v); let len = Math.max(2, n - 2), seq = [], at = 0, open = false, dead = false, miss = 0;
-    const wait = (ms) => new Promise((r) => setTimeout(r, ms)), lit = async (i, ms) => { pads[i].classList.add('lit'); SFX.pad(i); await wait(ms); pads[i].classList.remove('lit'); }, end = (ok) => { if (dead) return; dead = true; close(); done(ok); };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms)), lit = async (i, ms) => { pads[i].classList.add('lit'); hooks.pad(i); SFX.pad(i); await wait(ms); pads[i].classList.remove('lit'); }, end = (ok) => { if (dead) return; dead = true; close(); done(ok); };
     const steps = () => { $('.steps', v).innerHTML = seq.map((_, i) => `<i class="${i < at ? 'on' : ''}"></i>`).join(''); };
     const show = async () => { open = false; at = 0; steps(); msg.textContent = 'Watch.'; await wait(650); for (const i of seq) { if (dead) return; await lit(i, 330 + miss * 70); await wait(120 + miss * 30); } if (dead) return; msg.textContent = 'Your turn.'; open = true; };
     const grow = () => { while (seq.length < len) { let i; do i = Math.random() * 4 | 0; while (i === seq[seq.length - 1] && Math.random() < .7); seq.push(i); } show(); };
-    const hit = async (i) => { if (!open || dead) return; if (i === seq[at]) { lit(i, 200); at++; steps(); if (at === seq.length) { open = false; if (len >= n) { msg.textContent = 'There.'; SFX.win(); await wait(900); return end(true); } msg.textContent = 'Good. One more.'; len++; await wait(700); grow(); } } else { open = false; miss = Math.min(4, miss + 1); SFX.pad(i, true); $('.card', v).classList.remove('no'); void v.offsetWidth; $('.card', v).classList.add('no'); msg.textContent = 'It slips. No harm done. Watch again.'; await wait(900); show(); } };
+    const hit = async (i) => { if (!open || dead) return; if (i === seq[at]) { lit(i, 200); at++; steps(); if (at === seq.length) { open = false; if (len >= n) { msg.textContent = 'There.'; SFX.win(); await wait(900); return end(true); } msg.textContent = 'Good. One more.'; len++; await wait(700); grow(); } } else { open = false; miss = Math.min(4, miss + 1); SFX.pad(i, true); hooks.pad(i, true); $('.card', v).classList.remove('no'); void v.offsetWidth; $('.card', v).classList.add('no'); msg.textContent = 'It slips. No harm done. Watch again.'; await wait(900); show(); } };
     const close = overlay(v, { label: name, onClose: () => end(false), keys: (e) => { const i = +e.key - 1; if (i >= 0 && i < 4) { if (!e.repeat) hit(i); return true; } } }); pads.forEach((p, i) => { p.onpointerdown = (e) => { e.preventDefault(); hit(i); }; p.onclick = (e) => { if (e.detail === 0) hit(i); }; }); $('[data-x]', v).onclick = () => end(false); v.dataset.seq = ''; Object.defineProperty(v, 'seq', { get: () => (open ? seq : null) }); grow();
   });
 }
