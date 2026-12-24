@@ -66,10 +66,11 @@ function goal() { const q = started && STORY[S.floor]?.goal(g); g.goal = q || nu
 function tools() { UI.H.candle.hidden = !S.f.candle; UI.H.rift.hidden = !S.f.rift; }
 
 /* ------------------------------------------------------------ talking */
-const _h = V(), _k = V();
+const _h = V(), UP = new THREE.Vector3(0, 1, 0);
 function frameTalk(n) { // over the listener's shoulder, whichever side is clear
-  let side = 1, sp = n; const of = (who, other) => { const a = who.head(V()), b = other.head(V()), d = b.clone().sub(a).setY(0).normalize(), s = V().set(d.z, 0, -d.x).multiplyScalar(side), far = who.cat.k * .1; const pos = b.clone().addScaledVector(d, .62 + far).addScaledVector(s, .62); pos.y = Math.max(a.y, b.y) + .1; const look = a.clone(); look.y -= .2; look.addScaledVector(s, .06); return { a, pos, look, fov: 40 }; };
-  const clear = () => { const s = of(n, me); return W.ray(s.a, s.pos, .1); }; const c1 = clear(); side = -1; if (clear() <= c1) side = 1; rig.cut = true;
+  let side = 1, turn = 0, lift = 0, sp = n; const of = (who, other) => { const a = who.head(V()), b = other.head(V()), d = b.clone().sub(a).setY(0).normalize().applyAxisAngle(UP, turn * (who === n ? 1 : -1)), s = V().set(d.z, 0, -d.x).multiplyScalar(side), far = who.cat.k * .1; const pos = b.clone().addScaledVector(d, .62 + far).addScaledVector(s, .62); pos.y = Math.max(a.y, b.y) + .1 + lift; const look = a.clone(); look.y -= .2; look.addScaledVector(s, .06); return { a, pos, look, fov: 40 }; };
+  // the plain over-the-shoulder first, then further round, until nothing stands in the way of either of them
+  let best = 0; for (const [t, q, u = 0] of [[0, 1], [0, -1], [.45, 1], [-.45, -1], [.9, 1], [-.9, -1], [1.35, 1], [-1.35, -1], [0, 1, .55], [0, -1, .55], [.9, 1, .55], [-.9, -1, .55]]) { turn = t; side = q; lift = u; const s = of(n, me), r = of(me, n), k = Math.min(1, W.ray(s.a, s.pos, .12)) + .4 * Math.min(1, W.ray(r.a, r.pos, .12)) - Math.abs(t) * .12 - u * .25; if (k > best + .02) { best = k; frameTalk.t = t; frameTalk.q = q; frameTalk.u = u; } } turn = frameTalk.t || 0; side = frameTalk.q || 1; lift = frameTalk.u || 0; rig.cut = true;
   hold(() => { const s = of(sp, sp === n ? me : n), k = W.ray(s.a, s.pos, .12); if (k < 1) s.pos.lerpVectors(s.a, s.pos, Math.max(.42, k - .05)); return s; }); return (w) => { if (w !== sp) rig.cut = true; sp = w; };
 }
 async function talk(n) {

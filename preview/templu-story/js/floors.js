@@ -114,7 +114,7 @@ export const FLOORS = {
 
   F5: { id: 'F5', short: 'F5', name: 'The Guild Guardian’s Watch', sub: 'Four floors up · tread softly', cite: 'DP pp. 172–174', mood: { cut: [.78, 1.2, 1.12], hemi: ['#c8b8f0', '#5a4468', 1.15], key: ['#ffcf9a', 1.4, [6, 12, -4]], fog: ['#241a44', .016] },
     build(B) {
-      K.room(B, { w: 21, d: 14, h: 5, bayW: 2.6, sides: { s: { doors: [[-7.6, 2.1, 3]], bays: ['books', 'tap', 'scrolls', 'niche', 'window', 'tap'] }, n: { doors: [[7.6, 2.1, 3, { shut: 'gate:F6' }]], bays: ['window', 'scrolls', 'window', 'tap', 'books', 'window'] }, w: { bays: ['window', 'niche', 'window', 'tap'] }, e: { bays: ['books', 'tap', 'scrolls', 'niche', 'jars'] } } });
+      K.room(B, { w: 21, d: 14, h: 5, bayW: 2.6, sides: { s: { doors: [[7.6, 2.1, 3]], bays: ['books', 'tap', 'scrolls', 'niche', 'window', 'tap'] }, n: { doors: [[7.6, 2.1, 3, { shut: 'gate:F6' }]], bays: ['window', 'scrolls', 'window', 'tap', 'books', 'window'] }, w: { bays: ['window', 'niche', 'window', 'tap'] }, e: { bays: ['books', 'tap', 'scrolls', 'niche', 'jars'] } } });
       B.at(7.6, 0, -7.7, 0, () => K.stairUp(B, 0, 0, 0, 1.9)); B.at(-7.6, 0, 7.7, PI, () => K.stairDown(B, 0, 0, 0, 1.9));
       // screens and stacks to slink between
       for (const [x, z, r] of [[-4.6, 3.2, 0], [-4.6, -1.6, 0], [-1, .6, PI / 2], [2.2, 4, 0], [2.2, -2.8, 0], [5.4, .8, PI / 2]]) { K.bookcase(B, x, z, r, 2.6, 1.7, .36); B.at(x, 0, z, r + PI, () => K.bookcase(B, 0, .36, 0, 2.6, 1.7, .34, { solid: true })); }
