@@ -23,7 +23,7 @@ export const FLOORS = {
       // processional way
       K.rug(B, 0, -8, 3.4, 24, 0); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) { const z = 12 - i * 5.4; B.at(s * 4.2, 0, z, 0, () => { B.box('stone', 0, 0, 0, .7, .24, .7, STONE); B.add('iron', P.cyl(8), 0, 1.4, 0, .08, 2.4, .08, '#6a6474'); B.add('gold', P.lathe('lamp', [[.2, 0], [.5, .3], [.5, .9], [.12, 1.2], [0, 1.3]], 6), 0, 2.5, 0, .5, .5, .5, GOLD); B.add('glow', P.sph(), 0, 2.78, 0, .3, .34, .3, '#ffe0a0'); B.glow(0, 2.78, 0, 2.2, '#ffb45e', .8); B.light(0, 2.7, 0, '#ffb45e', 13, 10); B.pool(0, .02, 0, 3, '#ffb45e', .35); B.solid(0, 0, .6, .6, 3); }); if (i < 4) K.statue(B, s * 5.6, z - 2.7, s * -PI / 2, 1.1, { col: i % 2 ? GOLD : PALE, ped: .7 }); }
       // terraces, garden, market crates
-      for (const s of [-1, 1]) { for (let i = 0; i < 3; i++) { B.box('stone', s * (13 + i * 4.4), 0, 2 + i * 1.5, 4.2, .5 + i * .45, 22, i % 2 ? '#8f78b4' : STONE); B.solid(s * (13 + i * 4.4), 2 + i * 1.5, 4.2, 22, .5 + i * .45); B.box('plain', s * (13 + i * 4.4), .5 + i * .45, 2 + i * 1.5, 3.6, .06, 21.4, '#4a7a4c'); for (let k = 0; k < 9; k++) K.fern(B, s * (12 + i * 4.4 + B.r() * 2.4), .54 + i * .45, -7 + k * 2.3 + B.r(), .8 + B.r() * .7); } for (let k = 0; k < 6; k++) tree(B, s * (15 + B.r() * 9), -7 + k * 4.4, 4.5 + B.r() * 3.5, k); K.bench(B, s * 9.6, 0, s * -PI / 2, 1.8); K.bench(B, s * 9.6, 6, s * -PI / 2, 1.8); K.urn(B, s * 9.6, 3, 1, undefined, true); K.urn(B, s * 9.6, -3.4, 1, undefined, true); K.pikes(B, s * 5.2, -19.6, 0, 3); }
+      for (const s of [-1, 1]) { for (let i = 0; i < 3; i++) { B.box('stone', s * (13 + i * 4.4), 0, 2 + i * 1.5, 4.2, .5 + i * .45, 22, i % 2 ? '#8f78b4' : STONE); B.solid(s * (13 + i * 4.4), 2 + i * 1.5, 4.2, 22, .5 + i * .45); B.add('lawn', P.box(), s * (13 + i * 4.4), .53 + i * .45, 2 + i * 1.5, 3.8, .06, 21.6, '#ffffff', 0, 0, 0, 'world'); for (let k = 0; k < 46; k++) { const q = .16 + B.r() * .2; B.add('leaf', P.tuft(), s * (13 + i * 4.4) + (B.r() < .4 ? -s * (1.55 + B.r() * .3) : (B.r() - .5) * 3.4), .55 + i * .45, 2 + i * 1.5 + (B.r() - .5) * 21, q * 1.1, q, q * 1.1, ['#5f9a58', '#4b8450', '#86b464', '#6d6ab0'][B.r() * 4 | 0], 0, B.r() * 6, 0); } for (let k = 0; k < 9; k++) K.fern(B, s * (12 + i * 4.4 + B.r() * 2.4), .54 + i * .45, -7 + k * 2.3 + B.r(), .8 + B.r() * .7); } for (let k = 0; k < 6; k++) tree(B, s * (15 + B.r() * 9), -7 + k * 4.4, 4.5 + B.r() * 3.5, k); K.bench(B, s * 9.6, 0, s * -PI / 2, 1.8); K.bench(B, s * 9.6, 6, s * -PI / 2, 1.8); K.urn(B, s * 9.6, 3, 1, undefined, true); K.urn(B, s * 9.6, -3.4, 1, undefined, true); K.pikes(B, s * 5.2, -19.6, 0, 3); }
       // carved bays along the terrace walls and the parapet: a pilaster, a gold ring, a jewel, trailing green
       const bay = (w) => { B.box('stone', -w / 2, 0, .06, .2, .56, .14, '#b9a6d6'); B.box('gold', -w / 2, .44, .1, .24, .05, .12, GOLD); B.add('gold', P.tor(.07), 0, .27, .03, .3, .3, .5, GOLD); B.add('crystal', P.poly(1), 0, .27, .05, .15, .15, .1, '#c79bff'); for (const d of [-1, 1]) B.box('gold', d * w * .27, .25, .02, w * .2, .03, .03, GOLD); K.garland(B, -w * .46, w * .46, .56, .1); };
       for (const s of [-1, 1]) for (let i = 0; i < 9; i++) B.at(s * 10.9, 0, -7.6 + i * 2.4, s * -PI / 2, () => bay(2.4));
@@ -34,7 +34,7 @@ export const FLOORS = {
       B.at(2.8, 0, -13.2, 0, () => K.lectern(B, 0, 0, 0));
     } },
 
-  F1: { id: 'F1', short: 'F1', name: 'The Great Training Hall', sub: 'Ground floor', cite: 'DP pp. 87–92, 120', view: 'dusk', mood: { hemi: ['#d8c2ff', '#8a5a50', 1.25], key: ['#ffd9a8', 1.6, [6, 14, 8]], fog: ['#2c1a4c', .012] },
+  F1: { id: 'F1', short: 'F1', name: 'The Great Training Hall', sub: 'Ground floor', cite: 'DP pp. 87–92, 120', view: 'dusk', mood: { cut: [1.12, 1, .95], hemi: ['#d8c2ff', '#8a5a50', 1.25], key: ['#ffd9a8', 1.6, [6, 14, 8]], fog: ['#2c1a4c', .012] },
     build(B) {
       const W = 20, D = 30, H = 8.4;
       K.room(B, { w: W, d: D, h: H, bayW: 2.9, sides: {
@@ -67,7 +67,7 @@ export const FLOORS = {
       B.spot('from:EXT', 0, 0, 12.6, PI).spot('to:EXT', 0, 0, 14.6).spot('to:B1', 0, 0, -15.6).spot('from:B1', 0, 0, -12.6, 0).spot('to:F2', 6.6, 0, -15.5).spot('from:F2', 6.4, 0, -13, -.3).spot('roll', -1.6, 0, 4.4, PI).spot('vulgate', 1.6, 0, 4.4, PI).spot('doye', 1.5, .5, -2.4, .4).spot('chartruel', -1.3, .5, -2.5, .1).spot('ink', -6.4, 1.1, 5.94, 0).spot('mage1', 3.4, 0, 1.6, -1.8).spot('mage2', -3.6, 0, .4, 1.4).spot('mage3', 13.2, 0, 2.8, 1.5).spot('steward', 17.4, .24, -4.3, 0).spot('mage4', 20, 0, 5.4, PI).spot('sleep1', 8.35, .7, 5.9, -PI / 2).spot('sleep2', -8.35, .7, -8.2, PI / 2).spot('portraits', -13.4, 0, -4, PI / 2).spot('mage5', -13.2, 0, 5, -PI / 2).spot('stoneA', -13.4, 0, 12, PI).spot('stoneB', 22.9, 0, -5, 0).spot('sorynseat', 3.4, 0, 8.05, 0);
     } },
 
-  F2: { id: 'F2', short: 'F2', name: 'The Infusion Lab', sub: 'One floor up · classrooms and the four lingams', mood: { hemi: ['#d6ccff', '#7a5a78', 1.35], key: ['#fff0d0', 1.6, [-6, 12, 6]], fog: ['#2a1f52', .014] },
+  F2: { id: 'F2', short: 'F2', name: 'The Infusion Lab', sub: 'One floor up · classrooms and the four lingams', mood: { cut: [.95, 1.25, 1.1], hemi: ['#d6ccff', '#7a5a78', 1.35], key: ['#fff0d0', 1.6, [-6, 12, 6]], fog: ['#2a1f52', .014] },
     build(B) {
       K.room(B, { w: 17, d: 17, h: 6.2, bayW: 2.7, sides: { n: { doors: [[0, 2.2, 3.2, { shut: 'gate:F3' }]], bays: ['jars', 'board', 'jars', 'tap'] }, s: { doors: [[0, 2.2, 3.2]], bays: ['books', 'window', 'jars', 'niche'] }, w: { doors: [[0, 2.2, 3.1]], bays: ['jars', 'window', 'jars', 'tap', 'niche'] }, e: { bays: ['window', 'jars', 'books', 'window', 'niche', 'tap'] } } });
       B.at(0, 0, -9.2, 0, () => K.stairUp(B, 0, 0, 0, 2)); B.at(0, 0, 9.2, PI, () => K.stairDown(B, 0, 0, 0, 2));
@@ -82,7 +82,7 @@ export const FLOORS = {
       B.spot('from:F1', 0, 0, 6.6, PI).spot('to:F1', 0, 0, 9).spot('to:F3', 0, 0, -9).spot('from:F3', 0, 0, -6.4, 0).spot('syrass', 1.7, 0, -2.2, -.3).spot('mage1', -13, 0, -2.4, -PI / 2).spot('mage2', -11.2, 0, 3, -PI / 2).spot('mage3', 6, 0, .1, PI / 2).spot('mage4', -14.9, 0, 5.4, -PI / 2).spot('stoneA', -19.2, 0, -5.8, 1).spot('stoneB', 7.2, 0, -7.2, -.6).spot('primer', -17.2, 0, 1.6, -PI / 2);
     } },
 
-  F3: { id: 'F3', short: 'F3', name: 'The Gallery of Ancient Battles', sub: 'Two floors up', cite: 'DP p. 172', mood: { hemi: ['#e0c8ff', '#8a5048', 1.3], key: ['#ffd0a0', 1.8, [8, 12, 4]], fog: ['#331a40', .013] },
+  F3: { id: 'F3', short: 'F3', name: 'The Gallery of Ancient Battles', sub: 'Two floors up', cite: 'DP p. 172', mood: { cut: [1.5, .95, .78], hemi: ['#e0c8ff', '#8a5048', 1.3], key: ['#ffd0a0', 1.8, [8, 12, 4]], fog: ['#331a40', .013] },
     build(B) {
       K.room(B, { w: 13, d: 24, h: 6.6, bayW: 2.9, sides: { n: { doors: [[0, 2.2, 3.2, { shut: 'gate:F4' }]], bays: ['tap', 'niche'] }, s: { doors: [[0, 2.2, 3.2]], bays: ['tap', 'niche'] }, w: { doors: [[-4, 2.2, 3.1]], bays: ['art:art-frieze-binding:2.3:1.3', 'tap', 'art:art-frieze-pact:2.3:1.3', 'window', 'tap', 'niche'] }, e: { bays: ['tap', 'art:art-ceiling-shavetail:2:2', 'tap', 'window', 'art:art-frieze-pact:2.3:1.3', 'tap', 'niche'] } } });
       B.at(0, 0, -12.7, 0, () => K.stairUp(B, 0, 0, 0, 2)); B.at(0, 0, 12.7, PI, () => K.stairDown(B, 0, 0, 0, 2)); K.rug(B, 0, 0, 3.6, 21, 0);
@@ -98,7 +98,7 @@ export const FLOORS = {
       B.at(2.4, 0, -9.6, 0, () => K.lectern(B, 0, 0, 0));
     } },
 
-  F4: { id: 'F4', short: 'F4', name: 'The Gnotic Cloister', sub: 'Three floors up · stillness, and the Archmage’s study', cite: 'DP pp. 96, 109', mood: { hemi: ['#cfe0ff', '#6a5a90', 1.4], key: ['#e6dcff', 1.4, [0, 12, 6]], fog: ['#22305a', .016] },
+  F4: { id: 'F4', short: 'F4', name: 'The Gnotic Cloister', sub: 'Three floors up · stillness, and the Archmage’s study', cite: 'DP pp. 96, 109', mood: { cut: [.55, 1.6, 1.15], hemi: ['#cfe0ff', '#6a5a90', 1.4], key: ['#e6dcff', 1.4, [0, 12, 6]], fog: ['#22305a', .016] },
     build(B) {
       K.room(B, { w: 15, d: 15, h: 6.4, bayW: 2.6, sides: { n: { doors: [[0, 2.2, 3.2, { shut: 'gate:F5' }]], bays: ['geode', 'niche', 'window'] }, s: { doors: [[0, 2.2, 3.2]], bays: ['window', 'plant'] }, w: { bays: ['window', 'geode', 'plant', 'window', 'geode', 'niche'] }, e: { doors: [[0, 2.2, 3.1]], bays: ['plant', 'geode', 'window', 'niche'] } } });
       B.at(0, 0, -8.2, 0, () => K.stairUp(B, 0, 0, 0, 2)); B.at(0, 0, 8.2, PI, () => K.stairDown(B, 0, 0, 0, 2));
@@ -112,7 +112,7 @@ export const FLOORS = {
       B.spot('from:F3', 0, 0, 5.9, PI).spot('to:F3', 0, 0, 8).spot('to:F5', 0, 0, -7.9).spot('from:F5', 0, 0, -5.4, 0).spot('still', 0, .52, 0, PI).spot('mage1', -5.3, .1, -1.8, 1.4).spot('mage2', 4.6, .1, 3.2, -2.3).spot('mage3', -4.6, .1, 3.2, 2.2).spot('notebook', 13.4, 0, -3.8, 0).spot('stoneA', 17.6, 0, -4.7, -1).spot('stoneB', -6.8, 0, 6.6, 1).spot('writ', 15.4, 0, 0, PI / 2);
     } },
 
-  F5: { id: 'F5', short: 'F5', name: 'The Guild Guardian’s Watch', sub: 'Four floors up · tread softly', cite: 'DP pp. 172–174', mood: { hemi: ['#c8b8f0', '#5a4468', 1.15], key: ['#ffcf9a', 1.4, [6, 12, -4]], fog: ['#241a44', .016] },
+  F5: { id: 'F5', short: 'F5', name: 'The Guild Guardian’s Watch', sub: 'Four floors up · tread softly', cite: 'DP pp. 172–174', mood: { cut: [.78, 1.2, 1.12], hemi: ['#c8b8f0', '#5a4468', 1.15], key: ['#ffcf9a', 1.4, [6, 12, -4]], fog: ['#241a44', .016] },
     build(B) {
       K.room(B, { w: 21, d: 14, h: 5, bayW: 2.6, sides: { s: { doors: [[-7.6, 2.1, 3]], bays: ['books', 'tap', 'scrolls', 'niche', 'window', 'tap'] }, n: { doors: [[7.6, 2.1, 3, { shut: 'gate:F6' }]], bays: ['window', 'scrolls', 'window', 'tap', 'books', 'window'] }, w: { bays: ['window', 'niche', 'window', 'tap'] }, e: { bays: ['books', 'tap', 'scrolls', 'niche', 'jars'] } } });
       B.at(7.6, 0, -7.7, 0, () => K.stairUp(B, 0, 0, 0, 1.9)); B.at(-7.6, 0, 7.7, PI, () => K.stairDown(B, 0, 0, 0, 1.9));
@@ -123,7 +123,7 @@ export const FLOORS = {
       B.spot('from:F4', -7.6, 0, 5.2, PI).spot('to:F4', -7.6, 0, 7.4).spot('to:F6', 7.6, 0, -7.4).spot('from:F6', 7.6, 0, -5, 0).spot('seal', 8.8, 0, 3.9, 0).spot('stoneA', -9.6, 0, -6.2, .8).spot('stoneB', 9.6, 0, 6.2, -2.4).spot('scope', -8.2, 0, -4, -2.4);
     } },
 
-  F6: { id: 'F6', short: 'F6', name: 'The High Council Chamber', sub: 'The peak', cite: 'DP pp. 172–173, 362', mood: { sky: 'night', hemi: ['#d0c4ff', '#6a4c80', 1.4], key: ['#ffd2a0', 2, [-14, 12, 10]], fog: ['#3a3068', .006], exp: 1.05 }, bounds: [[-12, 12, -12, 12]],
+  F6: { id: 'F6', short: 'F6', name: 'The High Council Chamber', sub: 'The peak', cite: 'DP pp. 172–173, 362', mood: { cut: [1.1, 1.15, 1], sky: 'night', hemi: ['#d0c4ff', '#6a4c80', 1.4], key: ['#ffd2a0', 2, [-14, 12, 10]], fog: ['#3a3068', .006], exp: 1.05 }, bounds: [[-12, 12, -12, 12]],
     build(B) {
       const H = 6; B.add('floor', P.box(), 0, -.1, 0, 26, .2, 26, '#fff', 0, 0, 0, 'world');
       B.add('art:art-ceiling-shavetail', P.plane(), 0, H, 0, 15, 15, 1, '#fff', PI / 2); for (let i = 0; i < 4; i++) B.at(0, 0, 0, i * PI / 2, () => { B.box('stone', 0, H - .1, -7.9, 17, .7, 1, STONE); B.box('gold', 0, H - .12, -7.9, 17, .1, 1.1, GOLD); for (const x of [-7.5, -4.4, 4.4, 7.5]) K.column(B, x, -7.9, H, .34); if (i !== 2) for (const x of [-1.6, 1.6]) K.column(B, x, -7.9, H, .3); for (const x of [-5.9, 0, 5.9]) { if (i === 2 && x === 0) continue; K.garland(B, x - 1.2, x + 1.2, H - .5, -7.8); } for (const x of [-6, 6]) { K.statue(B, x, -7.6, 0, .9, { col: GOLD, ped: .7 }); } B.box('stone', 0, 0, -12.6, 26, .8, .4, STONE); B.box('gold', 0, .8, -12.6, 26, .05, .46, GOLD); for (let k = 0; k < 13; k++) B.add('stone', P.lathe('bal', [[.4, 0], [.4, .1], [.2, .2], [.42, .5], [.2, .82], [.4, .9], [.4, 1]], 8), -12 + k * 2, .84, -12.6, .2, .4, .2, PALE); B.solid(0, -12.8, 26, .6, 9); for (const x of [-11, -3.4, 3.4]) K.urn(B, x, -11.6, .8, undefined, true); K.bench(B, 0, -11.6, 0, 1.8); });
@@ -137,7 +137,7 @@ export const FLOORS = {
       B.spot('from:F5', 0, 0, 6, PI).spot('to:F5', 0, 0, 8.1).spot('mokto', -8.4, 0, 6.8, -.9).spot('scar', -9.2, 0, 8.4, -.6).spot('view', -11.6, 0, 10.6, -2.4).spot('stoneA', 11.4, 0, -11.2, -.7).spot('stoneB', 0, 1.0, 0, 0);
     } },
 
-  B1: { id: 'B1', short: 'B1', name: 'The Archivist’s Stacks', sub: 'One floor below', cite: 'DP p. 169', mood: { hemi: ['#c8b0ff', '#7a5040', 1.2], key: ['#ffc890', 1.4, [5, 12, 6]], fog: ['#24163c', .02] },
+  B1: { id: 'B1', short: 'B1', name: 'The Archivist’s Stacks', sub: 'One floor below', cite: 'DP p. 169', mood: { cut: [1.35, 1.15, .75], hemi: ['#c8b0ff', '#7a5040', 1.2], key: ['#ffc890', 1.4, [5, 12, 6]], fog: ['#24163c', .02] },
     build(B) {
       K.room(B, { w: 18, d: 20, h: 6, bayW: 2.6, ceil: 'coffer', sides: { s: { doors: [[0, 2.2, 3.1]], bays: ['books', 'scrolls'] }, n: { doors: [[0, 2.2, 3.1, { shut: 'gate:B2' }]], bays: ['scrolls', 'books', 'geode'] }, w: { bays: ['books', 'scrolls', 'geode', 'books', 'niche', 'scrolls'] }, e: { bays: ['scrolls', 'books', 'niche', 'geode', 'books', 'scrolls'] } } });
       B.at(0, 0, 10.7, PI, () => K.stairUp(B, 0, 0, 0, 2)); B.at(0, 0, -10.7, 0, () => K.stairDown(B, 0, 0, 0, 2));
@@ -151,7 +151,7 @@ export const FLOORS = {
       B.spot('from:F1', 0, 0, 8.2, PI).spot('to:F1', 0, 0, 10.5).spot('to:B2', 0, 0, -10.4).spot('from:B2', 0, 0, -8.4, 0).spot('kaelen', 0, 0, -2.5, 0).spot('tolroll', -5.6, 3.68, -6.2, 0).spot('memo', 0, 0, -.6, PI).spot('mage1', 3.2, 0, 4.5, 0).spot('mage2', -3.2, 0, 4.5, 0).spot('mage3', 7.2, 0, -1.4, PI / 2).spot('stoneA', 7.6, 0, -8.6, -.8).spot('stoneB', 5.4, 3.45, 1, 0).spot('ink', -7.9, 1.6, 5.6, PI / 2);
     } },
 
-  B2: { id: 'B2', short: 'B2', name: 'The Guild Rolls', sub: 'Two floors below · the empty plinth', cite: 'DP p. 95', mood: { hemi: ['#bcb0ff', '#5a3a70', 1.15], key: ['#e8ccff', 1.4, [-5, 12, 6]], fog: ['#1c1440', .02] },
+  B2: { id: 'B2', short: 'B2', name: 'The Guild Rolls', sub: 'Two floors below · the empty plinth', cite: 'DP p. 95', mood: { cut: [.6, 1.05, 1.18], hemi: ['#bcb0ff', '#5a3a70', 1.15], key: ['#e8ccff', 1.4, [-5, 12, 6]], fog: ['#1c1440', .02] },
     build(B) {
       K.room(B, { w: 20, d: 18, h: 6, bayW: 2.6, sides: { s: { doors: [[0, 2.2, 3.1]], bays: ['scrolls', 'geode', 'books'] }, n: { doors: [[0, 2.2, 3.1, { shut: 'gate:B3' }]], bays: ['books', 'geode', 'scrolls'] }, w: { bays: ['scrolls', 'books', 'geode', 'scrolls', 'tap', 'books'] }, e: { bays: ['books', 'geode', 'scrolls', 'niche', 'books', 'scrolls'] } } });
       B.at(0, 0, 9.7, PI, () => K.stairUp(B, 0, 0, 0, 2)); B.at(0, 0, -9.7, 0, () => K.stairDown(B, 0, 0, 0, 2));
@@ -165,7 +165,7 @@ export const FLOORS = {
       B.spot('from:B1', 0, 0, 6.8, PI).spot('to:B1', 0, 0, 9.5).spot('to:B3', 0, 0, -9.4).spot('from:B3', 0, 0, -6, 0).spot('assess', -2.2, 0, -3.6, 0).spot('soryn', 0, .76, 1, 0).spot('clowderA', 1.9, .14, 2.3, -2.2).spot('clowderB', -1.9, .14, 2.2, 2.3).spot('ghost', 2.2, 0, -3.6, 0).spot('mage1', 5, 0, 5.6, -2).spot('stoneA', -9, 0, -8, .8).spot('stoneB', 9, 0, 7.8, -2.4);
     } },
 
-  B3: { id: 'B3', short: 'B3', name: 'The Cartography Rotunda', sub: 'Three floors below', mood: { hemi: ['#d8c8ff', '#7a6040', 1.3], key: ['#ffe0b0', 1.7, [4, 14, 6]], fog: ['#231a40', .018] },
+  B3: { id: 'B3', short: 'B3', name: 'The Cartography Rotunda', sub: 'Three floors below', mood: { cut: [1.3, 1.4, .8], hemi: ['#d8c8ff', '#7a6040', 1.3], key: ['#ffe0b0', 1.7, [4, 14, 6]], fog: ['#231a40', .018] },
     build(B) {
       K.room(B, { w: 19, d: 19, h: 6.6, bayW: 2.7, sides: { s: { doors: [[0, 2.2, 3.1]], bays: ['scrolls', 'books', 'niche'] }, n: { doors: [[0, 2.2, 3.1, { shut: 'gate:B4' }]], bays: ['books', 'scrolls', 'geode'] }, w: { bays: ['scrolls', 'tap', 'books', 'geode', 'scrolls', 'niche'] }, e: { bays: ['books', 'scrolls', 'niche', 'tap', 'geode', 'scrolls'] } } });
       B.at(0, 0, 10.2, PI, () => K.stairUp(B, 0, 0, 0, 2)); B.at(0, 0, -10.2, 0, () => K.stairDown(B, 0, 0, 0, 2));
@@ -179,7 +179,7 @@ export const FLOORS = {
       B.at(6.4, 0, -1, -PI / 2, () => K.lectern(B, 0, 0, 0));
     } },
 
-  B4: { id: 'B4', short: 'B4', name: 'The Forbidden Stacks', sub: 'Four floors below', cite: 'DP p. 121', mood: { hemi: ['#c0a0e8', '#7a3040', 1.05], key: ['#ffb0a0', 1.3, [-4, 12, -5]], fog: ['#2a1030', .024] },
+  B4: { id: 'B4', short: 'B4', name: 'The Forbidden Stacks', sub: 'Four floors below', cite: 'DP p. 121', mood: { cut: [1.7, .75, .6], hemi: ['#c0a0e8', '#7a3040', 1.05], key: ['#ffb0a0', 1.3, [-4, 12, -5]], fog: ['#2a1030', .024] },
     build(B) {
       K.room(B, { w: 20, d: 20, h: 5.6, bayW: 2.6, sconceCol: '#ff7a5a', sides: { s: { doors: [[0, 2.2, 3.1]], bays: ['geode', 'scrolls', 'books'] }, n: { doors: [[0, 2.2, 3.1, { shut: 'gate:B5' }]], bays: ['books', 'geode', 'jars'] }, w: { bays: ['scrolls', 'geode', 'books', 'jars', 'geode', 'scrolls'] }, e: { bays: ['jars', 'books', 'geode', 'scrolls', 'books', 'geode'] } } });
       B.at(0, 0, 10.7, PI, () => K.stairUp(B, 0, 0, 0, 2)); B.at(0, 0, -10.7, 0, () => K.stairDown(B, 0, 0, 0, 2));
@@ -191,7 +191,7 @@ export const FLOORS = {
       B.spot('from:B3', 0, 0, 7.8, PI).spot('to:B3', 0, 0, 10.5).spot('to:B5', 0, 0, -10.4).spot('from:B5', 0, 0, -8, 0).spot('dossier1', -6.2, 0, 6.1, 0).spot('dossier2', 6.2, 0, -5.7, 0).spot('dossier3', -6.2, 0, -5.7, 0).spot('deed', 0, 0, -.4, 0).spot('stoneA', 8.9, 0, 5.4, -1).spot('stoneB', -8.9, 0, -8.7, .7).spot('sleep1', 6.2, .47, 7.05, .4).spot('mage1', 7.4, 0, -.6, -1.7);
     } },
 
-  B5: { id: 'B5', short: 'B5', name: 'The Nekonomicon Chamber', sub: 'Five floors below', cite: 'DP pp. 92–93', mood: { hemi: ['#d0b0ff', '#5a30a0', 1.35], key: ['#f0dcff', 1.6, [3, 14, 6]], fog: ['#2a1458', .02] }, round: 8.75,
+  B5: { id: 'B5', short: 'B5', name: 'The Nekonomicon Chamber', sub: 'Five floors below', cite: 'DP pp. 92–93', mood: { cut: [1, .85, 1.3], hemi: ['#d0b0ff', '#5a30a0', 1.35], key: ['#f0dcff', 1.6, [3, 14, 6]], fog: ['#2a1458', .02] }, round: 8.75,
     build(B) {
       const R = 9.4, H = 7.4, n = 16; B.add('floor', P.cyl(64), 0, -.1, 0, R * 2.1, .2, R * 2.1, '#fff', 0, 0, 0, 'world');
       ring(n, R, (x, z, a, i) => B.at(x, 0, z, a + PI, () => { const w = 2 * R * Math.tan(PI / n) + .1; if (i === 0 || i === 8) { K.doorway(B, { o: 0, dw: 2.2, dh: 3.1, shut: i === 8 ? 'gate:B6' : undefined }, H); for (const s of [-1, 1]) B.add('wall', P.box(), s * (w / 2 + 1.1) / 1, H / 2, -.2, .9, H, .3, '#fff', 0, 0, 0, 'world'); if (i === 0) K.stairUp(B, 0, -.7, 0, 2); else K.stairDown(B, 0, -.7, 0, 2); } else { B.add('wall', P.box(), 0, H / 2, -.15, w, H, .3, '#fff', 0, 0, 0, 'world'); B.solid(0, -.4, w, .8, H); K.pilaster(B, -w / 2, H); if (i % 2) { K.niche(B, 0, .7, 1.5, 2.3, (b, X, Y, Z) => { const k = i % 6; if (k === 1) b.inst('sit', X, Y, Z, 1.1, 0, GOLD); else if (k === 3) { K.infusible(b, X, Y + .5, Z, .5, '#ffd66a', 2); K.bookStack(b, X, Y, Z, 6); } else { K.globe; for (let q = 0; q < 6; q++) K.scroll(b, X - .1 + B.r() * .2, Y + .06 * q, Z, B.r() * .5, .8, .05); K.goblet(b, X + .4, Y, Z + .05); } }); B.at(0, 0, 0, 0, () => { K.tapestry(B, 0, 3.7, 1.6, 2.5, i % 6); }); K.geode(B, 1.1, 0, .5, .6, 6, false); } else { K.bookcase(B, 0, .2, 0, w - .5, 4, .36); K.sconce(B, 0, 4.7, .05, { col: '#d9a8ff' }); } } }));
@@ -203,7 +203,7 @@ export const FLOORS = {
       B.spot('from:B4', 0, 0, 7, PI).spot('to:B4', 0, 0, 9.9).spot('to:B6', 0, 0, -9.9).spot('from:B6', 0, 0, -7, 0).spot('neko', 0, .48, 1.75, PI).spot('mage1', 5.2, 0, -3, -2).spot('mage2', -5, 0, 3.4, 2).spot('stoneA', -7.8, 0, .6, PI / 2).spot('stoneB', 7.6, 0, -1.6, -PI / 2).spot('oath', 3, 0, 5.6, -2.6);
     } },
 
-  B6: { id: 'B6', short: 'B6', name: 'The Vault of the Archmages', sub: 'Six floors below · guarded fifteen/nine', cite: 'FV pp. 160–162; DP p. 169', mood: { hemi: ['#c4a8f0', '#7a5030', 1.15], key: ['#ffd9a0', 1.6, [2, 12, 5]], fog: ['#1e1030', .022] },
+  B6: { id: 'B6', short: 'B6', name: 'The Vault of the Archmages', sub: 'Six floors below · guarded fifteen/nine', cite: 'FV pp. 160–162; DP p. 169', mood: { cut: [1.4, 1.25, .65], hemi: ['#c4a8f0', '#7a5030', 1.15], key: ['#ffd9a0', 1.6, [2, 12, 5]], fog: ['#1e1030', .022] },
     build(B) {
       K.room(B, { w: 9, d: 7, h: 4.6, z: 9.4, bayW: 2.4, sconceCol: '#ff8a4a', sides: { s: { doors: [[0, 2, 2.9]], bays: ['geode'] }, n: { doors: [[0, 2.4, 3.2]], bays: ['none'] }, w: { bays: ['geode', 'niche', 'books'] }, e: { bays: ['books', 'niche', 'geode'] } } }); B.at(0, 0, 13.5, PI, () => K.stairUp(B, 0, 0, 0, 1.9)); K.chest(B, 3.4, 11.6, -1, .7); K.basket(B, -3.4, 11.8); K.table(B, -3.5, 8.6, PI / 2, 1.4, .6); K.clawBrazier(B, 0, 4.6, 9.4, 2.9, .9); K.rug(B, 0, 9.2, 2.6, 5, 0); K.pikes(B, 3.3, 7.1, 0, 4); K.pikes(B, -3.3, 7.1, 0, 4);
       K.room(B, { w: 17, d: 11, h: 6.6, z: 0, bayW: 2.4, sides: { s: { doors: [[0, 2.4, 3.2]], bays: ['books'] }, n: { bays: ['books', 'books', 'books', 'niche', 'books', 'books', 'books'] }, w: { bays: ['books'] }, e: { bays: ['books'] } } });

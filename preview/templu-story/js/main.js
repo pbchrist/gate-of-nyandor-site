@@ -7,6 +7,7 @@ import { openIndex, loadIndex, titleOf, recordOf, isOpen, terms, brief } from '.
 import { paper, satchel, proof, loadPapers } from './folio.js';
 import { STORY, ORDER, INK, WHO, interactables } from './story.js';
 import { TALK } from './cast.js';
+import { SHOTS, REVEAL, roll } from './film.js';
 let echoes = {}; // what a reader can blurt out to a cat, once they've proven they know it
 let arrived = null; // the doorway is safe: nobody hunts her until she steps out of it
 
@@ -41,6 +42,11 @@ export const g = {
 let glowUp = 0, beat = 0;
 /* A steady camera shot, until released. */
 const hold = (f) => { rig.shot = f; }, release = () => { rig.shot = null; rig.back = .7; };
+const film = (s) => { document.body.classList.toggle('film', !!s); if (!s) return release(); rig.cut = true; hold(roll(s, me, () => time, W)); };
+UI.hooks.cam = (k) => { if (k) film(SHOTS[k]); }; const filming = () => rig.shot && document.body.classList.contains('film');
+/** The first sight of a floor, which any key or tap cuts short. */
+async function reveal(s) { film(s); revealing = true; await new Promise((r) => { const end = () => { clearTimeout(t); removeEventListener('keydown', end, true); removeEventListener('pointerdown', end, true); r(); }, t = setTimeout(end, 5200); addEventListener('keydown', end, true); addEventListener('pointerdown', end, true); }); revealing = false; film(null); }
+let revealing = false;
 const front = (d) => hold(() => { const a = me.yaw + .62; const h = me.head(V()), p = V().set(h.x + Math.sin(a) * d, h.y + .12, h.z + Math.cos(a) * d), k = W.ray(h, p, .15, .6); return { pos: h.clone().lerp(p, Math.max(.4, k - .06)), look: V().set(h.x, h.y - .34, h.z), fov: 44 }; });
 const stand = (v, stance = 'rest') => { me.cat.setForm(v ? 'stand' : 'four'); me.cat.stance = stance; me.speed = 0; me.lean = 0; me.sync(.016); };
 const index = async (id) => { const r = await openIndex(id, { go: started }); if (r?.go) travel(r.go); };
@@ -53,7 +59,7 @@ async function cast() { const L = STORY[S.floor].cast(g); for (const n of npcs) 
 async function travel(id, spot) {
   if (travelling) return; travelling = true; UI.hush(true); UI.prompt(null); near = null; const from = S.floor; const { FLOORS } = Actors; await UI.card(FLOORS[id], ORDER); if (riftWant) g.riftOn(false);
   S.floor = id; doors = {}; for (const n of npcs) n.dispose(); npcs = []; rig.shot = null; await wait(.05); await W.load(id); S.been[id] = 1; save(); await cast(); candle.ink(INK[id] || []); items = interactables(id); W.openGate(!!S.f[DONE[id]]); if (id === 'F2') for (const l of S.ling || []) lingam(l); if (id === 'B6' && S.f.ended) portals();
-  const p = W.spots[spot] || W.spots[`from:${from}`] || W.spots.start || W.spots[Object.keys(W.spots).find((k) => k.startsWith('from:'))]; me.place(p.x, p.y, p.z, p.ry || 0); rig.yaw = me.yaw + Math.PI; rig.pitch = .3; rig.snap(me); arrived = { x: p.x, z: p.z }; ambience(AMB[id]); glowUp = S.f.ended && id === 'B6' ? .4 : 0; for (let i = 0; i < 3; i++) step(.05); goal(); tools(); await wait(.55); UI.uncard(); await wait(.3); UI.hush(false); travelling = false; await STORY[id].enter?.(g); goal();
+  const first = !S.been[id + '!'] && !S.f.ended && REVEAL[id]; const p = W.spots[spot] || W.spots[`from:${from}`] || W.spots.start || W.spots[Object.keys(W.spots).find((k) => k.startsWith('from:'))]; me.place(p.x, p.y, p.z, p.ry || 0); rig.yaw = me.yaw + Math.PI; rig.pitch = id === 'EXT' ? .1 : .3; rig.snap(me); arrived = { x: p.x, z: p.z }; ambience(AMB[id]); glowUp = S.f.ended && id === 'B6' ? .4 : 0; for (let i = 0; i < 3; i++) step(.05); goal(); tools(); await wait(.55); UI.uncard(); if (first) { S.been[id + '!'] = 1; save(); travelling = false; await reveal(REVEAL[id]); } else await wait(.3); UI.hush(false); travelling = false; await STORY[id].enter?.(g); goal();
 }
 function goal() { const q = started && STORY[S.floor]?.goal(g); g.goal = q || null; UI.quest(q ? q[0] : '', q ? 'Now' : ''); UI.H.bag?.classList.toggle('nudge', q?.[1] === 'casebook'); }
 function tools() { UI.H.candle.hidden = !S.f.candle; UI.H.rift.hidden = !S.f.rift; }
@@ -122,7 +128,7 @@ const hunted = () => { if (arrived && Math.hypot(me.p.x - arrived.x, me.p.z - ar
 /* ------------------------------------------------------------ every frame */
 const wish = V(), _p = V();
 function step(dt) {
-  time += dt; W_T.value = time; const free = started && !UI.busy() && !travelling && !catching; let x = 0, z = 0; if (free) { x = (key.d || key.arrowright ? 1 : 0) - (key.a || key.arrowleft ? 1 : 0) + stick.x; z = (key.s || key.arrowdown ? 1 : 0) - (key.w || key.arrowup ? 1 : 0) + stick.y; } const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; } const c = Math.cos(rig.yaw), s = Math.sin(rig.yaw); wish.set(x * c + z * s, 0, -x * s + z * c);
+  time += dt; W_T.value = time; if (!revealing && filming() && !UI.busy()) film(null); const free = started && !UI.busy() && !travelling && !catching; let x = 0, z = 0; if (free) { x = (key.d || key.arrowright ? 1 : 0) - (key.a || key.arrowleft ? 1 : 0) + stick.x; z = (key.s || key.arrowdown ? 1 : 0) - (key.w || key.arrowup ? 1 : 0) + stick.y; } const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; } const c = Math.cos(rig.yaw), s = Math.sin(rig.yaw); wish.set(x * c + z * s, 0, -x * s + z * c);
   const stalk = free && (key.q || key.control || stalkHeld), pose = me.pose; if (!travelling && (free || !talkNow)) me.update(dt, wish, { run: key.shift || stick.run, stalk, jump: free && jumpQ, npcs }); else me.sync(dt); if (!free) me.pose = pose; jumpQ = false;
   const hunt = hunted(); for (const n of npcs) { n.hunting = n.watch && hunt; n.update(dt, me, n === talkNow); if (n.hunting && free && !catching) { const v = n.sees(me, W); n.alert = Math.max(0, n.alert + (v === 2 ? dt * (n.d < 1.4 ? 4 : 1.5) / mercy() : v === 1 ? dt * 1.6 : -dt * 1.2)); if (n.eye) { n.eye.material.uniforms.k.value = .3 + n.alert * .7; n.eye.material.uniforms.c.value.set(n.alert > .35 ? '#ff5a3a' : '#ffb45a'); } if (n.alert > .3 && v) n.yaw = Actors.turn(n.yaw, Math.atan2(me.p.x - n.p.x, me.p.z - n.p.z), dt * 3); if (n.alert >= 1) caught(n); } }
   riftR += ((riftWant ? 3.4 : 0) - riftR) * Math.min(1, dt * 4); if (riftR < .02) riftR = 0; RIFT.uRiftR.value = riftR; RIFT.uRiftC.value.set(me.p.x, me.p.y + .7, me.p.z); shell.update(RIFT.uRiftC.value, riftR); candle.update(dt, me); motes.update(dt); rig.update(dt, me); W.update(dt, me.p); if (glowUp) W.r.toneMappingExposure += (((W.F.mood.exp || 1.1) + glowUp * .28) - W.r.toneMappingExposure) * dt;
