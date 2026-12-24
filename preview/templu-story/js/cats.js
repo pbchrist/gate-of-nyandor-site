@@ -60,6 +60,7 @@ vec3 eyePaint(vec3 col){ vec2 c=vBind.x>0.?uEL:uER; float sd=vBind.x>0.?1.:-1.; 
   vec3 o=mix(col*mix(1.,.16,smoothstep(1.32,1.02,alm)),e,in_); return o; }`)
       .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb=eyePaint(diffuseColor.rgb);')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.74,vCl),.09,gEye);')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n{ float fk=(1.-gEye)*(1.-vCl)*.8; material.specularColor*=1.-fk; material.specularF90*=1.-fk; } // fur scatters; it does not shine like plastic')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(gEye>.0) normal=normalize(mix(normal,normalize(vNormal),gEye));')
       .replace('#include <opaque_fragment>', `float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);
 vec3 tint=mix(diffuseColor.rgb*1.2+.05,diffuseColor.rgb*2.6+vec3(.05,.015,.09),vCl);
