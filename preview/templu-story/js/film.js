@@ -38,10 +38,11 @@ export const REVEAL = {
 const calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 /** Turns a shot into a function the camera can hold; `now` is the game's own clock. */
 export function roll(s, me, now, W) {
-  const t0 = now(), a = V(), b = V(), dur = s.dur || 5, h = V();
-  const ease = (k) => k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2, ALONG = (p, o) => { const y = me.yaw; return p.set(h.x + Math.sin(y) * o[0] + Math.cos(y) * o[2], h.y + o[1], h.z + Math.cos(y) * o[0] - Math.sin(y) * o[2]); };
+  const t0 = now(), a = V(), b = V(), dur = s.dur || 5, h = V(); let swing = null;
+  const ease = (k) => k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2, ALONG = (p, o) => { const y = me.yaw + (swing || 0); return p.set(h.x + Math.sin(y) * o[0] + Math.cos(y) * o[2], h.y + o[1], h.z + Math.cos(y) * o[0] - Math.sin(y) * o[2]); };
   return () => {
     const u = calm ? 1 : Math.min(1, (now() - t0) / dur), k = s.dur ? 1 - (1 - u) ** 2 : ease(u); me.head(h);
+    if (s.me && swing === null) { let best = -1, pick = 0; for (const x of [0, .5, -.9, 1, -1.4, 1.5, -1.9]) { swing = x; const r = Math.min(W.ray(h, ALONG(a, s.me), .15, .5), W.ray(h, ALONG(a, s.to), .15, .5)); if (r > best + .05) { best = r; pick = x; } } swing = pick; } // if a wall is in the way, walk round her until there is room
     const pos = s.me ? ALONG(a, s.me).lerp(ALONG(b, s.to), k) : a.fromArray(s.from).lerp(b.fromArray(s.to), k); if (s.me) { const r = W.ray(h, pos, .15, .5); if (r < 1) pos.lerpVectors(h, pos.clone(), Math.max(.45, r - .06)); }
     const look = s.look === 'me' ? h.clone().add(V([0, s.dip || -.2, 0])) : V(s.look).lerp(V(s.toLook || s.look), k); return { pos, look, fov: s.fov };
   };
