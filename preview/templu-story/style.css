@@ -143,3 +143,4 @@ body.touch #prompt{bottom:244px}
 @media(max-width:900px){.desk,.desk.casing{place-items:start stretch;align-content:start}}
 @media(max-width:900px){body:has(#wiki) #toasts{top:auto;bottom:16px}}
 .term{border-bottom:2px dotted var(--gold);cursor:help}.term:hover,.term.on{color:var(--gold)}.gloss{justify-self:start;max-width:34em;margin-bottom:10px;padding:.8em 1.1em .7em;background:#f0e2c0;color:var(--pen);border-left:4px solid var(--gold);text-align:left;line-height:1.4;box-shadow:0 10px 30px #0008}.gloss b{font:400 1.05em/1.2 var(--cap);color:#6b2412}.gloss p{margin:.3em 0}.gloss small{color:#7a5530;font-style:italic}.next b{margin-right:.5em}
+@media(max-width:900px){.deskbar .note{font-size:.8em;background:#0d0618f2;padding:.35em .6em;min-height:0}.deskbar .note:empty{display:none}}
