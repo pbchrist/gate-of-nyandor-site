@@ -42,7 +42,7 @@ export function say(lines) {
 }
 export function ask(prompt, opts, { esc: cancel = null } = {}) {
   return new Promise((done) => {
-    const box = el(`<div id="talk"><div id="asks">${prompt ? `<p>${esc(prompt)}</p>` : ''}${opts.map((o, i) => `<button data-i="${i}" class="${o.did ? 'did' : ''}">${touch ? '' : `<kbd>${i + 1}</kbd>`}<span>${esc(o.t || o)}</span></button>`).join('')}</div></div>`), pick = (i) => { SFX.pin(); close(); done(i); };
+    const box = el(`<div id="talk"><div id="asks">${prompt ? `<p>${esc(prompt)}</p>` : ''}${opts.map((o, i) => `<button data-i="${i}" class="${o.did ? 'did' : ''}${o.echo ? ' echo' : ''}">${touch ? '' : `<kbd>${i + 1}</kbd>`}<span>${esc(o.t || o)}</span></button>`).join('')}</div></div>`), pick = (i) => { SFX.pin(); close(); done(i); };
     const bs = [...box.querySelectorAll('button')], close = overlay(box, { label: prompt || 'What to say', keys: (e) => { const n = +e.key; if (n >= 1 && n <= opts.length) { pick(n - 1); return true; } if (/^Arrow(Up|Down)$|^[wsWS]$/.test(e.key)) { const d = /Up|w/i.test(e.key) ? -1 : 1, i = bs.indexOf(document.activeElement); bs[(i + d + bs.length) % bs.length].focus(); return true; } if (/^[eE]$/.test(e.key)) { document.activeElement.click?.(); return true; } if (e.key === 'Escape' && cancel !== null) { pick(cancel); return true; } } });
     bs.forEach((x, i) => { x.onclick = () => pick(i); }); (bs.find((x) => !x.classList.contains('did')) || bs[0]).focus({ preventScroll: true });
   });

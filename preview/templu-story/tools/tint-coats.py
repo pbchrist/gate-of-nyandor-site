@@ -28,7 +28,7 @@ T={
  'ataxx':('syrass','syrass',['#20262e','#46525e','#74828e','#d6dde2'],.0,None),
  'ptaxx':('chartruel','bushymane',['#33343a','#75777f','#a9abb2','#ececee'],.0,'sack'),
  'vdath':('syrass','syrass',['#141b26','#3a4a5e','#5f7288','#a9b8c6'],.0,'sack'),
- 'nonose':('tabby','soryn',['#2a1c12','#7a5638','#b88f64','#f3e3cb'],.2,'sack'),
+ 'nonose':('syrass','orachys',['#08080b','#15151b','#25262e','#4a4b56'],.0,'sack'),
  'feryn':('tabby','soryn',['#241710','#5f412a','#94704e','#f4eadc'],.2,'sack'),
  'lyra':('syrass','orachys',['#0c0d12','#31333c','#5d606b','#b4b6bf'],.0,'sack'),
 }

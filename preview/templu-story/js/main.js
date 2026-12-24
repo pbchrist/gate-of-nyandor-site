@@ -1,12 +1,13 @@
 // The Templu: ties the floors, the cats, the tale and the Index together.
 import * as THREE from '../vendor/three.module.js';
-import { S, save, wipe } from './save.js';
+import { S, save, wipe, data, bead, watchwords, BOOK } from './save.js';
 import * as UI from './ui.js';
 import { SFX, wake, ambience, tick as hum, setSound } from './audio.js';
 import { openIndex, loadIndex, titleOf, recordOf, isOpen } from './wiki.js';
 import { paper, satchel, proof, loadPapers } from './folio.js';
 import { STORY, ORDER, INK, WHO, interactables } from './story.js';
 import { TALK } from './cast.js';
+let echoes = {}; // what a reader can blurt out to a cat, once they've proven they know it
 let arrived = null; // the doorway is safe: nobody hunts her until she steps out of it
 
 const { $, touch } = UI, V = () => new THREE.Vector3(), Q = new URLSearchParams(location.search), wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
@@ -69,7 +70,12 @@ async function talk(n) {
   const key = n.lines || n.coat, T = TALK[key], rec = recordOf(n.coat); const first = !S.faces[n.coat]; S.faces[n.coat] = rec || (S.floor === 'F2' ? 'acatdemy' : 'council'); save();
   try {
     if (n.talk) await n.talk(g); else { const seen = S.rounds[`t:${key}`]; S.rounds[`t:${key}`] = 1; save(); await UI.say(seen && T.again ? T.again : T.hello); } if (first && rec) g.find(rec); goal();
-    while (T?.ask?.length && talkNow === n) { const o = T.ask.map(([q], i) => ({ t: q, did: S.topics[`${key}:${i}`] })); const i = await UI.ask('', [...o, 'I should go.'], { esc: o.length }); if (i >= o.length) break; await UI.say(T.ask[i][1]); S.topics[`${key}:${i}`] = 1; save(); g.find(T.ask[i][2]); }
+    const E = echoes[key] || null, hint = E && (bead(...E.needs) || S.reader === 'both' || S.reader === E.needs[0]);
+    while ((T?.ask?.length || hint) && talkNow === n) {
+      const topics = T?.ask || [], open = E && bead(...E.needs), o = topics.map(([q], i) => ({ t: q, did: S.topics[`${key}:${i}`] })); if (hint) o.push({ t: open ? 'Say something you shouldn’t know.' : `Say something from ${BOOK[E.needs[0]]}, part ${['one', 'two', 'three'][E.needs[1] - 1]}.`, did: S.echoes[key], echo: true });
+      const i = await UI.ask('', [...o, 'I should go.'], { esc: o.length }); if (i >= o.length) break;
+      if (o[i].echo) { if (!open && !(await watchwords(...E.needs))) continue; SFX.rift(); motes.burst(me.head(V()), '#ffd070', 60, 1.2, 1.8); await UI.say(E.lines); if (!S.echoes[key]) { S.echoes[key] = 1; save(); const all = Object.keys(echoes).length, had = Object.keys(S.echoes).length; UI.toast(had === all ? 'Every one of them heard you' : `${had} of ${all}`, 'Told a cat what you’ve read'); if (had === all) motes.burst(me.head(V()), '#ffe9b0', 160, 2.4, 3); } continue; }
+      await UI.say(topics[i][1]); S.topics[`${key}:${i}`] = 1; save(); g.find(topics[i][2]); }
   } finally { talkNow = null; UI.setNpc(null); me.cat.lookAt(null); me.cat.talking = 0; stand(false); release(); goal(); }
 }
 UI.hooks.speak = (k, coat, dur) => { for (const n of npcs) n.cat.talking = 0; if (!me) return; me.cat.talking = 0; if (!k) return; if (k === 'L') { me.cat.talking = dur; talkNow?.speakTo?.(me); return; } const n = k === '#' ? talkNow : npcs.find((x) => x.coat === WHO[k]?.[1]); if (n) { n.cat.talking = dur; if (n === talkNow) n.speakTo?.(n); } };
@@ -131,7 +137,7 @@ const size = () => W?.resize(innerWidth, innerHeight); addEventListener('resize'
 
 /* ------------------------------------------------------------ opening the doors */
 async function boot() {
-  UI.hud(act); setSound(S.opts.sound); $('#toindex').onclick = () => { wake(); index(); }; if (/^#index/.test(location.hash)) index(location.hash.split('/')[1]); loadIndex(); loadPapers();
+  UI.hud(act); setSound(S.opts.sound); $('#toindex').onclick = () => { wake(); index(); }; if (/^#index/.test(location.hash)) index(location.hash.split('/')[1]); loadIndex(); loadPapers(); data('echoes').then((e) => { echoes = e; });
   const go = $('#go'); try {
     const [w, c, f, a, r, fl] = await Promise.all([import('./world.js'), import('./cats.js'), import('./fx.js'), import('./actors.js'), import('./rift.js'), import('./floors.js'), document.fonts.load('40px "First Era"'), document.fonts.load('40px "Homemade Apple"'), document.fonts.load('40px "Cinzel"')]); RIFT = r.RIFT; FX = f; COATS = c.COATS; Actors = { ...a, warm: c.warmCoat, FLOORS: fl.FLOORS }; await c.loadCats('assets/'); await Promise.all([c.warmCoat('leba', 'four'), c.warmCoat('leba', 'stand')]);
     W = new w.World($('#view'), S.opts.q === 'auto' ? (touch ? 'low' : 'mid') : S.opts.q); size(); motes = new f.Motes(W.scene); candle = new f.Candle(W.scene); shell = new f.Shell(W.scene, W_T); me = new a.Player(W); rig = new a.Rig(W); pointers(); UI.hooks.portrait = f.portrait; UI.hooks.live = true; UI.hooks.quality = (q) => { W.setQuality(q === 'auto' ? 'mid' : q); size(); }; const inv = {}; loadIndex().then(() => { for (const k in COATS) { const id = recordOf(k); if (id) inv[id] ||= k; } }); UI.hooks.coatOf = (id) => inv[id]; for (const k of ['leba', 'cat', 'soryn', 'doye', 'chartruel']) f.portrait(k);

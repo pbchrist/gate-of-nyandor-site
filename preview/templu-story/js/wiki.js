@@ -6,7 +6,7 @@ import { PLACE_OF } from './story.js';
 import { FLOORS_NAME } from './names.js';
 import { SFX } from './audio.js';
 
-let I, ST, by, alias; export const loadIndex = async () => { if (I) return I; [I, ST] = await Promise.all([data('index'), data('strikes')]); by = Object.fromEntries(I.map((r) => [r.id, r])); alias = {}; ST = Object.fromEntries(ST.map((s) => [s.id, s])); for (const s of Object.values(ST)) { const t = s.id.split('--')[1]; if (by[t] && s.phrase.length > 3) alias[s.phrase] ||= t; } return I; };
+let I, ST, by, alias; export const loadIndex = async () => { if (I) return I; let X; [I, ST, X] = await Promise.all([data('index'), data('strikes'), data('sealed')]); for (const r of I) r.sealed = X.records[r.id] || []; by = Object.fromEntries(I.map((r) => [r.id, r])); alias = {}; ST = Object.fromEntries(ST.map((s) => [s.id, s])); for (const s of Object.values(ST)) { const t = s.id.split('--')[1]; if (by[t] && s.phrase.length > 3) alias[s.phrase] ||= t; } return I; };
 export const titleOf = (id) => by?.[id]?.title || id; export const total = () => I?.length || 161;
 export const COAT_OF = { bushymane: 'utara', orachys: 'orachys' }; // record names that differ from coat names are resolved in recordOf
 export const recordOf = (coat) => by?.[coat] ? coat : I?.find((r) => r.cat === 'Cats' && new RegExp(`\\b${coat}\\b`, 'i').test(r.title.replace(/[’']/g, '')))?.id || null;

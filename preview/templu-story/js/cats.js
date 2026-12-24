@@ -23,7 +23,7 @@ export const COATS = {
   perran: { name: 'Perran Whitepeet', eye: '#8fc7e8', lid: '#a08f7c', s: 1.03, stout: .9 }, lyrell: { name: 'Lyrell', eye: '#e8b93a', lid: '#7a2a12', s: .95 }, blueye: { name: 'Trag’os Blueye', eye: '#4aa3ea', lid: '#b98a82', book: true, s: 1, stout: .92 },
   sablehook: { name: 'Sablehook', eye: '#c9c7b8', lid: '#1b1b20', book: true, s: 1.05 }, goldmuzzle: { name: 'Goldmuzzle', eye: '#c98d2e', lid: '#6a4c24', book: true, s: 1.08, stout: 1.14 }, shrikewhisker: { name: 'Shrikewhisker', eye: '#d8d04a', lid: '#4a3e38', book: true, s: 1.02, stout: .88 },
   palechant: { name: 'Palechant', eye: '#69b7b0', lid: '#d8c6a2', book: true, s: .93, stout: .92 }, cloudpelt: { name: 'Cloudpelt', eye: '#86a9d8', lid: '#a4a8b4', book: true, s: 1.03, stout: 1.14 }, ataxx: { name: 'Ataxx', eye: '#b7c4cc', lid: '#3a4550', book: true, s: 1 },
-  ptaxx: { name: 'P’taxx of Tol', eye: '#8ed06a', lid: '#6a6c74', book: true, s: 1.04, stout: 1.1 }, vdath: { name: 'V’dath', eye: '#e3b23c', lid: '#33425a', book: true, s: .96 }, nonose: { name: 'No-Nose', eye: '#a7cf57', lid: '#6b4a2e', s: .9 }, feryn: { name: 'Fery’n', eye: '#d6a03a', lid: '#53381f', book: true, s: .96 }, lyra: { name: 'Lyra', eye: '#e0dc6a', lid: '#2a2c34', book: true, s: .97 },
+  ptaxx: { name: 'P’taxx of Tol', eye: '#8ed06a', lid: '#6a6c74', book: true, s: 1.04, stout: 1.1 }, vdath: { name: 'V’dath', eye: '#e3b23c', lid: '#33425a', book: true, s: .96 }, nonose: { name: 'No-Nose', eye: '#a7cf57', lid: '#1b1b22', s: .9 }, feryn: { name: 'Fery’n', eye: '#d6a03a', lid: '#53381f', book: true, s: .96 }, lyra: { name: 'Lyra', eye: '#e0dc6a', lid: '#2a2c34', book: true, s: .97, fold: true, tail: .9 },
   hort: { name: 'Hort', eye: '#b9a04a', lid: '#8f7040', book: true, s: 1, bare: true }, cattinson: { name: 'Art Cattinson', eye: '#c6d05a', lid: '#3a3533', s: 1.06, stout: .9, bare: true }, spur: { name: 'Maidencoat Spur', eye: '#8ecb5a', lid: '#8f4a16', book: true, s: .95, stout: .92, bare: true, specs: '#c9a04a' }, tuftwallow: { name: 'Arthur Tuftwallow', eye: '#d8a848', lid: '#6f6a64', s: 1.02, bare: true, specs: '#b8bcc8' },
 };
 const EYES = { four: [[.0335, .5305], [-.0375, .5305], [.0128, .0092]], bare: [[.0330, .5435], [-.0365, .5435], [.0126, .0092]], stand: [[.0262, 1.0482], [-.0365, 1.0482], [.0116, .0088]] };
@@ -82,6 +82,8 @@ const STANCE = {
   point: (t) => ({ aL: [0, 0, -.2], aR: [-1.35 + S(t) * .03, 0, .05], fL: [-.3, 0, -.1], fR: [-.12, 0, .05] }),
   arms: () => ({ aL: [-.35, 0, -.3], aR: [-.35, 0, .3], fL: [-1.35, 0, -.95], fR: [-1.35, 0, .95] }),
 };
+/** Where each length of the tail points when a cat is lying down: off the rump, then forward along the floor. */
+const LAID = [[.1, -.5, -.9], [.45, -1, -.6], [.9, -1, -.3], [1, -.8, .1], [.9, -.45, .6], [.5, -.1, 1], [.1, 0, 1], [-.15, 0, 1]];
 const SLOT = { aL: 'LeftArm', aR: 'RightArm', fL: 'LeftForeArm', fR: 'RightForeArm', hL: 'LeftHand', hR: 'RightHand', sp: 'Spine02', he: 'Head' };
 
 class Body {
@@ -123,7 +125,7 @@ export class Cat {
   }
   lookAt(v) { this.look = v; }
   update(dt) {
-    this.t += dt; const b = this.b; b.unpose(); b.mixer.update(dt); b.keep(); if (this.upright) this.standing(dt); this.gaze(dt);
+    this.t += dt; const b = this.b; b.unpose(); b.mixer.update(dt); b.keep(); if (this.upright) this.standing(dt); else this.tail(dt); this.gaze(dt);
     if ((this.blinkT -= dt) < 0) { this.blinkT = 1.6 + Math.random() * 5; this.blink = this.sleepy ? 0 : 1; }
     this.blink = Math.max(0, this.blink - dt * 5); const lid = this.asleep ? 1 : S(Math.min(1, this.blink) * Math.PI); b.u.uBlink.value += ((this.asleep ? 1 : Math.max(lid, this.sleepy ? .55 : 0)) - b.u.uBlink.value) * Math.min(1, dt * 22);
     b.u.uPupil.value += (this.pupil - b.u.uPupil.value) * Math.min(1, dt * 4);
@@ -137,6 +139,15 @@ export class Cat {
     const br = S(t * 1.6) * .012; _q.setFromEuler(_e.set(br, 0, S(t * .5) * .012)); B.Spine01.quaternion.premultiply(_q);
     B.Tail1.rotation.set(S(t * .8) * .08 - .1, S(t * 1.1) * .28, 0); B.Tail2.rotation.set(-.15, S(t * 1.1 - .9) * .5, 0);
   }
+  /** The clips leave the tail stiff. Laid round the haunch at rest, and alive to the tip on the move. */
+  tail(dt) {
+    const T = this.b.tail ||= [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => this.bones[`tail_0${i}`]).filter(Boolean); if (T.length < 9) return;
+    if (!this.b.tapered) { this.b.tapered = true; const k = this.spec.tail || 1; T[0].scale.setScalar(.94); for (let i = 3; i < 9; i++) T[i].scale.setScalar(i === 8 ? .72 : .95); if (k !== 1) for (let i = 2; i < 9; i++) T[i].scale.multiplyScalar(k); }
+    const down = /Loaf/.test(this.curName) ? 1 : 0; this.lay = (this.lay || 0) + (down - (this.lay || 0)) * Math.min(1, dt * 5); const t = this.t, still = /Idle|Loaf/.test(this.curName);
+    this.root.updateMatrixWorld(true); this.root.getWorldQuaternion(_q6).invert();
+    if (this.lay < .98 && this.curName !== 'Sit' && this.curName !== 'Lick_Paw') for (let i = 1; i < 8; i++) { const w = (1 - this.lay) * (i / 8); this.worldTurn(T[i], _q3.setFromEuler(_e.set(w * (.2 + S(t * .7 + i * .4) * .06), w * S(t * (still ? 1.1 : 2.4) - i * .55) * (still ? .3 : .16), 0))); }
+    if (this.lay > .02) for (let i = 0; i < 8; i++) { T[i].getWorldPosition(_a); T[i + 1].getWorldPosition(_b).sub(_a).applyQuaternion(_q6).normalize(); const L = LAID[i]; _v.set(L[0], L[1], L[2]); if (i > 5) _v.y += .25 * Math.max(0, S(t * .8)) * (i - 5); this.worldTurn(T[i], _q3.setFromUnitVectors(_b, _v.normalize()).slerp(I, 1 - this.lay)); }
+  }
   gaze(dt) {
     const b = this.b, H = b.head; this.lookW += ((this.look ? 1 : 0) - this.lookW) * Math.min(1, dt * 4);
     if (this.look) this._last = (this._last || new THREE.Vector3()).copy(this.look.isVector3 ? this.look : this.look.getWorldPosition(_v));
@@ -147,7 +158,7 @@ export class Cat {
       for (const [bone, w] of b.neck) if (bone) { _q3.setFromEuler(_e.set(-this.lp * w * this.lookW, this.ly * w * this.lookW, 0, 'YXZ')); this.worldTurn(bone, _q3); } _e.order = 'XYZ';
     }
     if (this.talking > 0) { this.talking -= dt; _q3.setFromEuler(_e.set(S(this.t * 9) * .035 + S(this.t * 5.3) * .03, S(this.t * 2.2) * .04, S(this.t * 3.1) * .03)); this.root.updateMatrixWorld(true); this.worldTurn(H, _q3); }
-    const el = this.bones.ear_01L, er = this.bones.ear_01R; if (el) { const f = S(this.t * .9) * .05 + (S(this.t * .37) > .97 ? S(this.t * 40) * .14 : 0); el.rotateY(f); er.rotateY(-f * .7); }
+    const el = this.bones.ear_01L, er = this.bones.ear_01R; if (el) { const f = S(this.t * .9) * .05 + (S(this.t * .37) > .97 ? S(this.t * 40) * .14 : 0); el.rotateY(f); er.rotateY(-f * .7); if (this.spec.fold) { this.root.updateMatrixWorld(true); for (const [e, f2, d] of [[el, this.bones.ear_02L, 1], [er, this.bones.ear_02R, -1]]) { e.scale.setScalar(.82); this.worldTurn(e, _q3.setFromEuler(_e.set(.45, 0, -.2 * d))); this.worldTurn(f2, _q3.setFromEuler(_e.set(.9, 0, 0))); } } }
   }
   /** Rotate a bone by a rotation expressed in the cat's own space. */
   worldTurn(bone, q) { this.root.getWorldQuaternion(_q); bone.parent.getWorldQuaternion(_q2); const rel = _q4.copy(_q2).invert().multiply(_q), inv = _q5.copy(rel).invert(); bone.quaternion.premultiply(rel.multiply(q).multiply(inv)); bone.updateMatrixWorld(true); }
@@ -177,4 +188,4 @@ export function bakeStatue(clip, t, cell = .011) {
   const ix = [], seen = new Set(), a = g.index.array; for (let i = 0; i < a.length; i += 3) { const x = id[a[i]], y = id[a[i + 1]], z = id[a[i + 2]]; if (x === y || y === z || x === z) continue; const k = [x, y, z].sort((p, q) => p - q).join(); if (seen.has(k)) continue; seen.add(k); ix.push(x, y, z); }
   const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(pos, 3)); o.setIndex(ix); o.computeVertexNormals(); return o;
 }
-const _v = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _q4 = new THREE.Quaternion(), _q5 = new THREE.Quaternion(), _e = new THREE.Euler();
+const _v = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _q4 = new THREE.Quaternion(), _q5 = new THREE.Quaternion(), _q6 = new THREE.Quaternion(), _e = new THREE.Euler();

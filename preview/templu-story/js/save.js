@@ -1,5 +1,5 @@
 // What the reader has done and proven. Kept only in this browser.
-const KEY = 'nyandor-templu-story-1', blank = () => ({ f: {}, found: {}, reader: null, rounds: {}, ling: [], contra: [], pins: [], cases: {}, words: {}, strikes: {}, faces: {}, topics: {}, items: {}, floor: null, been: {}, opts: { q: 'auto', sound: true, big: false } });
+const KEY = 'nyandor-templu-story-1', blank = () => ({ f: {}, found: {}, reader: null, rounds: {}, ling: [], contra: [], pins: [], cases: {}, words: {}, strikes: {}, faces: {}, topics: {}, echoes: {}, items: {}, floor: null, been: {}, opts: { q: 'auto', sound: true, big: false } });
 export let S = blank(); try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) S = Object.assign(S, o, { opts: Object.assign(S.opts, o.opts) }); } catch { /* private mode: play on, unsaved */ }
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* as above */ } };
 export const wipe = () => { const o = S.opts, w = S.words; for (const k of Object.keys(S)) delete S[k]; Object.assign(S, blank(), { opts: o, words: w }); save(); };
@@ -17,7 +17,8 @@ export async function answers(q, typed) {
 /** A later part of a book proves the earlier ones too. */
 export const bead = (book, n) => { for (let i = n; i <= 3; i++) if ((S.words[`${book}:${i}`] || []).length >= 2) return true; return false; };
 export const unsealed = (s) => (s.any ? s.any.some((b) => bead(b.branch, b.chunk)) : true) && (s.all ? s.all.every((b) => bead(b.branch, b.chunk)) : true);
-const D = {}; export const data = (n) => D[n] ||= fetch(new URL(`../data/${n}.json`, import.meta.url)).then((r) => r.json());
+const clear = (t) => { const b = Uint8Array.from(atob(t), (c) => c.charCodeAt(0)); for (let i = 0; i < b.length; i++) b[i] ^= 'nyandor'.charCodeAt(i % 7) ^ (i * 31 & 255); return JSON.parse(new TextDecoder().decode(b)); };
+const D = {}; export const data = (n) => D[n] ||= fetch(new URL(`../data/${n}.json`, import.meta.url)).then((r) => r.json()).then((o) => o.smoke ? clear(o.smoke) : o);
 export const BOOK = { fv: 'The Furbidden Voyd', dp: 'The Divergent Path' };
 export const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
