@@ -69,7 +69,7 @@ export class Rig {
     const cam = this.w.cam; this.idle += dt; const k = this.fresh ? 1 : 1 - Math.exp(-dt * 9);
     if (this.shot) { const s = this.shot(); if (s) { const q = this.fresh || this.cut ? 1 : 1 - Math.exp(-dt * 4.5); this.pos.lerp(s.pos, q); this.look.lerp(s.look, q); this.fov += ((s.fov || 38) * (this.w.w < this.w.h ? 1.4 : 1) - this.fov) * q; this.cut = this.fresh = false; cam.position.copy(this.pos); cam.lookAt(this.look); if (Math.abs(cam.fov - this.fov) > .01) { cam.fov = this.fov; this.w.resize(this.w.w, this.w.h); } return; } }
     this.at.lerp(_a.set(me.p.x, me.y ?? me.p.y, me.p.z), k); if (me.speed > .3 && this.idle > 1.1) { const back = me.yaw + Math.PI, off = Math.atan2(Math.sin(back - this.yaw), Math.cos(back - this.yaw)); if (Math.abs(off) < 2.5) this.yaw += off * Math.min(1, dt * .85 * Math.min(1, me.speed / 2)); }
-    const want = this.dist * this.zoom * (me.speed > 3 ? 1.12 : 1); _b.copy(this.at); _b.y += .52;
+    const want = this.dist * this.zoom * (me.speed > 3 ? 1.12 : 1); _b.copy(this.at); _b.y += .74;
     const reach = (yaw, pitch) => { const cp = Math.cos(pitch); _c.set(Math.sin(yaw) * cp, Math.sin(pitch), Math.cos(yaw) * cp).multiplyScalar(want).add(_b); if (_c.y < .16) _c.y = .16; return want * this.w.ray(_b, _c, .16, .55) - .04; };
     // With her back to a wall the camera would be squeezed into the stone, so it slides round and up to the nearest open view.
     let oy = 0, op = 0, best = reach(this.yaw, this.pitch); const ok = Math.min(1.35, want * .8);

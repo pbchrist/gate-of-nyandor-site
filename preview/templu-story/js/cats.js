@@ -45,10 +45,10 @@ export async function loadCats(root = 'assets/', forms = ['four', 'stand', 'bare
 function furMaterial(form, coat, stream) {
   const m = new THREE.MeshStandardMaterial({ map: T(coatURL(coat, form), true), normalMap: T(`coats/${form}-normal.webp`), roughness: .82, metalness: 0 }); m.normalScale.set(.9, .9);
   const c = COATS[coat] || COATS.leba, e = EYES[form]; m.userData.stream = stream;
-  const u = m.userData.u = { uEL: { value: new THREE.Vector2(...e[0]) }, uER: { value: new THREE.Vector2(...e[1]) }, uES: { value: new THREE.Vector2(...e[2]) }, uIris: { value: new THREE.Color(c.eye) }, uLid: { value: new THREE.Color(c.lid) }, uPupil: { value: .3 }, uBlink: { value: 0 }, uGaze: { value: new THREE.Vector2() }, uGlow: { value: 0 }, uZ: { value: form === 'stand' ? .05 : .36 }, uBrow: { value: form !== 'stand' && (coat === 'leba' || coat === 'sablehook') ? 1 : 0 }, ...CAT_U };
+  const u = m.userData.u = { uEL: { value: new THREE.Vector2(...e[0]) }, uER: { value: new THREE.Vector2(...e[1]) }, uES: { value: new THREE.Vector2(...e[2]) }, uIris: { value: new THREE.Color(c.eye) }, uLid: { value: new THREE.Color(c.lid) }, uPupil: { value: .3 }, uBlink: { value: 0 }, uGaze: { value: new THREE.Vector2() }, uGlow: { value: 0 }, uZ: { value: form === 'stand' ? .05 : .36 }, uSway: { value: 0 }, uStep: { value: 0 }, uBrow: { value: form !== 'stand' && (coat === 'leba' || coat === 'sablehook') ? 1 : 0 }, ...CAT_U };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 _cloth; varying float vCl; varying vec3 vBind,vBN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCl=_cloth.x; vBind=position; vBN=normal;');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 _cloth; varying float vCl; varying vec3 vBind,vBN; uniform float uSway,uStep;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCl=_cloth.x; vBind=position; vBN=normal; if(_cloth.x>.5){ float hm=smoothstep(.34,.12,position.y)*uSway; transformed.x+=sin(uStep+position.z*7.)*.014*hm+sign(position.x)*.006*hm; transformed.z-=.02*hm*(.6+.4*sin(uStep*2.+position.x*9.)); }');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying float vCl; varying vec3 vBind,vBN; uniform vec2 uEL,uER,uES,uGaze; uniform vec3 uIris,uLid,uRim; uniform float uPupil,uBlink,uGlow,uZ,uBrow,uHair;
 float gEye=0.; float gSpec=0.; float gFur=.5;
@@ -64,14 +64,14 @@ vec3 eyePaint(vec3 col){ vec2 c=vBind.x>0.?uEL:uER; float sd=vBind.x>0.?1.:-1.; 
   ir*=1.-.55*smoothstep(.1,.95,q.y); gSpec=smoothstep(.2,.1,length(g-vec2(-.26,.34)))+.5*smoothstep(.12,.05,length(g-vec2(.3,-.28)));
   float lid=smoothstep(.03,-.03,q.y-(1.05-2.15*uBlink)); vec3 e=mix(uLid*(.9+.5*q.y*.3),ir,lid); gSpec*=lid; gEye=in_*lid; e+=vec3(1.)*gSpec*.9;
   vec3 o=mix(col*mix(1.,.16,smoothstep(1.32,1.02,alm)),e,in_); return o; }`)
-      .replace('#include <map_fragment>', '#include <map_fragment>\nif(vCl<.5){ if(uHair>.5) gFur=hairs(vBind,normalize(vBN),uZ<.1?1.:.62); float lum=dot(diffuseColor.rgb,vec3(.3,.6,.1)); diffuseColor.rgb*=mix(1.,.42+gFur*1.16,uZ<.1?.8:.4); diffuseColor.rgb+=vec3(.052,.046,.056)*smoothstep(.45,.85,gFur)*smoothstep(.12,.0,lum); }\nelse diffuseColor.rgb*=1.-.62*smoothstep(.35,.75,-normalize(vBN).y); // the underside of a robe is in its own shade\nif(uBrow>.5&&vBind.z>uZ-.06){ vec2 c=vBind.x>0.?uEL:uER, q=(vBind.xy-c)/uES; q.x*=vBind.x>0.?1.:-1.; float bw=smoothstep(-1.5,-1.1,q.x)*smoothstep(1.35,1.7,q.y)*smoothstep(4.6,4.,q.y); diffuseColor.rgb*=1.-.72*bw*smoothstep(.05,.3,diffuseColor.g); }\ndiffuseColor.rgb=eyePaint(diffuseColor.rgb);')
+      .replace('#include <map_fragment>', '#include <map_fragment>\nif(vCl<.5){ if(uHair>.5) gFur=hairs(vBind,normalize(vBN),uZ<.1?1.:.62); float lum=dot(diffuseColor.rgb,vec3(.3,.6,.1)); diffuseColor.rgb*=mix(1.,.42+gFur*1.16,(uZ<.1?.8:.4)*mix(.45,1.,smoothstep(.02,.16,lum))); diffuseColor.rgb+=vec3(.014,.011,.017)*(.35+smoothstep(.3,.9,gFur))*smoothstep(.12,.0,lum); }\nelse diffuseColor.rgb*=1.-.62*smoothstep(.35,.75,-normalize(vBN).y); // the underside of a robe is in its own shade\nif(uBrow>.5&&vBind.z>uZ-.06){ vec2 c=vBind.x>0.?uEL:uER, q=(vBind.xy-c)/uES; q.x*=vBind.x>0.?1.:-1.; float bw=smoothstep(-1.5,-1.1,q.x)*smoothstep(1.35,1.7,q.y)*smoothstep(4.6,4.,q.y); diffuseColor.rgb*=1.-.72*bw*smoothstep(.05,.3,diffuseColor.g); }\ndiffuseColor.rgb=eyePaint(diffuseColor.rgb);')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.74,vCl),.09,gEye);')
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n{ float fk=(1.-gEye)*(1.-vCl)*.8; material.specularColor*=1.-fk; material.specularF90*=1.-fk; } // fur scatters; it does not shine like plastic')
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(gEye>.0) normal=normalize(mix(normal,normalize(vNormal),gEye));')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(gEye>.0) normal=normalize(mix(normal,normalize(vNormal),gEye));\nif(vCl>.5&&uZ>.1){ /* the four-legged robe hangs in soft folds from the spine */  float dn=smoothstep(.44,.2,vBind.y), wv=fn(vec3(vBind.z*9.,vBind.y*5.,sign(vBind.x)*3.))*2.6; float hh=(sin(vBind.z*62.+wv*2.2+vBind.y*9.)*.007+sin(vBind.z*27.-wv*2.)*.009)*(.12+.88*dn);  vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition), r1=cross(py,normal), r2=cross(normal,px); float de=dot(px,r1); normal=normalize(abs(de)*normal-sign(de)*(dFdx(hh)*r1+dFdy(hh)*r2)); }')
       .replace('#include <opaque_fragment>', `float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);
 float hi=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),dye=smoothstep(.12,.4,(hi-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)))/max(hi,.001)); // undyed wool does not catch the purple
 vec3 tint=mix(diffuseColor.rgb*1.2+.05,diffuseColor.rgb*2.6+vec3(.05,.015,.09)*dye,vCl);
-outgoingLight+=tint*mix(uRim,mix(vec3(.72,.68,.62),uRim,dye),vCl)*fr*(vCl>.5?.55:.3+gFur*.6)*(1.-gEye); outgoingLight+=uIris*gEye*(.16+uGlow);
+outgoingLight+=tint*mix(uRim,mix(vec3(.72,.68,.62),uRim,dye),vCl)*fr*(vCl>.5?.55:.45+gFur*.3)*(1.-gEye); outgoingLight+=uIris*gEye*(.16+uGlow);
 #include <opaque_fragment>`);
     applyRift(s, m);
   };
@@ -81,8 +81,9 @@ outgoingLight+=tint*mix(uRim,mix(vec3(.72,.68,.62),uRim,dye),vCl)*fr*(vCl>.5?.55
 const S = (x) => Math.sin(x), I = new THREE.Quaternion();
 /** What a standing cat does with its forelegs. Every bone rests at identity, so angles are in cat space. */
 const STANCE = {
-  rest: (t) => ({ aL: [.05 + S(t * 1.1) * .02, 0, -.2], aR: [.05 + S(t * 1.1 + 1) * .02, 0, .2], fL: [-.28, 0, -.1], fR: [-.28, 0, .1] }),
-  talk: (t) => ({ aL: [-.1, 0, -.16], aR: [-.34 + S(t * 2.3) * .16, 0, .1], fL: [-.55 + S(t * 1.7) * .1, 0, -.35], fR: [-1.15 + S(t * 3.1) * .28, 0, .3 + S(t * 2.1) * .2], hR: [S(t * 4) * .2, 0, 0] }),
+  // three ways to stand about: paws folded at the waist, one paw on the sash, or weight on one hip
+  rest: (t, v = 0) => { const b = S(t * 1.1) * .02, sh = S(t * .37) * .5 + .5; return v === 0 ? { aL: [-.2 + b, 0, -.2], aR: [-.24 + b, 0, .2], fL: [-1.05 - b, 0, -.95], fR: [-1.15 + b, 0, .9], sp: [0, 0, S(t * .3) * .02] } : v === 1 ? { aL: [.02 + b, 0, -.16], aR: [-.42 + b, 0, .22], fL: [-.38, 0, -.2], fR: [-1.6 + sh * .1, 0, 1.0], hL: [-.1, 0, 0], sp: [0, .05, .03] } : { aL: [-.12 + b, 0, -.3], aR: [.1 + b, 0, .12], fL: [-.95 + sh * .08, 0, -.8], fR: [-.34 - sh * .1, 0, .16], sp: [0, -.06, -.04] }; },
+  talk: (t, v = 0) => { const L = { aL: [-.24 + S(t * 1.3) * .08, 0, -.2], fL: [-1.0 + S(t * 1.7) * .16, 0, -.55 + S(t * 1.1) * .2] }, g = S(t * .8 + v * 2) * .5 + .5; return { ...L, aR: [-.5 + S(t * 2.3) * .16 - g * .25, 0, .02 - g * .16], fR: [-1.2 + S(t * 3.1) * .26, 0, .1 + S(t * 2.1) * .3], hR: [-.3 + S(t * 4) * .25, 0, 0], hL: [-.2, 0, 0], sp: [.03, S(t * 1.2) * .07, S(t * .9) * .025] }; },
   cast: (t) => ({ aL: [-1.15 + S(t * 2) * .2, 0, .1 + S(t * 1.4) * .16], aR: [-1.15 + S(t * 2 + 1.4) * .2, 0, -.1 - S(t * 1.4 + .8) * .16], fL: [-.45 + S(t * 2.6) * .22, 0, -.35], fR: [-.45 + S(t * 2.6 + 1) * .22, 0, .35], hL: [-.4, 0, 0], hR: [-.4, 0, 0], sp: [-.05, S(t * .9) * .08, 0] }),
   read: (t) => ({ aL: [-.42, 0, -.18], aR: [-.42, 0, .18], fL: [-1.12 + S(t * .6) * .03, 0, -.5], fR: [-1.12 + S(t * .6 + 2) * .04, 0, .5], he: [.32 + S(t * .3) * .05, S(t * .45) * .16, 0] }),
   bow: () => ({ aL: [-.5, 0, -.3], aR: [-.5, 0, .3], fL: [-1, 0, -.6], fR: [-1, 0, .6], sp: [.32, 0, 0], he: [.3, 0, 0] }),
@@ -91,6 +92,8 @@ const STANCE = {
 };
 /** Where each length of the tail points when a cat is lying down: off the rump, then forward along the floor. */
 const LAID = [[.1, -.5, -.9], [.45, -1, -.6], [.9, -1, -.3], [1, -.8, .1], [.9, -.45, .6], [.5, -.1, 1], [.1, 0, 1], [-.15, 0, 1]];
+/** Walking or waiting, a cat among friends carries the tail straight up with a crook at the tip. */
+const FLAG = [[0, .12, -1], [.04, .5, -.86], [.1, .8, -.6], [.16, .95, -.3], [.16, 1, -.06], [.1, 1, .1], [-.1, .9, .3], [-.5, .5, .5]];
 const SLOT = { aL: 'LeftArm', aR: 'RightArm', fL: 'LeftForeArm', fR: 'RightForeArm', hL: 'LeftHand', hR: 'RightHand', sp: 'Spine02', he: 'Head' };
 
 class Body {
@@ -141,18 +144,19 @@ export class Cat {
     const B = this.bones, t = this.t, k = Math.min(1, dt * 5), wk = Math.min(1, this.walk / .7), a = this.b.cur; if (a) a.time = (a.time + dt * this.walk * 1.35) % a.getClip().duration;
     for (const n of ['LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg', 'LeftFoot', 'RightFoot', 'LeftToeBase', 'RightToeBase']) B[n]?.quaternion.slerp(I, 1 - wk * .62);
     for (const n of ['Hips', 'Spine', 'Spine01', 'Spine02', 'LeftShoulder', 'RightShoulder', 'neck', 'Head', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'LeftHand', 'RightHand']) B[n]?.quaternion.slerp(I, /Arm/.test(n) ? 1 : 1 - wk * .4);
-    const st = this.talking > 0 && this.stance === 'rest' ? 'talk' : this.stance, tgt = STANCE[st](t);
+    const st = this.talking > 0 && this.stance === 'rest' ? 'talk' : this.stance, tgt = STANCE[st](t, this.pose3 ??= [...this.coat].reduce((a, c) => a + c.charCodeAt(0), 0) % 3);
     for (const s in SLOT) { const g = tgt[s] || [0, 0, 0], c = (this.w[s] ||= [0, 0, 0]); for (let i = 0; i < 3; i++) c[i] += (g[i] - c[i]) * k; const sw = wk * S((a?.time || 0) / 1.0667 * 6.283 + (s === 'aL' ? 0 : 3.14)) * .22 * (s[0] === 'a' && (s === 'aL' || s === 'aR') ? 1 : 0); _q.setFromEuler(_e.set(c[0] + sw, c[1], c[2])); B[SLOT[s]].quaternion.premultiply(_q); }
     const br = S(t * 1.6) * .012; _q.setFromEuler(_e.set(br, 0, S(t * .5) * .012)); B.Spine01.quaternion.premultiply(_q);
     B.Tail1.rotation.set(S(t * .8) * .08 - .1, S(t * 1.1) * .28, 0); B.Tail2.rotation.set(-.15, S(t * 1.1 - .9) * .5, 0);
   }
   /** The clips leave the tail stiff. Laid round the haunch at rest, and alive to the tip on the move. */
   tail(dt) {
-    const T = this.b.tail ||= [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => this.bones[`tail_0${i}`]).filter(Boolean); if (T.length < 9) return;
-    if (!this.b.tapered) { this.b.tapered = true; const k = this.spec.tail || 1; T[0].scale.setScalar(.94); for (let i = 3; i < 9; i++) T[i].scale.setScalar(i === 8 ? .72 : .95); if (k !== 1) for (let i = 2; i < 9; i++) T[i].scale.multiplyScalar(k); }
-    const down = /Loaf/.test(this.curName) ? 1 : 0; this.lay = (this.lay || 0) + (down - (this.lay || 0)) * Math.min(1, dt * 5); const t = this.t, still = /Idle|Loaf/.test(this.curName);
+    const b0 = this.b.u, T = this.b.tail ||= [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => this.bones[`tail_0${i}`]).filter(Boolean); if (T.length < 9) return;
+    if (!this.b.tapered) { this.b.tapered = true; const k = this.spec.tail || 1; T[0].scale.setScalar(.82); for (let i = 3; i < 9; i++) T[i].scale.setScalar(i === 8 ? .7 : .92); if (k !== 1) for (let i = 2; i < 9; i++) T[i].scale.multiplyScalar(k); }
+    const down = /Loaf/.test(this.curName) ? 1 : 0; this.lay = (this.lay || 0) + (down - (this.lay || 0)) * Math.min(1, dt * 5); const t = this.t, still = /Idle|Loaf/.test(this.curName), U = b0.uSway, go = /Walk|Trot|Gallop/.test(this.curName) ? (/Walk/.test(this.curName) ? .55 : 1) : 0; U.value += (go - U.value) * Math.min(1, dt * 5); b0.uStep.value += dt * (go > .6 ? 13 : 8); const up = /Idle|Walk|Trot/.test(this.curName) ? 1 : 0; this.flag = (this.flag || 0) + (up - (this.flag || 0)) * Math.min(1, dt * 4);
     this.root.updateMatrixWorld(true); this.root.getWorldQuaternion(_q6).invert();
-    if (this.lay < .98 && this.curName !== 'Sit' && this.curName !== 'Lick_Paw') for (let i = 1; i < 8; i++) { const w = (1 - this.lay) * (i / 8); this.worldTurn(T[i], _q3.setFromEuler(_e.set(w * (.2 + S(t * .7 + i * .4) * .06), w * S(t * (still ? 1.1 : 2.4) - i * .55) * (still ? .3 : .16), 0))); }
+    if (this.lay < .98 && this.curName !== 'Sit' && this.curName !== 'Lick_Paw') for (let i = 1; i < 8; i++) { const w = (1 - this.lay) * (1 - this.flag) * (i / 8); this.worldTurn(T[i], _q3.setFromEuler(_e.set(w * (.2 + S(t * .7 + i * .4) * .06), w * S(t * (still ? 1.1 : 2.4) - i * .55) * (still ? .3 : .16), 0))); }
+    if (this.flag > .02) for (let i = 0; i < 8; i++) { T[i].getWorldPosition(_a); T[i + 1].getWorldPosition(_b).sub(_a).applyQuaternion(_q6).normalize(); const L = FLAG[i]; _v.set(L[0] + S(t * (still ? 1.1 : 2.6) - i * .5) * (still ? .1 : .13) * (i / 3), L[1], L[2]); this.worldTurn(T[i], _q3.setFromUnitVectors(_b, _v.normalize()).slerp(I, 1 - this.flag)); }
     if (this.lay > .02) for (let i = 0; i < 8; i++) { T[i].getWorldPosition(_a); T[i + 1].getWorldPosition(_b).sub(_a).applyQuaternion(_q6).normalize(); const L = LAID[i]; _v.set(L[0], L[1], L[2]); if (i > 5) _v.y += .25 * Math.max(0, S(t * .8)) * (i - 5); this.worldTurn(T[i], _q3.setFromUnitVectors(_b, _v.normalize()).slerp(I, 1 - this.lay)); }
   }
   gaze(dt) {

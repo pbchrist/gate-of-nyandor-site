@@ -41,6 +41,17 @@ export const T = {
     for (let q = 6; q > 0; q--) { g.fillStyle = [P[1], P[0], P[2]][q % 3]; g.beginPath(); const s = q * 26; for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, rr = s * (i % 2 ? .78 : 1); g.lineTo(w / 2 + Math.cos(a) * rr, h / 2 + Math.sin(a) * rr * 1.35); } g.fill(); }
     eye(g, w / 2, h / 2, 26, P[1], '#120a1c'); g.fillStyle = P[1]; for (const [x, y] of [[150, 160], [w - 150, 160], [150, h - 160], [w - 150, h - 160]]) star(g, x, y, 26); g.restore(); pile(g, W, H);
   }),
+  /** Round floors of cut stone: a star, the eye, the three suns, a ring of paws. One colouring for each element, and one for the Guild. */
+  inlay: (k = 0) => canvasTex(`inlay${k}`, 1024, 1024, (g, w) => {
+    const P = [['#a8542c', '#f0d2a0', '#5a2a1c'], ['#8fa6c4', '#f6f0e2', '#33425e'], ['#a62c38', '#ffd08a', '#4a1424'], ['#1f7f86', '#d8f0e6', '#123c50'], ['#e6d3b0', '#7a3f9e', '#3a2350']][k % 5], c = w / 2, r = rng(60 + k), R = c - 4;
+    const disc = (q, col) => { g.fillStyle = col; g.beginPath(); g.arc(c, c, q, 0, TAU); g.fill(); }, line = (q, lw, col = pal.gold) => { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.arc(c, c, q, 0, TAU); g.stroke(); };
+    disc(R, P[2]); for (let i = 0; i < 48; i++) { const a = i / 48 * TAU, b = (i + 1) / 48 * TAU; g.fillStyle = i % 2 ? P[0] : P[1]; g.beginPath(); g.arc(c, c, R - 10, a, b); g.arc(c, c, R - 46, b, a, true); g.fill(); } line(R - 6, 8); line(R - 50, 7);
+    g.fillStyle = P[1]; for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; g.save(); g.translate(c + Math.cos(a) * (R - 92), c + Math.sin(a) * (R - 92)); g.rotate(a + PI / 2); i % 2 ? star(g, 0, 0, 20, 4) : paw(g, 0, 0, 25); g.restore(); } line(R - 134, 7);
+    disc(R - 140, P[0]); for (let q = 0; q < 2; q++) { g.fillStyle = q ? P[1] : P[2]; g.save(); g.translate(c, c); g.rotate(q ? 0 : PI / 8); star(g, 0, 0, R - 146 - q * 24, 8); g.restore(); }
+    disc(168, P[2]); line(168, 7); for (let i = 0; i < 3; i++) { const a = -PI / 2 + (i - 1) * .62; g.fillStyle = P[1]; g.beginPath(); g.arc(c + Math.cos(a) * 118, c + Math.sin(a) * 118, i === 1 ? 26 : 18, 0, TAU); g.fill(); } eye(g, c, c + 24, 58, P[1], '#140a1e');
+    for (let i = 0; i < 700; i++) { g.fillStyle = r() > .5 ? `rgba(255,245,225,${r() * .06})` : `rgba(10,0,20,${r() * .1})`; g.beginPath(); g.arc(r() * w, r() * w, 6 + r() * 34, 0, TAU); g.globalCompositeOperation = 'source-atop'; g.fill(); }
+    g.strokeStyle = 'rgba(20,8,26,.5)'; for (let i = 0; i < 26; i++) { let x = r() * w, y = r() * w; g.lineWidth = .8 + r() * 1.6; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 6; j++) g.lineTo(x += (r() - .5) * 90, y += (r() - .5) * 90); g.stroke(); } g.globalCompositeOperation = 'source-over';
+  }),
   tap: (k = 0) => canvasTex(`tap${k}`, 384, 768, (g, w, h) => {
     const P = [[pal.plum, pal.gold], [pal.wine, pal.cream], [pal.teal, pal.gold], [pal.blue, pal.gold], [pal.ink, '#b88df0'], [pal.rust, pal.cream]][k % 6]; const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, P[0]); gr.addColorStop(1, '#180c28'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     g.strokeStyle = P[1]; g.lineWidth = 7; g.strokeRect(20, 20, w - 40, h - 40); g.lineWidth = 2; g.strokeRect(32, 32, w - 64, h - 64); g.fillStyle = P[1];
@@ -97,17 +108,18 @@ export function textTex(key, lines, { w = 512, h = 512, font = '"IM Fell English
 let _bp; function blankPaper() { if (_bp) return _bp; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), r = rng(9); g.fillStyle = '#e9dab6'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(120,80,30,${r() * .06})`; g.beginPath(); g.arc(r() * 256, r() * 256, r() * 30, 0, TAU); g.fill(); } const q = g.createRadialGradient(128, 128, 80, 128, 128, 190); q.addColorStop(0, 'rgba(90,50,10,0)'); q.addColorStop(1, 'rgba(90,50,10,.45)'); g.fillStyle = q; g.fillRect(0, 0, 256, 256); return _bp = c; }
 
 /* ================================================================== materials */
-export const AMETHYST = { uT: { value: 0 }, uHum: { value: 1 }, uTint: { value: new THREE.Color(1, 1, 1) } };
-function crystalWall(m, boost, glow) { // stone that is lit from behind
+export const AMETHYST = { uT: { value: 0 }, uHum: { value: 1 }, uTint: { value: new THREE.Color(1, 1, 1) }, uPave: { value: new THREE.Color(1, 1, 1) } };
+function crystalWall(m, boost, glow, pave = false) { // stone that is lit from behind
   const rift = m.onBeforeCompile;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, AMETHYST, { uBoost: { value: boost }, uBack: { value: new THREE.Color(glow) } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vWp; uniform float uT,uHum,uBoost; uniform vec3 uBack,uTint;
+varying vec3 vWp; uniform float uT,uHum,uBoost; uniform vec3 uBack,uTint,uPave;
 float wh(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float wn(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(wh(i),wh(i+vec3(1,0,0)),f.x),mix(wh(i+vec3(0,1,0)),wh(i+vec3(1,1,0)),f.x),f.y),mix(mix(wh(i+vec3(0,0,1)),wh(i+vec3(1,0,1)),f.x),mix(wh(i+vec3(0,1,1)),wh(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
-      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb*=uBoost*uTint;')
+      .replace('#include <map_fragment>', pave ? `#include <map_fragment>
+{ float lm=dot(diffuseColor.rgb,vec3(.34,.4,.26)), gd=smoothstep(.0,.09,diffuseColor.r-diffuseColor.b); diffuseColor.rgb=mix(mix(vec3(lm),diffuseColor.rgb,.22)*uPave,diffuseColor.rgb*1.25,gd)*uBoost; } // paving is a plainer stone than the walls, with its gold left alone` : '#include <map_fragment>\ndiffuseColor.rgb*=uBoost*uTint;')
       .replace('#include <emissivemap_fragment>', `
 float n1=wn(vWp*.55+vec3(0.,uT*.05,0.)), n2=wn(vWp*1.7-vec3(uT*.04)); float vein=pow(1.-abs(n1*2.-1.),5.)*.8+pow(1.-abs(n2*2.-1.),9.)*.6;
 totalEmissiveRadiance+=uBack*uTint*(.25+vein*uHum)*(.35+diffuseColor.r*2.4);`);
@@ -116,7 +128,7 @@ totalEmissiveRadiance+=uBack*uTint*(.25+vein*uHum)*(.35+diffuseColor.r*2.4);`);
 }
 const M = new Map();
 /** Every floor is cut from its own amethyst: wine-dark for the battles, moonwater for the Cloister, garnet where the books are locked up. */
-export function cut(t = [1, 1, 1]) { AMETHYST.uTint.value.setRGB(...t); const pale = new THREE.Color('#e8dcf8'); for (const [k, m] of M) if (k.startsWith('stone')) m.color.copy(pale).multiply(new THREE.Color(...t.map((v) => 1 + (v - 1) * .6))); }
+export function cut(t = [1, 1, 1], pave = [1.15, 1.02, .9]) { AMETHYST.uTint.value.setRGB(...t); AMETHYST.uPave.value.setRGB(...pave); const pale = new THREE.Color('#f6e6d6'); for (const [k, m] of M) if (k.startsWith('stone')) m.color.copy(pale).multiply(new THREE.Color(...t.map((v) => 1 + (v - 1) * .6))); }
 export function mat(key) {
   if (M.has(key)) return M.get(key);
   const [name, stream] = key.split('@'); let m; const S = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, ...o });
@@ -136,6 +148,7 @@ export function mat(key) {
     case 'paper': m = S({ map: T.paper(), roughness: .9, side: THREE.DoubleSide }); break;
     case 'scrollEnd': m = S({ map: T.scrollEnd(), roughness: .9 }); break;
     case 'rug': m = S({ map: T.rug(+arg), roughness: 1, polygonOffset: true, polygonOffsetFactor: -1 }); break;
+    case 'inlay': m = S({ map: T.inlay(+arg), color: '#c9bdb6', roughness: .5, metalness: .06, envMapIntensity: .8, alphaTest: .5, polygonOffset: true, polygonOffsetFactor: -1 }); break;
     case 'tap': m = S({ map: T.tap(+arg), roughness: .95, side: THREE.DoubleSide }); break;
     case 'coffer': m = S({ map: T.coffer(), roughness: .8, emissive: '#ffffff', emissiveMap: T.coffer(), emissiveIntensity: .16 }); break;
     case 'board': m = S({ map: T.board(), roughness: .9 }); break;
@@ -155,7 +168,7 @@ export function mat(key) {
     default: throw new Error(`no material ${key}`);
   }
   if (stream) { m.userData.stream = stream; m.onBeforeCompile = (s) => applyRift(s, m); }
-  if (kind === 'wall') crystalWall(m, 2.1, '#5a2aa8'); if (kind === 'floor') crystalWall(m, 2.3, '#1c0d38');
+  if (kind === 'wall') crystalWall(m, 2.1, '#5a2aa8'); if (kind === 'floor') crystalWall(m, 2.5, '#120a1c', true);
   if (!stream && !/^(pool|shade|glow|runes|jar)$/.test(kind)) { const was = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { was?.call(m, s, r); gradeRift(s); }; }
   m.customProgramCacheKey = () => `${kind}${stream ? 'R' : ''}`; m.name = key; M.set(key, m); return m;
 }
@@ -235,7 +248,7 @@ export class Builder {
         o += cnt;
       }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-      const me = new THREE.Mesh(g, mat(k)); const kd = k.split(/[:@]/)[0]; me.castShadow = !['pool', 'shade', 'glow', 'floor', 'lawn', 'rug', 'jar', 'coffer', 'runes', 'txt', 'glass'].includes(kd); me.receiveShadow = !['pool', 'shade', 'glow', 'jar', 'runes'].includes(kd); if (['pool', 'shade', 'runes'].includes(kd)) me.renderOrder = kd === 'shade' ? 1 : 2; if (kd === 'jar') me.renderOrder = 3; me.name = k; root.add(me);
+      const me = new THREE.Mesh(g, mat(k)); const kd = k.split(/[:@]/)[0]; me.castShadow = !['pool', 'shade', 'glow', 'floor', 'lawn', 'rug', 'inlay', 'jar', 'coffer', 'runes', 'txt', 'glass'].includes(kd); me.receiveShadow = !['pool', 'shade', 'glow', 'jar', 'runes'].includes(kd); if (['pool', 'shade', 'runes'].includes(kd)) me.renderOrder = kd === 'shade' ? 1 : 2; if (kd === 'jar') me.renderOrder = 3; me.name = k; root.add(me);
     }
     for (const [k, l] of this.insts) { const g = instGeo[k]; if (!g) continue; const im = new THREE.InstancedMesh(g.geometry, g.material, l.length); l.forEach((e, i) => { im.setMatrixAt(i, e.m); im.setColorAt(i, e.c); }); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; root.add(im); }
     root.add(this.extra);
