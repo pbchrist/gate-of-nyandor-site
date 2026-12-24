@@ -20,6 +20,7 @@ All dialogue is **draft copy**. Facts were checked against the books; the lines 
 
 | File | What it holds |
 | --- | --- |
+| `js/film.js` | Camera shots for scenes, the first look at each floor, and the filmed opening and ending |
 | `js/story.js` | The tale, floor by floor: goals, scenes, things to notice, heat-ink |
 | `js/cast.js` | What every cat says when you walk up to them |
 | `js/docs.js` | Loose papers, and how each reads by candle and in the other telling |

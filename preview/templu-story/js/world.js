@@ -6,10 +6,10 @@ import { UnrealBloomPass } from '../vendor/post/UnrealBloomPass.js';
 import { OutputPass } from '../vendor/post/OutputPass.js';
 import { Builder, cut, AMETHYST, GLOW, pending, tex } from './kit.js';
 import { FLOORS } from './floors.js';
-import { bakeStatue, guardEyes } from './cats.js';
+import { bakeStatue, guardEyes, CAT_U } from './cats.js';
 import { RIFT } from './rift.js';
 
-export const QUALITY = { low: { px: 1, lights: 4, shadow: 0, bloom: false }, mid: { px: 1.5, lights: 6, shadow: 1024, bloom: false }, high: { px: 2, lights: 8, shadow: 2048, bloom: true } };
+export const QUALITY = { min: { px: .7, lights: 2, shadow: 0, bloom: false }, low: { px: 1, lights: 4, shadow: 0, bloom: false }, mid: { px: 1.5, lights: 6, shadow: 1024, bloom: false }, high: { px: 2, lights: 8, shadow: 2048, bloom: true } };
 const hash = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7);
 
 export class World {
@@ -26,7 +26,7 @@ export class World {
     const p = new THREE.PMREMGenerator(this.r); this.scene.environment = p.fromScene(s, .03).texture; p.dispose();
   }
   setQuality(q) {
-    this.q = q; const Q = QUALITY[q]; this.r.setPixelRatio(Math.min(devicePixelRatio || 1, Q.px)); this.r.shadowMap.enabled = !!Q.shadow; this.key.castShadow = !!Q.shadow; if (Q.shadow) { this.key.shadow.mapSize.set(Q.shadow, Q.shadow); this.key.shadow.map?.dispose(); this.key.shadow.map = null; }
+    this.q = q; const Q = QUALITY[q]; CAT_U.uHair.value = q === 'min' ? 0 : 1; this.r.setPixelRatio(Math.min(devicePixelRatio || 1, Q.px)); this.r.shadowMap.enabled = !!Q.shadow; this.key.castShadow = !!Q.shadow; if (Q.shadow) { this.key.shadow.mapSize.set(Q.shadow, Q.shadow); this.key.shadow.map?.dispose(); this.key.shadow.map = null; }
     for (const p of this.pool) this.scene.remove(p.l); this.pool = Array.from({ length: Q.lights }, () => { const l = new THREE.PointLight('#fff', 0, 9, 1.6); this.scene.add(l); return { l, src: null, k: 0 }; });
     this.scene.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; });
     this.comp = null; if (Q.bloom) { const s = this.r.getSize(new THREE.Vector2()), rt = new THREE.WebGLRenderTarget(s.x, s.y, { type: THREE.HalfFloatType, samples: 4 }); this.comp = new EffectComposer(this.r, rt); this.comp.addPass(new RenderPass(this.scene, this.cam)); this.bloom = new UnrealBloomPass(new THREE.Vector2(s.x / 2, s.y / 2), .32, .7, .88); this.comp.addPass(this.bloom); this.comp.addPass(new OutputPass()); }

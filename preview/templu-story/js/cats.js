@@ -28,10 +28,12 @@ export const COATS = {
 };
 const EYES = { four: [[.0335, .5305], [-.0375, .5305], [.0128, .0092]], bare: [[.0330, .5435], [-.0365, .5435], [.0126, .0092]], stand: [[.0262, 1.0482], [-.0365, 1.0482], [.0116, .0088]] };
 
-export const CAT_U = { uTime: { value: 0 }, uRim: { value: new THREE.Color('#d9c4ff') } };
+export const CAT_U = { uHair: { value: 1 }, uTime: { value: 0 }, uRim: { value: new THREE.Color('#d9c4ff') } };
 let base = 'assets/'; const body = {}, clips = {}, tex = new Map();
 const TL = new THREE.TextureLoader();
 function T(url, srgb) { if (!tex.has(url)) { const t = TL.load(base + url); t.flipY = false; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; tex.set(url, t); } return tex.get(url); }
+/** Coats of cats left on other floors give their graphics memory back; they return by themselves when next drawn. */
+export const restCoats = (keep) => { for (const [u, t] of tex) if (u.startsWith('coats/') && !u.endsWith('-normal.webp') && !keep.some((c) => u.endsWith(`-${c}.webp`))) t.dispose(); };
 export const warmCoat = (coat, form = 'four') => new Promise((ok) => { const u = coatURL(coat, form); if (tex.get(u)?.image) return ok(); TL.load(base + u, (t) => { t.flipY = false; t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace; if (!tex.has(u)) tex.set(u, t); ok(); }, undefined, () => ok()); });
 const coatURL = (coat, form) => `coats/${form}-${coat}.webp`;
 
@@ -43,12 +45,12 @@ export async function loadCats(root = 'assets/', forms = ['four', 'stand', 'bare
 function furMaterial(form, coat, stream) {
   const m = new THREE.MeshStandardMaterial({ map: T(coatURL(coat, form), true), normalMap: T(`coats/${form}-normal.webp`), roughness: .82, metalness: 0 }); m.normalScale.set(.9, .9);
   const c = COATS[coat] || COATS.leba, e = EYES[form]; m.userData.stream = stream;
-  const u = m.userData.u = { uEL: { value: new THREE.Vector2(...e[0]) }, uER: { value: new THREE.Vector2(...e[1]) }, uES: { value: new THREE.Vector2(...e[2]) }, uIris: { value: new THREE.Color(c.eye) }, uLid: { value: new THREE.Color(c.lid) }, uPupil: { value: .3 }, uBlink: { value: 0 }, uGaze: { value: new THREE.Vector2() }, uGlow: { value: 0 }, uZ: { value: form === 'stand' ? .05 : .36 }, ...CAT_U };
+  const u = m.userData.u = { uEL: { value: new THREE.Vector2(...e[0]) }, uER: { value: new THREE.Vector2(...e[1]) }, uES: { value: new THREE.Vector2(...e[2]) }, uIris: { value: new THREE.Color(c.eye) }, uLid: { value: new THREE.Color(c.lid) }, uPupil: { value: .3 }, uBlink: { value: 0 }, uGaze: { value: new THREE.Vector2() }, uGlow: { value: 0 }, uZ: { value: form === 'stand' ? .05 : .36 }, uBrow: { value: form !== 'stand' && (coat === 'leba' || coat === 'sablehook') ? 1 : 0 }, ...CAT_U };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 _cloth; varying float vCl; varying vec3 vBind,vBN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCl=_cloth.x; vBind=position; vBN=normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying float vCl; varying vec3 vBind,vBN; uniform vec2 uEL,uER,uES,uGaze; uniform vec3 uIris,uLid,uRim; uniform float uPupil,uBlink,uGlow,uZ;
+varying float vCl; varying vec3 vBind,vBN; uniform vec2 uEL,uER,uES,uGaze; uniform vec3 uIris,uLid,uRim; uniform float uPupil,uBlink,uGlow,uZ,uBrow,uHair;
 float gEye=0.; float gSpec=0.; float gFur=.5;
 float fh(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float fn(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(fh(i),fh(i+vec3(1,0,0)),f.x),mix(fh(i+vec3(0,1,0)),fh(i+vec3(1,1,0)),f.x),f.y),mix(mix(fh(i+vec3(0,0,1)),fh(i+vec3(1,0,1)),f.x),mix(fh(i+vec3(0,1,1)),fh(i+vec3(1,1,1)),f.x),f.y),f.z); }
@@ -62,7 +64,7 @@ vec3 eyePaint(vec3 col){ vec2 c=vBind.x>0.?uEL:uER; float sd=vBind.x>0.?1.:-1.; 
   ir*=1.-.55*smoothstep(.1,.95,q.y); gSpec=smoothstep(.2,.1,length(g-vec2(-.26,.34)))+.5*smoothstep(.12,.05,length(g-vec2(.3,-.28)));
   float lid=smoothstep(.03,-.03,q.y-(1.05-2.15*uBlink)); vec3 e=mix(uLid*(.9+.5*q.y*.3),ir,lid); gSpec*=lid; gEye=in_*lid; e+=vec3(1.)*gSpec*.9;
   vec3 o=mix(col*mix(1.,.16,smoothstep(1.32,1.02,alm)),e,in_); return o; }`)
-      .replace('#include <map_fragment>', '#include <map_fragment>\nif(vCl<.5){ gFur=hairs(vBind,normalize(vBN),uZ<.1?1.:.62); float lum=dot(diffuseColor.rgb,vec3(.3,.6,.1)); diffuseColor.rgb*=mix(1.,.42+gFur*1.16,uZ<.1?.8:.4); diffuseColor.rgb+=vec3(.052,.046,.056)*smoothstep(.45,.85,gFur)*smoothstep(.12,.0,lum); }\ndiffuseColor.rgb=eyePaint(diffuseColor.rgb);')
+      .replace('#include <map_fragment>', '#include <map_fragment>\nif(vCl<.5){ if(uHair>.5) gFur=hairs(vBind,normalize(vBN),uZ<.1?1.:.62); float lum=dot(diffuseColor.rgb,vec3(.3,.6,.1)); diffuseColor.rgb*=mix(1.,.42+gFur*1.16,uZ<.1?.8:.4); diffuseColor.rgb+=vec3(.052,.046,.056)*smoothstep(.45,.85,gFur)*smoothstep(.12,.0,lum); }\nelse diffuseColor.rgb*=1.-.62*smoothstep(.35,.75,-normalize(vBN).y); // the underside of a robe is in its own shade\nif(uBrow>.5&&vBind.z>uZ-.06){ vec2 c=vBind.x>0.?uEL:uER, q=(vBind.xy-c)/uES; q.x*=vBind.x>0.?1.:-1.; float bw=smoothstep(-1.5,-1.1,q.x)*smoothstep(1.35,1.7,q.y)*smoothstep(4.6,4.,q.y); diffuseColor.rgb*=1.-.72*bw*smoothstep(.05,.3,diffuseColor.g); }\ndiffuseColor.rgb=eyePaint(diffuseColor.rgb);')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.74,vCl),.09,gEye);')
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n{ float fk=(1.-gEye)*(1.-vCl)*.8; material.specularColor*=1.-fk; material.specularF90*=1.-fk; } // fur scatters; it does not shine like plastic')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(gEye>.0) normal=normalize(mix(normal,normalize(vNormal),gEye));')
