@@ -52,7 +52,7 @@ export const STORY = {
       g.sound('gong'); await g.say([['G', 'STATE YOUR BUSINESS WITH THE MAGICAL GUILD OF VOREATH.', 'guardian'], ['L', 'It talks. Fine. It talks.', 'leba3'], ['G', 'WHICH TELLINGS DO YOU CARRY?', 'guardian']]);
       const i = await g.ask('Which of the books have you read?', ['Neither. I’ve only just arrived.', 'The Furbidden Voyd', 'The Divergent Path', 'Both of them']); g.s.reader = ['none', 'fv', 'dp', 'both'][i]; g.save();
       await g.say(i ? [['G', 'SO YOU SAY. THE SEALED PAGES WILL ASK YOU TO PROVE IT.', 'guardian'], ['X', 'It will, too. Two watchwords for each part of a book. No peeking, no hurry. Anything you haven’t read stays under the smoke.']] : [['G', 'THEN NOTHING WILL BE SPOILED FOR YOU. THAT IS ALSO A KIND OF SECRET.', 'guardian'], ['X', 'Quite right. You’ll need nothing but your whiskers. Where a page belongs to the books, you’ll see smoke, and you may walk straight past it.']]);
-      await g.say([['G', 'YOU PASSED YOUR ASSESSMENT. YOU MAY PASS ME.', 'guardian'], ['L', 'And if I hadn’t?', 'leba3'], ['G', 'THEN I WOULD HAVE TWO EYES OPEN.', 'guardian2']]); g.set('gate'); g.find('guardians'); g.chime();
+      await g.say([['G', 'YOU PASSED YOUR ASSESSMENT. YOU MAY PASS ME.', 'guardian'], ['L', 'And if I hadn’t?', 'leba3'], ['G', 'THEN I WOULD HAVE TWO EYES OPEN.', 'guardian2']]); g.set('gate'); await g.gate('door'); g.find('guardians'); g.chime();
     } }, 'to:F1': { label: 'Enter the Templu', when: (g) => g.f.gate, act: (g) => g.travel('F1') }, read1: { label: 'Read the notice', act: (g) => g.doc('notice') } },
   },
 

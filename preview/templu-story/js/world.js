@@ -55,7 +55,8 @@ vec3 g=floor(d*150.); float s=step(.9975,h(g))*smoothstep(.12,.5,d.y); c+=s*(.5+
 #include <colorspace_fragment>
 }` })); m.renderOrder = -10; m.frustumCulled = false; this.scene.add(m);
   }
-  openGate(on = true) { if (this.doorMesh) this.doorMesh.visible = !on; for (const b of this.boxes) if (b.tag?.startsWith('gate:')) b.off = on; }
+  /** The oak sinks into the floor, grinding, or is simply gone if she has been this way before. */
+  openGate(on = true, slow = false) { const d = this.doorMesh; if (d) { d.visible = !on || slow; d.position.y = 0; this.sink = on && slow ? 0 : null; } for (const b of this.boxes) if (b.tag?.startsWith('gate:')) b.off = on; }
   stream() { return RIFT.uRiftSide.value ? 'dp' : 'fv'; }
   /** Highest surface under a point that a cat at height y could be standing on. */
   ground(x, z, y, r = .1, step = .34) { let g = this.F.id === 'EXT' || true ? 0 : -9; for (const b of this.boxes) { if (b.off || !this.live(b, x, z)) continue; if (x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r && b.y1 <= y + step && b.y1 > g) g = b.y1; } return g; }
@@ -67,6 +68,7 @@ vec3 g=floor(d*150.); float s=step(.9975,h(g))*smoothstep(.12,.5,d.y); c+=s*(.5+
   /** Distance along a segment before something solid, 0..1. */
   ray(a, b, pad = .12, minH = 0) { let best = 1; const d = [b.x - a.x, b.y - a.y, b.z - a.z], o = [a.x, a.y, a.z]; for (const q of this.boxes) { if (q.off || q.y1 - q.y0 < minH || !this.live(q, a.x, a.z)) continue; const lo = [q.x0 - pad, q.y0 - pad, q.z0 - pad], hi = [q.x1 + pad, q.y1 + pad, q.z1 + pad]; let t0 = 0, t1 = 1, ok = true; for (let i = 0; i < 3 && ok; i++) { if (Math.abs(d[i]) < 1e-6) { if (o[i] < lo[i] || o[i] > hi[i]) ok = false; continue; } let u = (lo[i] - o[i]) / d[i], v = (hi[i] - o[i]) / d[i]; if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); if (t0 > t1) ok = false; } if (ok && t0 > 0 && t0 < best) best = t0; } return best; }
   update(dt, focus) {
+    if (this.sink != null && this.doorMesh) { this.sink += dt / 2.4; const k = Math.min(1, this.sink); this.doorMesh.position.set(Math.sin(this.sink * 90) * .008 * (1 - k), -5.6 * k * k * (3 - 2 * k), 0); if (k >= 1) { this.doorMesh.visible = false; this.sink = null; } }
     this.t += dt; AMETHYST.uT.value = this.t; RIFT.uTimeR.value = this.t;
     if (focus) {
       const s = 16 / this.key.shadow.mapSize.x * 8; const fx = Math.round(focus.x / s) * s, fz = Math.round(focus.z / s) * s; this.key.target.position.set(fx, 0, fz); this.key.position.copy(this.keyDir).multiplyScalar(this.F.mood.sky ? 22 : 7.5).add(this.key.target.position); // indoors the key sits below the ceiling, so walls throw no shade

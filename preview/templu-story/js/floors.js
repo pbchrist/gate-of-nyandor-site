@@ -17,7 +17,7 @@ export const FLOORS = {
       for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; K.shard(B, Math.cos(a) * 1.6, y, -39 + Math.sin(a) * 1.6, 2 + (i % 3), '#c79aff', .5); } B.glow(0, y + 1, -39, 16, '#a869ff', .6);
       B.solid(0, -36, 60, 28, 30);
       // porch and doors
-      B.at(0, 0, -21.6, 0, () => { K.doorway(B, { o: 0, dw: 3.6, dh: 5.4 }, 6.4, '#e8dcff'); for (const s of [-1, 1]) { K.column(B, s * 3.1, 1.2, 6.4, .42); K.clawBrazier(B, s * 3.1, 6.4, 3, 3.4, 1); } B.box('stone', 0, 6.4, 1, 9, .5, 3.4, STONE); B.box('gold', 0, 6.4, 1, 9.1, .08, 3.5, GOLD); K.framed(B, 'art:art-frieze-binding', 0, 6.95, 5.6, 2.2, 2.1); });
+      B.at(0, 0, -21.6, 0, () => { K.doorway(B, { o: 0, dw: 3.6, dh: 5.4, shut: 'gate:hall' }, 6.4, '#e8dcff'); B.add('art:hall-glimpse', P.plane(), 0, 2.72, -.38, 3.7, 5.5, 1, '#c9b6cc'); B.light(0, 2.2, 1.6, '#ffc27a', 10, 7, .1); for (const s of [-1, 1]) { K.column(B, s * 3.1, 1.2, 6.4, .42); K.clawBrazier(B, s * 3.1, 6.4, 3, 3.4, 1); } B.box('stone', 0, 6.4, 1, 9, .5, 3.4, STONE); B.box('gold', 0, 6.4, 1, 9.1, .08, 3.5, GOLD); K.framed(B, 'art:art-frieze-binding', 0, 6.95, 5.6, 2.2, 2.1); });
       // two cyclopean Guardians: one eye open, one paw raised
       for (const s of [-1, 1]) { B.at(s * 8.4, 0, -16.5, s * -.22, () => { B.box('stone', 0, 0, 0, 4.6, .5, 5, STONE); B.box('stone', 0, .5, 0, 4, .9, 4.4, '#8f78b4'); B.box('gold', 0, 1.32, 0, 4.1, .1, 4.5, GOLD); B.inst('raise', 0, 1.4, 0, 8.6, 0, '#a883e6'); B.inst('eyes', 0, 1.4, 0, 8.6, 0); B.solid(0, 0, 4.4, 4.8, 8); B.light(0, 3.4, 3.6, '#b98cff', 16, 12, .03); K.geode(B, -s * 2.8, 0, 1.4, 1.1, 8, false); }); }
       // processional way

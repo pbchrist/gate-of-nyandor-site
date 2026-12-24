@@ -10,6 +10,7 @@ export const SHOTS = {
   leba3: { me: [1.1, -.1, .5], to: [1, -.05, .3], look: 'me', fov: 40, dur: 8 },
   guardian: { from: [-5.2, .5, -8.6], to: [-5.8, .6, -9.4], look: [-8.4, 5, -13.6], fov: 58, dur: 10 },
   guardian2: { from: [-6.2, 4.6, -9.2], to: [-6.7, 5.6, -10.2], look: [-8.3, 7.2, -15.6], fov: 42, dur: 7 },
+  door: { from: [-1.8, .9, -13], to: [-.7, 1.3, -14.6], look: [0, 3, -22], toLook: [0, 2.7, -22], fov: 50, dur: 5 },
   leba2: { me: [1.7, .3, -.6], to: [1.9, .5, -.8], look: 'me', fov: 38, dur: 18 },
 };
 /** The first look at each floor. */

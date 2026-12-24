@@ -14,7 +14,7 @@ let arrived = null; // the doorway is safe: nobody hunts her until she steps out
 const { $, touch } = UI, V = () => new THREE.Vector3(), Q = new URLSearchParams(location.search), wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
 const AMB = { EXT: [98, 0], F1: [110, 0], F2: [123.5, 0], F3: [92.5, 1], F4: [130.8, 0], F5: [87.3, 1], F6: [116.5, 0], B1: [82.4, 1], B2: [77.8, 1], B3: [98, 0], B4: [73.4, 1], B5: [65.4, 0], B6: [61.7, 1] };
 /** What opens the way on from each floor. */
-const DONE = { F3: 'F3done', F4: 'F4done', F5: 'writ', F2: 'F2done', B1: 'B1done', B2: 'B2done', B3: 'locus', B4: 'B4done', B5: 'B5done', F1: 'writ' };
+const DONE = { F3: 'F3done', F4: 'F4done', F5: 'writ', F2: 'F2done', B1: 'B1done', B2: 'B2done', B3: 'locus', B4: 'B4done', B5: 'B5done', F1: 'writ', EXT: 'gate' };
 let W, me, rig, motes, candle, shell, RIFT, Actors, FX, COATS, npcs = [], items = [], doors = {}, near = null, talkNow = null, started = false, travelling = false, riftWant = false, riftR = 0, catching = false, time = 0;
 
 /* ------------------------------------------------------------ the hands the story works with */
@@ -27,7 +27,7 @@ export const g = {
   find(id) { if (!id || S.found[id]) return; S.found[id] = 1; save(); loadIndex().then(() => { UI.toast(titleOf(id), 'New in the Index', () => index(id)); SFX.find(); }); },
   item(k) { const n = { candle: 'A heat-ink candle', writ: 'A blank writ', writ2: 'A stamped writ', rift: 'The Rift' }[k]; S.items[k] = 1; save(); UI.toast(n, 'Yours now'); tools(); },
   sound: (k) => SFX[k]?.(), chime: (n = 1) => SFX.chime(n),
-  open() { W.openGate(true); SFX.gong(); UI.toast(S.floor[0] === 'F' && S.floor !== 'F1' ? 'The stair up is open' : 'The stair down is open'); }, travel,
+  open() { W.openGate(true, true); SFX.gong(); UI.toast(S.floor[0] === 'F' && S.floor !== 'F1' ? 'The stair up is open' : 'The stair down is open'); }, travel,
   face(spot) { const p = at(spot), t = V().set(p.x, p.y + 1.5, p.z); hold(() => ({ pos: V().set(me.p.x + (me.p.x - p.x) * .5 + .5, me.p.y + .8, me.p.z + (me.p.z - p.z) * .5 + .4), look: t, fov: 48 })); },
   async pawsitions(name, n, id) { stand(true, 'cast'); const p = at(id); me.yaw = Math.atan2(p.x - me.p.x, p.z - me.p.z) || me.yaw; front(1.9); const ok = await UI.pawsitions(name, n); stand(false); release(); return ok; },
   async stillness() { me.pose = 'Loaf'; me.cat.play('Loaf'); let a = 0; hold(() => { a += .002; return { pos: V().set(me.p.x + Math.sin(a) * 2.6, me.p.y + 1.5, me.p.z + Math.cos(a) * 2.6), look: V().set(me.p.x, me.p.y + .2, me.p.z), fov: 46 }; }); const ok = await UI.stillness(); release(); return ok; },
@@ -37,6 +37,7 @@ export const g = {
   proven: (id) => !!S.cases[id], get candleOn() { return !!candle?.on; }, get riftIsOn() { return riftWant; },
   riftOn(v) { riftWant = v; UI.H.rift.classList.toggle('on', v); },
   finale() { for (let i = 0; i < 9; i++) setTimeout(() => motes.burst(V().set((Math.random() - .5) * 3, .6, -2 + Math.random()), ['#ffd070', '#7db0ff', '#ff9d68'][i % 3], 60, 2.6, 2.6), i * 260); glowUp = 1; },
+  async gate(shot, n = 2.8) { UI.hush(true); film(SHOTS[shot]); revealing = true; W.openGate(true, true); SFX.gong(); await wait(n); revealing = false; UI.hush(false); film(null); },
   async doors() { S.f.ended = 1; portals(); await cast(); goal(); },
 };
 let glowUp = 0, beat = 0;
@@ -69,7 +70,7 @@ const _h = V(), _k = V();
 function frameTalk(n) { // over the listener's shoulder, whichever side is clear
   let side = 1, sp = n; const of = (who, other) => { const a = who.head(V()), b = other.head(V()), d = b.clone().sub(a).setY(0).normalize(), s = V().set(d.z, 0, -d.x).multiplyScalar(side), far = who.cat.k * .1; const pos = b.clone().addScaledVector(d, .62 + far).addScaledVector(s, .62); pos.y = Math.max(a.y, b.y) + .1; const look = a.clone(); look.y -= .2; look.addScaledVector(s, .06); return { a, pos, look, fov: 40 }; };
   const clear = () => { const s = of(n, me); return W.ray(s.a, s.pos, .1); }; const c1 = clear(); side = -1; if (clear() <= c1) side = 1; rig.cut = true;
-  hold(() => { const s = of(sp, sp === n ? me : n), k = W.ray(s.a, s.pos, .12); if (k < 1) s.pos.lerpVectors(s.a, s.pos, Math.max(.42, k - .05)); return s; }); return (w) => { sp = w; };
+  hold(() => { const s = of(sp, sp === n ? me : n), k = W.ray(s.a, s.pos, .12); if (k < 1) s.pos.lerpVectors(s.a, s.pos, Math.max(.42, k - .05)); return s; }); return (w) => { if (w !== sp) rig.cut = true; sp = w; };
 }
 async function talk(n) {
   if (talkNow) return; talkNow = n; UI.setNpc(n); SFX.pin(); const d = V().subVectors(me.p, n.p).setY(0); if (d.length() < .01) d.set(0, 0, 1); const want = n.cat.upright ? 1.02 : 1.12; d.normalize().multiplyScalar(want).add(n.p); const y = W.ground(d.x, d.z, me.p.y, .1); const t = V().set(d.x, y, d.z); W.push(t, y, .16); if (Math.abs(y - me.p.y) < .35) { me.p.copy(t); } me.yaw = Math.atan2(n.p.x - me.p.x, n.p.z - me.p.z); me.y = me.p.y; stand(n.cat.upright); if (!n.cat.upright) me.cat.play('Sit', .2); me.cat.lookAt(n.head(_h)); n.speakTo = frameTalk(n);
