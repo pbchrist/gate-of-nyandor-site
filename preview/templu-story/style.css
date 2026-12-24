@@ -134,3 +134,7 @@ body:not(.touch) :is(#stick,#pads){display:none}body.touch #prompt kbd{display:n
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}.thought{animation-duration:var(--d)!important}}
 @media(max-width:620px){#quest{font-size:.88em}.tool{width:44px;height:44px}#title{background:linear-gradient(0deg,#0d0618f0 20%,#0d061866 70%,#0d061822)}.card{padding:22px 20px}.padrow{gap:8px}}
 body:has(.desk) #toasts{top:auto;bottom:18px;right:auto;left:16px;justify-items:start}.sheet:focus-visible{outline:none}#wiki .head{margin-bottom:1.4em}#wiki .head .meta{margin-bottom:0}
+body.touch #prompt{bottom:244px}
+@media(max-width:900px){body:has(.desk) #toasts{top:10px;bottom:auto}.deskbar{position:sticky;bottom:-14px;padding:10px 0 14px;background:linear-gradient(0deg,#0d0618 70%,#0d061800);z-index:6}}
+@media(max-width:760px){#wiki header{flex-wrap:nowrap;gap:10px}#wiki .ct,#wiki.reading header h2{display:none}#wiki.reading header{justify-content:space-between}.pane header h2{font-size:1.05em}.pane:not(#wiki) header h2{display:none}.tabs{flex:1}.pane .body{padding-top:18px}}
+@media(max-width:900px){.desk,.desk.casing{place-items:start stretch;align-content:start}}

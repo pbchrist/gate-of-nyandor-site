@@ -15,7 +15,7 @@ const hash = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7);
 export class World {
   constructor(canvas, quality = 'mid') {
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(50, 1, .06, 240);
+    this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(50, 1, .22, 240);
     this.hemi = new THREE.HemisphereLight(); this.key = new THREE.DirectionalLight(); this.scene.add(this.hemi, this.key, this.key.target);
     const c = this.key.shadow.camera; c.left = c.bottom = -8; c.right = c.top = 8; c.near = 1; c.far = 26; this.key.shadow.bias = -.0004; this.key.shadow.normalBias = .03;
     this.pool = []; this.env(); this.setQuality(quality); this.floor = null; this.dyn = []; this.t = 0;

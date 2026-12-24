@@ -6,7 +6,7 @@ import { SFX } from './audio.js';
 const V = () => new THREE.Vector3(), clamp = THREE.MathUtils.clamp, _a = V(), _b = V(), _c = V();
 export const turn = (a, b, k) => { const d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + d * k; };
 const NAT = { Walk: .53, Trot: .95, Gallop_Run: 2.6, Stalk_Hunt: .19 }; // metres a second at which each clip's paws grip the floor
-const gait = (cat, sp, stalk) => { const n = stalk ? 'Stalk_Hunt' : sp < 1.15 ? 'Walk' : sp < 2.7 ? 'Trot' : 'Gallop_Run'; cat.play(n, .22, { speed: clamp(sp / NAT[n] / cat.k, .5, stalk ? 2.6 : 2.4) }); };
+const gait = (cat, sp, stalk) => { const n = stalk ? 'Stalk_Hunt' : sp < 1.15 ? 'Walk' : sp < 2.7 ? 'Trot' : 'Gallop_Run'; cat.play(n, .22, { speed: clamp(sp / NAT[n] / cat.k, .5, stalk ? 3.2 : 2.4) }); };
 
 export class Player {
   constructor(world) { this.w = world; this.cat = new Cat({ coat: 'leba', form: 'four' }); this.p = V(); this.v = V(); this.vy = 0; this.yaw = Math.PI; this.air = 0; this.still = 0; this.lean = 0; this.pose = null; this.stepT = 0; this.speed = 0; world.scene.add(this.cat.root); }
@@ -16,7 +16,7 @@ export class Player {
   /** wish: direction on the ground (length 0..1), and what the paws are doing. */
   update(dt, wish, { run, stalk, jump, npcs }) {
     const c = this.cat; if (c.upright) { this.sync(dt); return; }
-    const mag = Math.min(1, wish.length()), top = stalk ? .5 : run ? 4.4 : mag < .6 ? 1.05 : 2.05, want = mag > .08 ? top * (mag < .6 ? Math.max(.5, mag / .6) : 1) : 0;
+    const mag = Math.min(1, wish.length()), top = stalk ? .62 : run ? 4.4 : mag < .6 ? 1.05 : 2.05, want = mag > .08 ? top * (mag < .6 ? Math.max(.5, mag / .6) : 1) : 0;
     if (want) { const to = Math.atan2(wish.x, wish.z); const before = this.yaw; this.yaw = turn(this.yaw, to, 1 - Math.exp(-dt * (this.speed > 3 ? 7 : 11))); this.lean += (clamp(Math.atan2(Math.sin(before - this.yaw), Math.cos(before - this.yaw)) / Math.max(dt, .001) * .035 * this.speed / 3, -.22, .22) - this.lean) * Math.min(1, dt * 8); this.pose = null; } else this.lean *= 1 - Math.min(1, dt * 8);
     const k = 1 - Math.exp(-dt * (this.air > 0 ? 2.2 : want > this.speed ? 7 : 12)); this.speed += (want - this.speed) * k; if (this.speed < .04 && !want) this.speed = 0; const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw); this.v.set(fx * this.speed, 0, fz * this.speed);
     if (jump && this.air <= 0) { this.vy = 5.5; this.air = .001; this.hung = false; this.speed = Math.max(this.speed, want * .9); c.play('Leap_Jump', .08, { once: true, speed: 1.35, at: .12 }); SFX.jump(); }
@@ -41,7 +41,7 @@ export class Npc {
     this.w = world; Object.assign(this, d); const s = Array.isArray(d.spot) ? { x: d.spot[0], y: d.spot[1], z: d.spot[2], ry: d.ry || 0 } : world.spots[d.spot]; this.key = Array.isArray(d.spot) ? d.coat : d.spot; this.cat = new Cat({ coat: d.coat, form: d.form || 'four', stream: d.stream || null }); this.name = d.name || COATS[d.coat].name; this.p = V().set(s.x, s.y, s.z); this.yaw = this.home = d.ry ?? s.ry ?? 0; this.i = 0; this.t = Math.random() * 9; this.alert = 0;
     if (d.stance) this.cat.stance = d.stance; if (d.sleepy) this.cat.sleepy = true; if (!this.cat.upright && d.act !== 'walk') this.cat.play(d.act || 'Idle', 0); world.scene.add(this.cat.root); if (d.watch) this.cone(); this.sync(0);
   }
-  cone() { const g = new THREE.CircleGeometry(3.7, 24, Math.PI / 2 - .56, 1.12); g.rotateX(-Math.PI / 2); g.scale(1, 1, -1); this.eye = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { c: { value: new THREE.Color('#ffb45a') }, k: { value: .3 } }, vertexShader: 'varying vec3 q; void main(){ q=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec3 q; uniform vec3 c; uniform float k; void main(){ float d=length(q.xz)/3.7; float a=abs(atan(q.x,q.z))/.56; gl_FragColor=vec4(c*k*(1.-d*.75)*smoothstep(1.,.8,a),1.); }' })); this.eye.position.y = .05; this.cat.root.add(this.eye); this.eye.scale.setScalar(1 / this.cat.k); }
+  cone() { const g = new THREE.CircleGeometry(3.3, 24, Math.PI / 2 - .5, 1); g.rotateX(-Math.PI / 2); g.scale(1, 1, -1); this.eye = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { c: { value: new THREE.Color('#ffb45a') }, k: { value: .3 } }, vertexShader: 'varying vec3 q; void main(){ q=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec3 q; uniform vec3 c; uniform float k; void main(){ float d=length(q.xz)/3.3; float a=abs(atan(q.x,q.z))/.5; gl_FragColor=vec4(c*k*(1.-d*.75)*smoothstep(1.,.8,a),1.); }' })); this.eye.position.y = .05; this.cat.root.add(this.eye); this.eye.scale.setScalar(1 / this.cat.k); }
   get here() { return !this.stream || this.w.live(this, this.p.x, this.p.z); }
   head(v) { return this.cat.headPos(v); }
   update(dt, me, talking) {
@@ -54,7 +54,7 @@ export class Npc {
     c.lookAt(this.here && (talking || (d < 3.2 && !this.watch && !this.sleepy && this.stance !== 'read' && this.stance !== 'cast')) ? me.head(this.lk ||= V()) : null); if (this.sleepy) c.sleepy = !talking && d > 2; if (this.eye) this.eye.visible = this.hunting && !talking; this.sync(dt);
   }
   /** Can this watch see (or hear) her? */
-  sees(me, w) { if (this.d > 3.7) return 0; const a = Math.atan2(me.p.x - this.p.x, me.p.z - this.p.z), off = Math.abs(Math.atan2(Math.sin(a - this.yaw), Math.cos(a - this.yaw))); _a.set(this.p.x, .5, this.p.z); _b.set(me.p.x, me.p.y + .3, me.p.z); if (w.ray(_a, _b, 0, .55) < 1) return 0; if (off < .56) return this.d < 3.5 ? 2 : 0; return me.speed > 1.2 && this.d < 2.5 ? 1 : 0; }
+  sees(me, w) { if (this.d > 3.3) return 0; const a = Math.atan2(me.p.x - this.p.x, me.p.z - this.p.z), off = Math.abs(Math.atan2(Math.sin(a - this.yaw), Math.cos(a - this.yaw))); _a.set(this.p.x, .5, this.p.z); _b.set(me.p.x, me.p.y + .3, me.p.z); if (w.ray(_a, _b, 0, .55) < 1) return 0; if (off < .5) return 2; return me.speed > 1.2 && this.d < 2.2 ? 1 : 0; }
   sync(dt) { const r = this.cat.root; r.position.copy(this.p); r.rotation.y = this.yaw; this.cat.update(dt); }
   dispose() { this.cat.dispose(); }
 }
@@ -66,9 +66,9 @@ export class Rig {
   drag(dx, dy) { this.yaw -= dx * .0052; this.pitch = clamp(this.pitch + dy * .0042, -.22, 1.15); this.idle = 0; }
   update(dt, me) {
     const cam = this.w.cam; this.idle += dt; const k = this.fresh ? 1 : 1 - Math.exp(-dt * 9);
-    if (this.shot) { const s = this.shot(); if (s) { const q = this.fresh || this.cut ? 1 : 1 - Math.exp(-dt * 4.5); this.pos.lerp(s.pos, q); this.look.lerp(s.look, q); this.fov += ((s.fov || 38) - this.fov) * q; this.cut = this.fresh = false; cam.position.copy(this.pos); cam.lookAt(this.look); if (Math.abs(cam.fov - this.fov) > .01) { cam.fov = this.fov; this.w.resize(this.w.w, this.w.h); } return; } }
+    if (this.shot) { const s = this.shot(); if (s) { const q = this.fresh || this.cut ? 1 : 1 - Math.exp(-dt * 4.5); this.pos.lerp(s.pos, q); this.look.lerp(s.look, q); this.fov += ((s.fov || 38) * (this.w.w < this.w.h ? 1.4 : 1) - this.fov) * q; this.cut = this.fresh = false; cam.position.copy(this.pos); cam.lookAt(this.look); if (Math.abs(cam.fov - this.fov) > .01) { cam.fov = this.fov; this.w.resize(this.w.w, this.w.h); } return; } }
     this.at.lerp(_a.set(me.p.x, me.y ?? me.p.y, me.p.z), k); if (me.speed > .3 && this.idle > 1.1) { const back = me.yaw + Math.PI, off = Math.atan2(Math.sin(back - this.yaw), Math.cos(back - this.yaw)); if (Math.abs(off) < 2.5) this.yaw += off * Math.min(1, dt * .85 * Math.min(1, me.speed / 2)); }
-    const want = this.dist * this.zoom * (me.speed > 3 ? 1.12 : 1), cp = Math.cos(this.pitch); _b.copy(this.at); _b.y += .52; _c.set(Math.sin(this.yaw) * cp, Math.sin(this.pitch), Math.cos(this.yaw) * cp).multiplyScalar(want).add(_b); if (_c.y < .16) _c.y = .16; const hit = this.w.ray(_b, _c, .16, .9), far = Math.max(.55, want * hit - .04);
-    this.d = this.fresh || far < this.d ? Math.min(far, this.fresh ? far : this.d + (far - this.d) * Math.min(1, dt * 18)) : this.d + (far - this.d) * Math.min(1, dt * 3); _c.sub(_b).normalize().multiplyScalar(this.d).add(_b); const q = this.fresh ? 1 : this.back > 0 ? 1 - Math.exp(-dt * 7) : 1; this.back = Math.max(0, (this.back || 0) - dt); this.pos.lerp(_c, q); this.look.lerp(_b, q); this.fresh = false; const f = 56 + (me.speed > 3 ? 5 : 0); this.fov += (f - this.fov) * Math.min(1, dt * 4); cam.position.copy(this.pos); cam.lookAt(this.look); if (Math.abs(cam.fov - this.fov) > .02) { cam.fov = this.fov; this.w.resize(this.w.w, this.w.h); }
+    const want = this.dist * this.zoom * (me.speed > 3 ? 1.12 : 1), cp = Math.cos(this.pitch); _b.copy(this.at); _b.y += .52; _c.set(Math.sin(this.yaw) * cp, Math.sin(this.pitch), Math.cos(this.yaw) * cp).multiplyScalar(want).add(_b); if (_c.y < .16) _c.y = .16; const hit = this.w.ray(_b, _c, .16, .55), far = Math.max(.55, want * hit - .04);
+    this.d = this.fresh || far < this.d ? Math.min(far, this.fresh ? far : this.d + (far - this.d) * Math.min(1, dt * 18)) : this.d + (far - this.d) * Math.min(1, dt * 3); _c.sub(_b).normalize().multiplyScalar(this.d).add(_b); const q = this.fresh ? 1 : this.back > 0 ? 1 - Math.exp(-dt * 7) : 1; this.back = Math.max(0, (this.back || 0) - dt); this.pos.lerp(_c, q); this.look.lerp(_b, q); this.fresh = false; const f = (this.w.w < this.w.h ? 70 : 56) + (me.speed > 3 ? 5 : 0); this.fov += (f - this.fov) * Math.min(1, dt * 4); cam.position.copy(this.pos); cam.lookAt(this.look); if (Math.abs(cam.fov - this.fov) > .02) { cam.fov = this.fov; this.w.resize(this.w.w, this.w.h); }
   }
 }

@@ -24,6 +24,8 @@ const pal = { gold: '#e0b356', deep: '#2b1450', plum: '#5c2a86', wine: '#7a2440'
 function paw(g, x, y, r) { g.beginPath(); g.ellipse(x, y + r * .35, r * .62, r * .5, 0, 0, TAU); g.fill(); for (const [a, b] of [[-.72, -.18], [-.27, -.62], [.27, -.62], [.72, -.18]]) { g.beginPath(); g.ellipse(x + a * r, y + b * r, r * .22, r * .3, a * .4, 0, TAU); g.fill(); } }
 function eye(g, x, y, r, a, b) { g.fillStyle = a; g.beginPath(); g.moveTo(x - r * 1.5, y); g.quadraticCurveTo(x, y - r * 1.5, x + r * 1.5, y); g.quadraticCurveTo(x, y + r * 1.5, x - r * 1.5, y); g.fill(); g.fillStyle = b; g.beginPath(); g.ellipse(x, y, r * .17, r * .66, 0, 0, TAU); g.fill(); }
 function star(g, x, y, r, n = 8) { g.beginPath(); for (let i = 0; i < n * 2; i++) { const q = i % 2 ? r * .38 : r, a = i * PI / n - PI / 2; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fill(); }
+/** Knotted pile: thousands of short tufts, a little lighter or darker than the dye. */
+function pile(g, w, h) { for (let i = 0; i < 26000; i++) { const x = Math.random() * w, y = Math.random() * h, l = 3 + Math.random() * 5; g.fillStyle = Math.random() < .52 ? `rgba(0,0,0,${.05 + Math.random() * .13})` : `rgba(255,240,214,${.03 + Math.random() * .1})`; g.fillRect(x, y, 1.5, l); } g.fillStyle = 'rgba(0,0,0,.05)'; for (let y = 0; y < h; y += 8) g.fillRect(0, y, w, 2); }
 function weaveOver(g, w, h, a = .1) { g.globalAlpha = a; for (let y = 0; y < h; y += 3) { g.fillStyle = y % 6 ? '#000' : '#fff'; g.fillRect(0, y, w, 1); } for (let x = 0; x < w; x += 3) { g.fillStyle = x % 6 ? '#000' : '#fff'; g.fillRect(x, 0, 1, h); } g.globalAlpha = 1; }
 
 export const T = {
@@ -31,13 +33,13 @@ export const T = {
   book: () => canvasTex('book', 64, 128, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(0, 0, 6, h); g.fillRect(w - 6, 0, 6, h); g.fillStyle = '#ffd98a'; for (const y of [10, 16, 96, 112]) g.fillRect(4, y, w - 8, 3); g.fillRect(18, 38, 28, 4); g.fillRect(22, 48, 20, 3); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 26, w, 2); g.fillRect(0, 88, w, 2); }),
   paper: () => canvasTex('paper', 256, 256, (g, w, h) => { const r = rng(8); g.fillStyle = '#e8d8b2'; g.fillRect(0, 0, w, h); for (let i = 0; i < 220; i++) { g.fillStyle = `rgba(120,80,30,${r() * .07})`; g.beginPath(); g.arc(r() * w, r() * h, r() * 26, 0, TAU); g.fill(); } g.fillStyle = 'rgba(50,28,14,.75)'; for (let y = 34; y < h - 24; y += 13) { let x = 26; while (x < w - 34) { const l = 6 + r() * 24; g.fillRect(x, y + r() * 1.5, l, 2.2); x += l + 6; } } }),
   scrollEnd: () => canvasTex('scrollEnd', 64, 64, (g, w) => { g.fillStyle = '#d9c391'; g.fillRect(0, 0, w, w); g.strokeStyle = '#7c5a2c'; g.lineWidth = 2; g.beginPath(); for (let a = 0; a < 26; a += .2) g.lineTo(32 + Math.cos(a) * a * 1.15, 32 + Math.sin(a) * a * 1.15); g.stroke(); }),
-  rug: (k = 0) => canvasTex(`rug${k}`, 512, 768, (g, w, h) => {
+  rug: (k = 0) => canvasTex(`rug${k}`, 1024, 1536, (g, W, H) => { const w = 512, h = 768; g.save(); g.scale(2, 2);
     const P = [[pal.wine, pal.gold, pal.deep], [pal.deep, pal.gold, pal.teal], [pal.blue, pal.cream, pal.wine], [pal.green, pal.gold, pal.ink]][k % 4];
     g.fillStyle = P[0]; g.fillRect(0, 0, w, h); g.fillStyle = P[2]; g.fillRect(26, 26, w - 52, h - 52); g.fillStyle = P[1]; g.fillRect(40, 40, w - 80, h - 80); g.fillStyle = P[0]; g.fillRect(46, 46, w - 92, h - 92);
     g.fillStyle = P[1]; for (let x = 62; x < w - 50; x += 34) { paw(g, x, 68, 11); paw(g, x, h - 68, 11); } for (let y = 104; y < h - 90; y += 34) { paw(g, 68, y, 11); paw(g, w - 68, y, 11); }
     g.fillStyle = P[2]; g.fillRect(94, 94, w - 188, h - 188); g.strokeStyle = P[1]; g.lineWidth = 5; g.strokeRect(100, 100, w - 200, h - 200);
     for (let q = 6; q > 0; q--) { g.fillStyle = [P[1], P[0], P[2]][q % 3]; g.beginPath(); const s = q * 26; for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, rr = s * (i % 2 ? .78 : 1); g.lineTo(w / 2 + Math.cos(a) * rr, h / 2 + Math.sin(a) * rr * 1.35); } g.fill(); }
-    eye(g, w / 2, h / 2, 26, P[1], '#120a1c'); g.fillStyle = P[1]; for (const [x, y] of [[150, 160], [w - 150, 160], [150, h - 160], [w - 150, h - 160]]) star(g, x, y, 26); weaveOver(g, w, h, .12);
+    eye(g, w / 2, h / 2, 26, P[1], '#120a1c'); g.fillStyle = P[1]; for (const [x, y] of [[150, 160], [w - 150, 160], [150, h - 160], [w - 150, h - 160]]) star(g, x, y, 26); g.restore(); pile(g, W, H);
   }),
   tap: (k = 0) => canvasTex(`tap${k}`, 384, 768, (g, w, h) => {
     const P = [[pal.plum, pal.gold], [pal.wine, pal.cream], [pal.teal, pal.gold], [pal.blue, pal.gold], [pal.ink, '#b88df0'], [pal.rust, pal.cream]][k % 6]; const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, P[0]); gr.addColorStop(1, '#180c28'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
