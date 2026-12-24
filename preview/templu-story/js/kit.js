@@ -94,7 +94,7 @@ export function mat(key) {
   switch (kind) {
     case 'wall': m = S({ map: tex('./assets/tex/tex-amethyst-geode.webp'), ...nm('tex-amethyst-wall-normal', 1), roughnessMap: tex('./assets/tex/tex-amethyst-wall-rough.webp', { srgb: false }), roughness: .75, metalness: .05, envMapIntensity: .6 }); break;
     case 'floor': m = S({ map: tex('./assets/tex/tex-amethyst-floor.webp'), ...nm('tex-amethyst-floor-normal', .7), roughnessMap: tex('./assets/tex/tex-amethyst-floor-rough.webp', { srgb: false }), roughness: .55, metalness: .1, envMapIntensity: .9 }); break;
-    case 'stone': m = S({ color: '#ffffff', roughness: .62, metalness: .04, ...nm('tex-amethyst-wall-normal', .6) }); break;
+    case 'stone': m = S({ color: '#b3a3c6', roughness: .62, metalness: .04, ...nm('tex-amethyst-wall-normal', .6) }); break;
     case 'gold': m = S({ roughness: .32, metalness: .82, envMapIntensity: 1.5 }); break;
     case 'iron': m = S({ roughness: .48, metalness: .7 }); break;
     case 'wood': m = S({ map: T.wood(), roughness: .6, metalness: 0 }); break;
@@ -207,5 +207,5 @@ export class Builder {
 let _gm; export const GLOW = { uT: AMETHYST.uT, uPx: { value: 700 } };
 function glowMat() { return _gm ||= new THREE.ShaderMaterial({ uniforms: { map: { value: T.glow() }, uT: AMETHYST.uT, uPx: GLOW.uPx }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true,
   vertexShader: 'attribute vec2 sz; varying vec3 vC; uniform float uT,uPx; void main(){ vC=color*(.86+.14*sin(uT*5.+sz.y*7.)*sin(uT*3.1+sz.y)); vec4 p=modelViewMatrix*vec4(position,1.); p.z+=.12; gl_Position=projectionMatrix*p; gl_PointSize=min(sz.x*uPx/-p.z,420.); }',
-  fragmentShader: 'uniform sampler2D map; varying vec3 vC; void main(){ float a=texture2D(map,gl_PointCoord).r; gl_FragColor=vec4(vC*a*a,1.); }' }); }
+  fragmentShader: 'uniform sampler2D map; varying vec3 vC; void main(){ float a=texture2D(map,gl_PointCoord).a; gl_FragColor=vec4(vC*a*a,1.); }' }); }
 export { PI, TAU, pal };
