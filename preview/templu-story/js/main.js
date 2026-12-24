@@ -15,7 +15,7 @@ const DONE = { F3: 'F3done', F4: 'F4done', F5: 'writ', F2: 'F2done', B1: 'B1done
 let W, me, rig, motes, candle, RIFT, Actors, FX, COATS, npcs = [], items = [], doors = {}, near = null, talkNow = null, started = false, travelling = false, riftWant = false, riftR = 0, catching = false, time = 0;
 
 /* ------------------------------------------------------------ the hands the story works with */
-const at = (spot) => { if (Array.isArray(spot)) return { x: spot[0], y: spot[1], z: spot[2] }; const n = npcs.find((k) => k.key === spot); return n ? n.p : doors[spot] || W.spots[spot]; };
+const at = (spot) => { if (Array.isArray(spot)) return { x: spot[0], y: spot[1], z: spot[2] }; const n = npcs.find((k) => k.key === spot); if (n) return n.p; const o = items.find((k) => k.key === spot && k.at !== spot); return doors[spot] || (o ? at(o.at) : W.spots[spot]); };
 export const g = {
   s: S, get f() { return S.f; }, lastPlinth: 0,
   set(k) { S.f[k] = 1; save(); goal(); }, save, wait,
@@ -36,7 +36,7 @@ export const g = {
   finale() { for (let i = 0; i < 9; i++) setTimeout(() => motes.burst(V().set((Math.random() - .5) * 3, .6, -2 + Math.random()), ['#ffd070', '#7db0ff', '#ff9d68'][i % 3], 60, 2.6, 2.6), i * 260); glowUp = 1; },
   async doors() { S.f.ended = 1; portals(); await cast(); goal(); },
 };
-let glowUp = 0;
+let glowUp = 0, beat = 0;
 /* A steady camera shot, until released. */
 const hold = (f) => { rig.shot = f; }, release = () => { rig.shot = null; rig.back = .7; };
 const front = (d) => hold(() => { const a = me.yaw + .62; const h = me.head(V()), p = V().set(h.x + Math.sin(a) * d, h.y + .12, h.z + Math.cos(a) * d), k = W.ray(h, p, .15, .6); return { pos: h.clone().lerp(p, Math.max(.4, k - .06)), look: V().set(h.x, h.y - .34, h.z), fov: 44 }; });
@@ -117,7 +117,7 @@ function step(dt) {
   const stalk = free && (key.q || key.control || stalkHeld), pose = me.pose; if (!travelling && (free || !talkNow)) me.update(dt, wish, { run: key.shift || stick.run, stalk, jump: free && jumpQ, npcs }); else me.sync(dt); if (!free) me.pose = pose; jumpQ = false;
   const hunt = hunted(); for (const n of npcs) { n.hunting = n.watch && hunt; n.update(dt, me, n === talkNow); if (n.hunting && free && !catching) { const v = n.sees(me, W); n.alert = Math.max(0, n.alert + (v === 2 ? dt * (n.d < 1.6 ? 5 : 2.4) : v === 1 ? dt * 1.6 : -dt * 1.2)); if (n.eye) { n.eye.material.uniforms.k.value = .3 + n.alert * .7; n.eye.material.uniforms.c.value.set(n.alert > .35 ? '#ff5a3a' : '#ffb45a'); } if (n.alert > .3 && v) n.yaw = Actors.turn(n.yaw, Math.atan2(me.p.x - n.p.x, me.p.z - n.p.z), dt * 3); if (n.alert >= 1) caught(n); } }
   riftR += ((riftWant ? 2.9 : 0) - riftR) * Math.min(1, dt * 4); if (riftR < .02) riftR = 0; RIFT.uRiftR.value = riftR; RIFT.uRiftC.value.set(me.p.x, me.p.y + .7, me.p.z); candle.update(dt, me); motes.update(dt); rig.update(dt, me); W.update(dt, me.p); if (glowUp) W.r.toneMappingExposure += (((W.F.mood.exp || 1.1) + glowUp * .28) - W.r.toneMappingExposure) * dt;
-  if (free) { STORY[S.floor].tick?.(g); if (!UI.busy()) scan(); mark(); hum(dt); }
+  if (free) { STORY[S.floor].tick?.(g); if (!UI.busy()) scan(); if ((beat = (beat + 1) % 15) === 0) goal(); mark(); hum(dt); }
 }
 function mark() { const m = UI.H.mark, q = g.goal, p = q && at(q[1]); if (!p) { m.hidden = true; return; } const d = Math.hypot(p.x - me.p.x, p.z - me.p.z); m.hidden = d < 1.5 && Math.abs(p.y - me.p.y) < 1; if (m.hidden) return; _p.set(p.x, p.y + 1.55, p.z).project(W.cam); let { x, y } = _p; const back = _p.z > 1; if (back) { x = -x; y = -1; } const ex = 1 - 60 / innerWidth, ey = 1 - 110 / innerHeight; x = Math.max(-ex, Math.min(ex, x)); y = Math.max(-ey * .8, Math.min(ey, y)); if (back) x = x > 0 ? ex : -ex; m.style.transform = `translate(${(x + 1) / 2 * innerWidth}px,${(1 - y) / 2 * innerHeight}px)`; $('b', m).textContent = d > 4 ? `${Math.round(d)}` : ''; }
 let last = 0, slow = 0, fast = 0, frames = 0; function loop(t) {

@@ -126,7 +126,7 @@ function upper(B, w, y, h) { if (h < .5) return; const q = B.r(); if (q < .45) t
 
 /* ---------------------------------------------------------------- rooms */
 /** A room: x,z centre, w,d size, h height. sides: {n,s,e,w: {door:[offset,width,height]|null|[...], bays:[...] , open:true}} */
-export function room(B, { x = 0, z = 0, w, d, h, sides = {}, bays = ['books'], bayW = 2.3, ceil = 'coffer', floor = '#ffffff', wall = '#ffffff', sconces = true, beams = true, sconceCol, plinth = true }) {
+export function room(B, { x = 0, z = 0, w, d, h, sides = {}, bays = ['books'], bayW = 2.3, ceil = 'coffer', floor = '#ffffff', wall = '#ffffff', sconces = true, beams = true, sconceCol, plinth = true }) { (B.rooms ||= []).push([x - w / 2, x + w / 2, z - d / 2, z + d / 2]);
   B.at(x, 0, z, 0, () => {
     B.add('floor', P.box(), 0, -.1, 0, w, .2, d, floor, 0, 0, 0, 'world');
     if (ceil) { const n = Math.max(1, Math.round(w / 2.6)), m = Math.max(1, Math.round(d / 2.6)); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) B.add(ceil, P.plane(), (i + .5) * w / n - w / 2, h, (j + .5) * d / m - d / 2, w / n, d / m, 1, '#fff', PI / 2);
