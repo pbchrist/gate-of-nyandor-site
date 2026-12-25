@@ -260,7 +260,6 @@ section { padding: 44px 0; }
   padding: 5px 10px;
   border-radius: 2px;
 }
-.rating { font-size: 0.95rem !important; color: var(--gold-soft) !important; }
 .btn {
   margin-top: auto;
   display: block;
@@ -476,3 +475,7 @@ nav a { font-family: var(--sans); font-size: 0.74rem; letter-spacing: 0.16em; }
 .hero-jumps { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 18px 0 0; }
 .hero-jumps .btn { margin: 0; }
 #landing .landing-more { margin-top: 36px; }
+
+/* Generated pictures used in place of Amazon product photos (scripts/art.py) */
+.card-art { aspect-ratio: 3 / 2; padding: 0; background: var(--night); border-color: var(--line-strong); box-shadow: none; }
+.card-art img { object-fit: cover; mix-blend-mode: normal; }

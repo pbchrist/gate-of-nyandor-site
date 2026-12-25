@@ -54,23 +54,21 @@
 
   function card(p, opts) {
     opts = opts || {};
-    const rating = p.rating && p.reviewCount
-      ? '<p class="rating">' + escapeHtml(p.rating.toFixed(1)) + " from " + p.reviewCount + " Amazon reviews</p>"
-      : "";
     const badge = p.authorFeatured
       ? '<span class="badge">Featured · The Gate of Nyandor</span>'
       : "";
     return (
       '<article class="card' + (p.authorFeatured ? " card-featured" : "") + '">' +
-        '<a class="card-media" href="' + amazonUrl(p.asin) + '" rel="sponsored nofollow noopener" target="_blank">' +
-          '<img src="' + escapeHtml(p.image) + '" alt="' + escapeHtml(p.title) + '" loading="lazy" width="400" height="400">' +
-        "</a>" +
+        (p.image
+          ? '<a class="card-media" href="' + amazonUrl(p.asin) + '" rel="sponsored nofollow noopener" target="_blank">' +
+              '<img src="' + escapeHtml(p.image) + '" alt="' + escapeHtml(p.title) + '" loading="lazy" width="400" height="400"></a>'
+          : '<a class="card-media card-art" href="' + amazonUrl(p.asin) + '" aria-label="' + escapeHtml(p.title) + '" rel="sponsored nofollow noopener" target="_blank">' +
+              '<img src="' + base + 'img/art/' + escapeHtml(p.art || "book") + '.webp" alt="" loading="lazy" decoding="async" width="900" height="600"></a>') +
         '<div class="card-body">' +
           badge +
           '<p class="meta">' + escapeHtml(catLabel(p.category)) + " · " + escapeHtml(bandLabel(p.priceBand)) + "</p>" +
           "<h3>" + escapeHtml(p.title) + "</h3>" +
           "<p>" + escapeHtml(p.blurb) + "</p>" +
-          rating +
           '<a class="btn" href="' + amazonUrl(p.asin) + '" rel="sponsored nofollow noopener" target="_blank">Check price on Amazon</a>' +
         "</div>" +
       "</article>"
