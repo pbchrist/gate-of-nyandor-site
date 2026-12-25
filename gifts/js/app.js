@@ -214,6 +214,30 @@
     }
   }
 
+  // A pin links to /gifts/?q=<product>#catalog. The lists above the catalog load after the browser
+  // has already jumped to #catalog, so the visitor ended up on the wrong product. Show the product
+  // from the link at the top of the page instead.
+  function showLanding(data) {
+    const box = document.getElementById("landing");
+    const f = params();
+    if (page !== "home" || !box || !window.PQ_FROM_PIN || f.q.trim().length < 2) return;
+    const q = f.q.trim().toLowerCase();
+    const hits = data.products.filter(function (p) { return matches(p, f); });
+    if (!hits.length) return;
+    const exact = hits.filter(function (p) { return p.title.toLowerCase() === q; });
+    const main = exact.length ? exact : hits;
+    const more = data.products.filter(function (p) {
+      return p.category === main[0].category && !main.includes(p);
+    }).slice(0, 6);
+    document.getElementById("landing-grid").innerHTML = main.map(function (p) { return card(p); }).join("");
+    document.getElementById("landing-more-grid").innerHTML = more.map(function (p) { return card(p); }).join("");
+    box.querySelector(".landing-more").hidden = !more.length;
+    box.hidden = false;
+    // Drop the link's filter, so the rest of the page and a refresh behave like a normal visit.
+    history.replaceState(null, "", location.pathname);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
   fetch(base + "data/products.json")
     .then(function (r) {
       if (!r.ok) throw new Error("Could not load products");
@@ -221,6 +245,7 @@
     })
     .then(function (data) {
       bind(data);
+      showLanding(data);
       render(data);
     })
     .catch(function (err) {

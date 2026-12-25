@@ -471,3 +471,8 @@ nav a { font-family: var(--sans); font-size: 0.74rem; letter-spacing: 0.16em; }
 #featured-grid .card-featured:hover .card-media img {
   transform: perspective(900px) rotateY(0) rotateX(0);
 }
+
+/* Home: shortcuts to the seasonal lists, and the product a pin links to */
+.hero-jumps { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 18px 0 0; }
+.hero-jumps .btn { margin: 0; }
+#landing .landing-more { margin-top: 36px; }
